@@ -2,6 +2,17 @@ import express from "express";
 import type { Request, Response } from "express";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+
+// Ensure BigInt values can be serialized to JSON without losing precision or throwing TypeError
+declare global {
+  interface BigInt {
+    toJSON(): string;
+  }
+}
+
+(BigInt.prototype as unknown as { toJSON: () => string }).toJSON = function () {
+  return this.toString();
+};
 import workspaceRouter from "./routes/workspace.routes.js";
 import projectRouter from "./routes/project.routes.js";
 import taskRouter from "./routes/task.routes.js"
@@ -24,6 +35,8 @@ import recoveryRouter from "./routes/recovery.routes.js";
 import agentRouter from "./routes/agent.routes.js";
 import knowledgeRouter from "./routes/knowledge.routes.js";
 import integrationRouter from "./routes/integration.routes.js";
+import githubPlatformRouter from "./routes/github-platform.routes.js";
+import githubDiscoveryRouter from "./routes/github-discovery.routes.js";
 
 const app = express();
 app.set("trust proxy", process.env.TRUST_PROXY === "true" ? 1 : false);
@@ -65,6 +78,8 @@ app.use("/api", recoveryRouter);
 app.use("/api", agentRouter);
 app.use("/api", knowledgeRouter);
 app.use("/api", integrationRouter);
+app.use("/api", githubPlatformRouter);
+app.use("/api", githubDiscoveryRouter);
 app.use("/api/workspaces", workspaceRouter);
 app.use("/api/workspaces/:workspaceId/projects", projectRouter);
 app.use("/api/projects/:projectId/tasks", taskRouter)

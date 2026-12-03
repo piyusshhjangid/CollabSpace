@@ -66,3 +66,25 @@ export async function logout(refreshToken?: string | null): Promise<void> {
     }
   }
 }
+
+export type GithubOAuthIntent = "LOGIN" | "LINK";
+
+export async function startGithubOAuth(intent: GithubOAuthIntent): Promise<string> {
+  const response = await apiFetch<{ authorizationUrl: string }>("/auth/github/start", {
+    method: "POST",
+    body: JSON.stringify({ intent }),
+  });
+  if (!response.authorizationUrl) {
+    throw new Error("GitHub sign-in could not be started.");
+  }
+  return response.authorizationUrl;
+}
+
+export async function getGithubAccount(): Promise<{ github_username: string; github_avatar_url: string | null; github_profile_url: string | null; scopes: string[]; connected_at: string } | null> {
+  const response = await apiFetch<{ account: { github_username: string; github_avatar_url: string | null; github_profile_url: string | null; scopes: string[]; connected_at: string } | null }>("/auth/github/account");
+  return response.account;
+}
+
+export async function disconnectGithubAccount(): Promise<void> {
+  await apiFetch<{ success: boolean }>("/auth/github/account", { method: "DELETE" });
+}

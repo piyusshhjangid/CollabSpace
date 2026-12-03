@@ -14,6 +14,7 @@ import {
   setSession,
 } from "../lib/authSession";
 import { login as loginApi, logout as logoutApi, register as registerApi } from "../api/auth";
+import { runGithubOAuth } from "../lib/githubOAuth";
 import type { AuthUser, LoginPayload, RegisterPayload } from "../types/auth";
 import { workspaceKeys } from "../hooks/useWorkspaces";
 import { projectKeys } from "../hooks/useProjects";
@@ -59,6 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [dispatch],
   );
 
+  const loginWithGithub = useCallback(async (): Promise<AuthUser> => {
+    const result = await runGithubOAuth("LOGIN");
+    if (!result.session) throw new Error("GitHub sign-in did not return a session.");
+    setSession(result.session);
+    dispatch(setCredentials({ user: result.session.user }));
+    return result.session.user;
+  }, [dispatch]);
+
   const register = useCallback(
     async (payload: RegisterPayload): Promise<AuthUser> => {
       const newUser = await registerApi(payload);
@@ -83,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated,
         isInitializing: false,
         login,
+        loginWithGithub,
         register,
         logout,
       }}

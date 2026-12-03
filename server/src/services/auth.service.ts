@@ -18,6 +18,17 @@ function generateRefreshToken() {
   return crypto.randomBytes(32).toString("hex");
 }
 
+export async function issueUserSession(user: { id: string; name: string; email: string | null }, action = "AUTH_LOGIN") {
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) throw new Error("JWT_SECRET is not configured");
+  const accessToken = jwt.sign({ sub: user.id }, jwtSecret, { expiresIn: "15m" });
+  const refreshToken = generateRefreshToken();
+  const refreshTokenExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  await createRefreshToken(user.id, refreshToken, refreshTokenExpiresAt);
+  await writeAuditLog({ actorId: user.id, action, targetType: "USER", targetId: user.id, metadata: { provider: action === "AUTH_GITHUB_LOGIN" ? "GITHUB" : undefined } });
+  return { accessToken, refreshToken, user: { id: user.id, name: user.name, email: user.email ?? "" } };
+}
+
 export async function registerUser(
   name: string,
   email: string,

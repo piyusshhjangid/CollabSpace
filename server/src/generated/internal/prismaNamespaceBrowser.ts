@@ -90,7 +90,25 @@ export const ModelName = {
   recovery_jobs: 'recovery_jobs',
   ai_evaluations: 'ai_evaluations',
   integration_oauth_states: 'integration_oauth_states',
-  integration_sync_jobs: 'integration_sync_jobs'
+  integration_sync_jobs: 'integration_sync_jobs',
+  github_accounts: 'github_accounts',
+  github_oauth_states: 'github_oauth_states',
+  github_app_installations: 'github_app_installations',
+  github_repositories: 'github_repositories',
+  github_repository_members: 'github_repository_members',
+  github_issue_claims: 'github_issue_claims',
+  github_notifications: 'github_notifications',
+  github_repository_invite_codes: 'github_repository_invite_codes',
+  github_contributors: 'github_contributors',
+  github_repository_contributors: 'github_repository_contributors',
+  github_issues: 'github_issues',
+  github_issue_comments: 'github_issue_comments',
+  github_pull_requests: 'github_pull_requests',
+  github_pull_request_reviews: 'github_pull_request_reviews',
+  github_activity_events: 'github_activity_events',
+  github_user_contributor_profiles: 'github_user_contributor_profiles',
+  github_saved_issues: 'github_saved_issues',
+  github_issue_feedback: 'github_issue_feedback'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -157,6 +175,12 @@ export const UsersScalarFieldEnum = {
   email: 'email',
   password_hash: 'password_hash',
   name: 'name',
+  email_verified: 'email_verified',
+  github_user_id: 'github_user_id',
+  github_username: 'github_username',
+  github_display_name: 'github_display_name',
+  github_avatar_url: 'github_avatar_url',
+  github_profile_url: 'github_profile_url',
   created_at: 'created_at'
 } as const
 
@@ -701,6 +725,324 @@ export const Integration_sync_jobsScalarFieldEnum = {
 } as const
 
 export type Integration_sync_jobsScalarFieldEnum = (typeof Integration_sync_jobsScalarFieldEnum)[keyof typeof Integration_sync_jobsScalarFieldEnum]
+
+
+export const Github_accountsScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  github_user_id: 'github_user_id',
+  access_token_encrypted: 'access_token_encrypted',
+  scopes: 'scopes',
+  connected_at: 'connected_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_accountsScalarFieldEnum = (typeof Github_accountsScalarFieldEnum)[keyof typeof Github_accountsScalarFieldEnum]
+
+
+export const Github_oauth_statesScalarFieldEnum = {
+  state_hash: 'state_hash',
+  user_id: 'user_id',
+  intent: 'intent',
+  expires_at: 'expires_at',
+  consumed_at: 'consumed_at',
+  created_at: 'created_at'
+} as const
+
+export type Github_oauth_statesScalarFieldEnum = (typeof Github_oauth_statesScalarFieldEnum)[keyof typeof Github_oauth_statesScalarFieldEnum]
+
+
+export const Github_app_installationsScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  installation_id: 'installation_id',
+  account_login: 'account_login',
+  account_type: 'account_type',
+  suspended_at: 'suspended_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_app_installationsScalarFieldEnum = (typeof Github_app_installationsScalarFieldEnum)[keyof typeof Github_app_installationsScalarFieldEnum]
+
+
+export const Github_repositoriesScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  connected_by: 'connected_by',
+  installation_id: 'installation_id',
+  github_id: 'github_id',
+  owner_login: 'owner_login',
+  name: 'name',
+  full_name: 'full_name',
+  description: 'description',
+  default_branch: 'default_branch',
+  visibility: 'visibility',
+  html_url: 'html_url',
+  sync_state: 'sync_state',
+  last_synced_at: 'last_synced_at',
+  last_sync_error: 'last_sync_error',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_repositoriesScalarFieldEnum = (typeof Github_repositoriesScalarFieldEnum)[keyof typeof Github_repositoriesScalarFieldEnum]
+
+
+export const Github_repository_membersScalarFieldEnum = {
+  repository_id: 'repository_id',
+  user_id: 'user_id',
+  role: 'role',
+  can_create_issues: 'can_create_issues',
+  can_manage_settings: 'can_manage_settings',
+  joined_at: 'joined_at'
+} as const
+
+export type Github_repository_membersScalarFieldEnum = (typeof Github_repository_membersScalarFieldEnum)[keyof typeof Github_repository_membersScalarFieldEnum]
+
+
+export const Github_issue_claimsScalarFieldEnum = {
+  id: 'id',
+  issue_id: 'issue_id',
+  requester_id: 'requester_id',
+  status: 'status',
+  message: 'message',
+  decided_by: 'decided_by',
+  decision_note: 'decision_note',
+  created_at: 'created_at',
+  decided_at: 'decided_at'
+} as const
+
+export type Github_issue_claimsScalarFieldEnum = (typeof Github_issue_claimsScalarFieldEnum)[keyof typeof Github_issue_claimsScalarFieldEnum]
+
+
+export const Github_notificationsScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  href: 'href',
+  metadata: 'metadata',
+  read_at: 'read_at',
+  created_at: 'created_at'
+} as const
+
+export type Github_notificationsScalarFieldEnum = (typeof Github_notificationsScalarFieldEnum)[keyof typeof Github_notificationsScalarFieldEnum]
+
+
+export const Github_repository_invite_codesScalarFieldEnum = {
+  id: 'id',
+  repository_id: 'repository_id',
+  created_by: 'created_by',
+  code_hash: 'code_hash',
+  expires_at: 'expires_at',
+  max_uses: 'max_uses',
+  uses: 'uses',
+  revoked_at: 'revoked_at',
+  created_at: 'created_at'
+} as const
+
+export type Github_repository_invite_codesScalarFieldEnum = (typeof Github_repository_invite_codesScalarFieldEnum)[keyof typeof Github_repository_invite_codesScalarFieldEnum]
+
+
+export const Github_contributorsScalarFieldEnum = {
+  id: 'id',
+  github_user_id: 'github_user_id',
+  login: 'login',
+  display_name: 'display_name',
+  avatar_url: 'avatar_url',
+  profile_url: 'profile_url',
+  user_id: 'user_id',
+  first_seen_at: 'first_seen_at',
+  last_seen_at: 'last_seen_at'
+} as const
+
+export type Github_contributorsScalarFieldEnum = (typeof Github_contributorsScalarFieldEnum)[keyof typeof Github_contributorsScalarFieldEnum]
+
+
+export const Github_repository_contributorsScalarFieldEnum = {
+  repository_id: 'repository_id',
+  contributor_id: 'contributor_id',
+  contribution_count: 'contribution_count',
+  issues_opened: 'issues_opened',
+  prs_opened: 'prs_opened',
+  prs_merged: 'prs_merged',
+  reviews_submitted: 'reviews_submitted',
+  last_contributed_at: 'last_contributed_at'
+} as const
+
+export type Github_repository_contributorsScalarFieldEnum = (typeof Github_repository_contributorsScalarFieldEnum)[keyof typeof Github_repository_contributorsScalarFieldEnum]
+
+
+export const Github_issuesScalarFieldEnum = {
+  id: 'id',
+  repository_id: 'repository_id',
+  github_id: 'github_id',
+  number: 'number',
+  title: 'title',
+  body: 'body',
+  author_contributor_id: 'author_contributor_id',
+  author_login: 'author_login',
+  author_avatar_url: 'author_avatar_url',
+  author_profile_url: 'author_profile_url',
+  assignees: 'assignees',
+  labels: 'labels',
+  milestone_title: 'milestone_title',
+  priority: 'priority',
+  state: 'state',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  closed_at: 'closed_at',
+  html_url: 'html_url'
+} as const
+
+export type Github_issuesScalarFieldEnum = (typeof Github_issuesScalarFieldEnum)[keyof typeof Github_issuesScalarFieldEnum]
+
+
+export const Github_issue_commentsScalarFieldEnum = {
+  id: 'id',
+  issue_id: 'issue_id',
+  github_id: 'github_id',
+  author_contributor_id: 'author_contributor_id',
+  author_login: 'author_login',
+  author_avatar_url: 'author_avatar_url',
+  body: 'body',
+  html_url: 'html_url',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_issue_commentsScalarFieldEnum = (typeof Github_issue_commentsScalarFieldEnum)[keyof typeof Github_issue_commentsScalarFieldEnum]
+
+
+export const Github_pull_requestsScalarFieldEnum = {
+  id: 'id',
+  repository_id: 'repository_id',
+  github_id: 'github_id',
+  number: 'number',
+  title: 'title',
+  body: 'body',
+  author_contributor_id: 'author_contributor_id',
+  author_login: 'author_login',
+  author_avatar_url: 'author_avatar_url',
+  author_profile_url: 'author_profile_url',
+  head_branch: 'head_branch',
+  base_branch: 'base_branch',
+  is_draft: 'is_draft',
+  state: 'state',
+  is_merged: 'is_merged',
+  merge_status: 'merge_status',
+  review_status: 'review_status',
+  requested_reviewers: 'requested_reviewers',
+  linked_issues: 'linked_issues',
+  commits_count: 'commits_count',
+  additions: 'additions',
+  deletions: 'deletions',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  merged_at: 'merged_at',
+  closed_at: 'closed_at',
+  html_url: 'html_url'
+} as const
+
+export type Github_pull_requestsScalarFieldEnum = (typeof Github_pull_requestsScalarFieldEnum)[keyof typeof Github_pull_requestsScalarFieldEnum]
+
+
+export const Github_pull_request_reviewsScalarFieldEnum = {
+  id: 'id',
+  pull_request_id: 'pull_request_id',
+  github_id: 'github_id',
+  reviewer_contributor_id: 'reviewer_contributor_id',
+  reviewer_login: 'reviewer_login',
+  reviewer_avatar_url: 'reviewer_avatar_url',
+  state: 'state',
+  body: 'body',
+  submitted_at: 'submitted_at',
+  html_url: 'html_url'
+} as const
+
+export type Github_pull_request_reviewsScalarFieldEnum = (typeof Github_pull_request_reviewsScalarFieldEnum)[keyof typeof Github_pull_request_reviewsScalarFieldEnum]
+
+
+export const Github_activity_eventsScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  repository_id: 'repository_id',
+  delivery_id: 'delivery_id',
+  event_type: 'event_type',
+  action: 'action',
+  entity_type: 'entity_type',
+  entity_number: 'entity_number',
+  actor_contributor_id: 'actor_contributor_id',
+  actor_login: 'actor_login',
+  actor_avatar_url: 'actor_avatar_url',
+  title: 'title',
+  body: 'body',
+  html_url: 'html_url',
+  occurred_at: 'occurred_at',
+  created_at: 'created_at'
+} as const
+
+export type Github_activity_eventsScalarFieldEnum = (typeof Github_activity_eventsScalarFieldEnum)[keyof typeof Github_activity_eventsScalarFieldEnum]
+
+
+export const Github_user_contributor_profilesScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  technologies: 'technologies',
+  topics: 'topics',
+  experience_level: 'experience_level',
+  learning_goals: 'learning_goals',
+  preferred_issue_types: 'preferred_issue_types',
+  experience_summary: 'experience_summary',
+  inferred_from_github: 'inferred_from_github',
+  last_synced_at: 'last_synced_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_user_contributor_profilesScalarFieldEnum = (typeof Github_user_contributor_profilesScalarFieldEnum)[keyof typeof Github_user_contributor_profilesScalarFieldEnum]
+
+
+export const Github_saved_issuesScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  issue_key: 'issue_key',
+  github_id: 'github_id',
+  repository_owner: 'repository_owner',
+  repository_name: 'repository_name',
+  repository_full_name: 'repository_full_name',
+  number: 'number',
+  title: 'title',
+  body_snippet: 'body_snippet',
+  html_url: 'html_url',
+  state: 'state',
+  language: 'language',
+  labels: 'labels',
+  author_login: 'author_login',
+  author_avatar_url: 'author_avatar_url',
+  comments_count: 'comments_count',
+  reactions_count: 'reactions_count',
+  is_assigned: 'is_assigned',
+  match_reason: 'match_reason',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_saved_issuesScalarFieldEnum = (typeof Github_saved_issuesScalarFieldEnum)[keyof typeof Github_saved_issuesScalarFieldEnum]
+
+
+export const Github_issue_feedbackScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  issue_key: 'issue_key',
+  feedback_type: 'feedback_type',
+  reason: 'reason',
+  created_at: 'created_at'
+} as const
+
+export type Github_issue_feedbackScalarFieldEnum = (typeof Github_issue_feedbackScalarFieldEnum)[keyof typeof Github_issue_feedbackScalarFieldEnum]
 
 
 export const SortOrder = {

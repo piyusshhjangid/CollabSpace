@@ -436,7 +436,25 @@ export const ModelName = {
   recovery_jobs: 'recovery_jobs',
   ai_evaluations: 'ai_evaluations',
   integration_oauth_states: 'integration_oauth_states',
-  integration_sync_jobs: 'integration_sync_jobs'
+  integration_sync_jobs: 'integration_sync_jobs',
+  github_accounts: 'github_accounts',
+  github_oauth_states: 'github_oauth_states',
+  github_app_installations: 'github_app_installations',
+  github_repositories: 'github_repositories',
+  github_repository_members: 'github_repository_members',
+  github_issue_claims: 'github_issue_claims',
+  github_notifications: 'github_notifications',
+  github_repository_invite_codes: 'github_repository_invite_codes',
+  github_contributors: 'github_contributors',
+  github_repository_contributors: 'github_repository_contributors',
+  github_issues: 'github_issues',
+  github_issue_comments: 'github_issue_comments',
+  github_pull_requests: 'github_pull_requests',
+  github_pull_request_reviews: 'github_pull_request_reviews',
+  github_activity_events: 'github_activity_events',
+  github_user_contributor_profiles: 'github_user_contributor_profiles',
+  github_saved_issues: 'github_saved_issues',
+  github_issue_feedback: 'github_issue_feedback'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -452,7 +470,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "projects" | "tasks" | "task_status_history" | "users" | "idempotency_records" | "workspace_members" | "outcomes" | "goals" | "milestones" | "task_dependencies" | "delivery_contracts" | "execution_plans" | "execution_plan_tasks" | "execution_plan_edges" | "workspace_event_counters" | "workspaces" | "refresh_tokens" | "invitations" | "audit_log" | "github_integrations" | "github_webhook_deliveries" | "execution_events" | "task_evidence" | "task_truth" | "ai_proposals" | "execution_history_snapshots" | "execution_scenarios" | "execution_scenario_runs" | "recovery_plans" | "agent_runs" | "agent_run_steps" | "knowledge_documents" | "knowledge_chunks" | "external_integrations" | "integration_events" | "integration_resource_links" | "recovery_jobs" | "ai_evaluations" | "integration_oauth_states" | "integration_sync_jobs"
+    modelProps: "projects" | "tasks" | "task_status_history" | "users" | "idempotency_records" | "workspace_members" | "outcomes" | "goals" | "milestones" | "task_dependencies" | "delivery_contracts" | "execution_plans" | "execution_plan_tasks" | "execution_plan_edges" | "workspace_event_counters" | "workspaces" | "refresh_tokens" | "invitations" | "audit_log" | "github_integrations" | "github_webhook_deliveries" | "execution_events" | "task_evidence" | "task_truth" | "ai_proposals" | "execution_history_snapshots" | "execution_scenarios" | "execution_scenario_runs" | "recovery_plans" | "agent_runs" | "agent_run_steps" | "knowledge_documents" | "knowledge_chunks" | "external_integrations" | "integration_events" | "integration_resource_links" | "recovery_jobs" | "ai_evaluations" | "integration_oauth_states" | "integration_sync_jobs" | "github_accounts" | "github_oauth_states" | "github_app_installations" | "github_repositories" | "github_repository_members" | "github_issue_claims" | "github_notifications" | "github_repository_invite_codes" | "github_contributors" | "github_repository_contributors" | "github_issues" | "github_issue_comments" | "github_pull_requests" | "github_pull_request_reviews" | "github_activity_events" | "github_user_contributor_profiles" | "github_saved_issues" | "github_issue_feedback"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3416,6 +3434,1338 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    github_accounts: {
+      payload: Prisma.$github_accountsPayload<ExtArgs>
+      fields: Prisma.github_accountsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_accountsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_accountsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_accountsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_accountsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload>
+        }
+        findMany: {
+          args: Prisma.github_accountsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload>[]
+        }
+        create: {
+          args: Prisma.github_accountsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload>
+        }
+        createMany: {
+          args: Prisma.github_accountsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_accountsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_accountsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload>
+        }
+        update: {
+          args: Prisma.github_accountsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_accountsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_accountsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_accountsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_accountsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_accountsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_accountsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_accounts>
+        }
+        groupBy: {
+          args: Prisma.github_accountsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_accountsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_accountsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_accountsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_oauth_states: {
+      payload: Prisma.$github_oauth_statesPayload<ExtArgs>
+      fields: Prisma.github_oauth_statesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_oauth_statesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_oauth_statesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload>
+        }
+        findFirst: {
+          args: Prisma.github_oauth_statesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_oauth_statesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload>
+        }
+        findMany: {
+          args: Prisma.github_oauth_statesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload>[]
+        }
+        create: {
+          args: Prisma.github_oauth_statesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload>
+        }
+        createMany: {
+          args: Prisma.github_oauth_statesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_oauth_statesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload>[]
+        }
+        delete: {
+          args: Prisma.github_oauth_statesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload>
+        }
+        update: {
+          args: Prisma.github_oauth_statesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_oauth_statesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_oauth_statesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_oauth_statesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_oauth_statesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_oauth_statesPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_oauth_statesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_oauth_states>
+        }
+        groupBy: {
+          args: Prisma.github_oauth_statesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_oauth_statesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_oauth_statesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_oauth_statesCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_app_installations: {
+      payload: Prisma.$github_app_installationsPayload<ExtArgs>
+      fields: Prisma.github_app_installationsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_app_installationsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_app_installationsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_app_installationsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_app_installationsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload>
+        }
+        findMany: {
+          args: Prisma.github_app_installationsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload>[]
+        }
+        create: {
+          args: Prisma.github_app_installationsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload>
+        }
+        createMany: {
+          args: Prisma.github_app_installationsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_app_installationsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_app_installationsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload>
+        }
+        update: {
+          args: Prisma.github_app_installationsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_app_installationsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_app_installationsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_app_installationsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_app_installationsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_app_installationsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_app_installationsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_app_installations>
+        }
+        groupBy: {
+          args: Prisma.github_app_installationsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_app_installationsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_app_installationsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_app_installationsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_repositories: {
+      payload: Prisma.$github_repositoriesPayload<ExtArgs>
+      fields: Prisma.github_repositoriesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_repositoriesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_repositoriesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload>
+        }
+        findFirst: {
+          args: Prisma.github_repositoriesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_repositoriesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload>
+        }
+        findMany: {
+          args: Prisma.github_repositoriesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload>[]
+        }
+        create: {
+          args: Prisma.github_repositoriesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload>
+        }
+        createMany: {
+          args: Prisma.github_repositoriesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_repositoriesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload>[]
+        }
+        delete: {
+          args: Prisma.github_repositoriesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload>
+        }
+        update: {
+          args: Prisma.github_repositoriesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_repositoriesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_repositoriesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_repositoriesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_repositoriesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repositoriesPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_repositoriesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_repositories>
+        }
+        groupBy: {
+          args: Prisma.github_repositoriesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_repositoriesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_repositoriesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_repositoriesCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_repository_members: {
+      payload: Prisma.$github_repository_membersPayload<ExtArgs>
+      fields: Prisma.github_repository_membersFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_repository_membersFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_repository_membersFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload>
+        }
+        findFirst: {
+          args: Prisma.github_repository_membersFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_repository_membersFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload>
+        }
+        findMany: {
+          args: Prisma.github_repository_membersFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload>[]
+        }
+        create: {
+          args: Prisma.github_repository_membersCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload>
+        }
+        createMany: {
+          args: Prisma.github_repository_membersCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_repository_membersCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload>[]
+        }
+        delete: {
+          args: Prisma.github_repository_membersDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload>
+        }
+        update: {
+          args: Prisma.github_repository_membersUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_repository_membersDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_repository_membersUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_repository_membersUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_repository_membersUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_membersPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_repository_membersAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_repository_members>
+        }
+        groupBy: {
+          args: Prisma.github_repository_membersGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_repository_membersGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_repository_membersCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_repository_membersCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_issue_claims: {
+      payload: Prisma.$github_issue_claimsPayload<ExtArgs>
+      fields: Prisma.github_issue_claimsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_issue_claimsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_issue_claimsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_issue_claimsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_issue_claimsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload>
+        }
+        findMany: {
+          args: Prisma.github_issue_claimsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload>[]
+        }
+        create: {
+          args: Prisma.github_issue_claimsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload>
+        }
+        createMany: {
+          args: Prisma.github_issue_claimsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_issue_claimsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_issue_claimsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload>
+        }
+        update: {
+          args: Prisma.github_issue_claimsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_issue_claimsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_issue_claimsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_issue_claimsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_issue_claimsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_claimsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_issue_claimsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_issue_claims>
+        }
+        groupBy: {
+          args: Prisma.github_issue_claimsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_issue_claimsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_issue_claimsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_issue_claimsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_notifications: {
+      payload: Prisma.$github_notificationsPayload<ExtArgs>
+      fields: Prisma.github_notificationsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_notificationsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_notificationsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_notificationsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_notificationsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload>
+        }
+        findMany: {
+          args: Prisma.github_notificationsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload>[]
+        }
+        create: {
+          args: Prisma.github_notificationsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload>
+        }
+        createMany: {
+          args: Prisma.github_notificationsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_notificationsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_notificationsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload>
+        }
+        update: {
+          args: Prisma.github_notificationsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_notificationsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_notificationsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_notificationsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_notificationsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_notificationsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_notificationsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_notifications>
+        }
+        groupBy: {
+          args: Prisma.github_notificationsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_notificationsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_notificationsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_notificationsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_repository_invite_codes: {
+      payload: Prisma.$github_repository_invite_codesPayload<ExtArgs>
+      fields: Prisma.github_repository_invite_codesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_repository_invite_codesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_repository_invite_codesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload>
+        }
+        findFirst: {
+          args: Prisma.github_repository_invite_codesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_repository_invite_codesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload>
+        }
+        findMany: {
+          args: Prisma.github_repository_invite_codesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload>[]
+        }
+        create: {
+          args: Prisma.github_repository_invite_codesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload>
+        }
+        createMany: {
+          args: Prisma.github_repository_invite_codesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_repository_invite_codesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload>[]
+        }
+        delete: {
+          args: Prisma.github_repository_invite_codesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload>
+        }
+        update: {
+          args: Prisma.github_repository_invite_codesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_repository_invite_codesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_repository_invite_codesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_repository_invite_codesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_repository_invite_codesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_invite_codesPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_repository_invite_codesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_repository_invite_codes>
+        }
+        groupBy: {
+          args: Prisma.github_repository_invite_codesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_repository_invite_codesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_repository_invite_codesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_repository_invite_codesCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_contributors: {
+      payload: Prisma.$github_contributorsPayload<ExtArgs>
+      fields: Prisma.github_contributorsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_contributorsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_contributorsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_contributorsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_contributorsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload>
+        }
+        findMany: {
+          args: Prisma.github_contributorsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload>[]
+        }
+        create: {
+          args: Prisma.github_contributorsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload>
+        }
+        createMany: {
+          args: Prisma.github_contributorsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_contributorsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_contributorsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload>
+        }
+        update: {
+          args: Prisma.github_contributorsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_contributorsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_contributorsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_contributorsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_contributorsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_contributorsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_contributorsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_contributors>
+        }
+        groupBy: {
+          args: Prisma.github_contributorsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_contributorsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_contributorsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_contributorsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_repository_contributors: {
+      payload: Prisma.$github_repository_contributorsPayload<ExtArgs>
+      fields: Prisma.github_repository_contributorsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_repository_contributorsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_repository_contributorsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_repository_contributorsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_repository_contributorsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload>
+        }
+        findMany: {
+          args: Prisma.github_repository_contributorsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload>[]
+        }
+        create: {
+          args: Prisma.github_repository_contributorsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload>
+        }
+        createMany: {
+          args: Prisma.github_repository_contributorsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_repository_contributorsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_repository_contributorsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload>
+        }
+        update: {
+          args: Prisma.github_repository_contributorsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_repository_contributorsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_repository_contributorsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_repository_contributorsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_repository_contributorsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_repository_contributorsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_repository_contributorsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_repository_contributors>
+        }
+        groupBy: {
+          args: Prisma.github_repository_contributorsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_repository_contributorsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_repository_contributorsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_repository_contributorsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_issues: {
+      payload: Prisma.$github_issuesPayload<ExtArgs>
+      fields: Prisma.github_issuesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_issuesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_issuesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload>
+        }
+        findFirst: {
+          args: Prisma.github_issuesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_issuesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload>
+        }
+        findMany: {
+          args: Prisma.github_issuesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload>[]
+        }
+        create: {
+          args: Prisma.github_issuesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload>
+        }
+        createMany: {
+          args: Prisma.github_issuesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_issuesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload>[]
+        }
+        delete: {
+          args: Prisma.github_issuesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload>
+        }
+        update: {
+          args: Prisma.github_issuesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_issuesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_issuesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_issuesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_issuesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issuesPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_issuesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_issues>
+        }
+        groupBy: {
+          args: Prisma.github_issuesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_issuesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_issuesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_issuesCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_issue_comments: {
+      payload: Prisma.$github_issue_commentsPayload<ExtArgs>
+      fields: Prisma.github_issue_commentsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_issue_commentsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_issue_commentsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_issue_commentsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_issue_commentsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload>
+        }
+        findMany: {
+          args: Prisma.github_issue_commentsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload>[]
+        }
+        create: {
+          args: Prisma.github_issue_commentsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload>
+        }
+        createMany: {
+          args: Prisma.github_issue_commentsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_issue_commentsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_issue_commentsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload>
+        }
+        update: {
+          args: Prisma.github_issue_commentsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_issue_commentsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_issue_commentsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_issue_commentsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_issue_commentsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_commentsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_issue_commentsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_issue_comments>
+        }
+        groupBy: {
+          args: Prisma.github_issue_commentsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_issue_commentsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_issue_commentsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_issue_commentsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_pull_requests: {
+      payload: Prisma.$github_pull_requestsPayload<ExtArgs>
+      fields: Prisma.github_pull_requestsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_pull_requestsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_pull_requestsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_pull_requestsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_pull_requestsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload>
+        }
+        findMany: {
+          args: Prisma.github_pull_requestsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload>[]
+        }
+        create: {
+          args: Prisma.github_pull_requestsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload>
+        }
+        createMany: {
+          args: Prisma.github_pull_requestsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_pull_requestsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_pull_requestsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload>
+        }
+        update: {
+          args: Prisma.github_pull_requestsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_pull_requestsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_pull_requestsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_pull_requestsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_pull_requestsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_requestsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_pull_requestsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_pull_requests>
+        }
+        groupBy: {
+          args: Prisma.github_pull_requestsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_pull_requestsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_pull_requestsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_pull_requestsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_pull_request_reviews: {
+      payload: Prisma.$github_pull_request_reviewsPayload<ExtArgs>
+      fields: Prisma.github_pull_request_reviewsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_pull_request_reviewsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_pull_request_reviewsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_pull_request_reviewsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_pull_request_reviewsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload>
+        }
+        findMany: {
+          args: Prisma.github_pull_request_reviewsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload>[]
+        }
+        create: {
+          args: Prisma.github_pull_request_reviewsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload>
+        }
+        createMany: {
+          args: Prisma.github_pull_request_reviewsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_pull_request_reviewsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_pull_request_reviewsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload>
+        }
+        update: {
+          args: Prisma.github_pull_request_reviewsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_pull_request_reviewsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_pull_request_reviewsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_pull_request_reviewsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_pull_request_reviewsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_pull_request_reviewsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_pull_request_reviewsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_pull_request_reviews>
+        }
+        groupBy: {
+          args: Prisma.github_pull_request_reviewsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_pull_request_reviewsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_pull_request_reviewsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_pull_request_reviewsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_activity_events: {
+      payload: Prisma.$github_activity_eventsPayload<ExtArgs>
+      fields: Prisma.github_activity_eventsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_activity_eventsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_activity_eventsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload>
+        }
+        findFirst: {
+          args: Prisma.github_activity_eventsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_activity_eventsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload>
+        }
+        findMany: {
+          args: Prisma.github_activity_eventsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload>[]
+        }
+        create: {
+          args: Prisma.github_activity_eventsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload>
+        }
+        createMany: {
+          args: Prisma.github_activity_eventsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_activity_eventsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload>[]
+        }
+        delete: {
+          args: Prisma.github_activity_eventsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload>
+        }
+        update: {
+          args: Prisma.github_activity_eventsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_activity_eventsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_activity_eventsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_activity_eventsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_activity_eventsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_activity_eventsPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_activity_eventsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_activity_events>
+        }
+        groupBy: {
+          args: Prisma.github_activity_eventsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_activity_eventsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_activity_eventsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_activity_eventsCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_user_contributor_profiles: {
+      payload: Prisma.$github_user_contributor_profilesPayload<ExtArgs>
+      fields: Prisma.github_user_contributor_profilesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_user_contributor_profilesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_user_contributor_profilesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload>
+        }
+        findFirst: {
+          args: Prisma.github_user_contributor_profilesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_user_contributor_profilesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload>
+        }
+        findMany: {
+          args: Prisma.github_user_contributor_profilesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload>[]
+        }
+        create: {
+          args: Prisma.github_user_contributor_profilesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload>
+        }
+        createMany: {
+          args: Prisma.github_user_contributor_profilesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_user_contributor_profilesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload>[]
+        }
+        delete: {
+          args: Prisma.github_user_contributor_profilesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload>
+        }
+        update: {
+          args: Prisma.github_user_contributor_profilesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_user_contributor_profilesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_user_contributor_profilesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_user_contributor_profilesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_user_contributor_profilesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_user_contributor_profilesPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_user_contributor_profilesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_user_contributor_profiles>
+        }
+        groupBy: {
+          args: Prisma.github_user_contributor_profilesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_user_contributor_profilesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_user_contributor_profilesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_user_contributor_profilesCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_saved_issues: {
+      payload: Prisma.$github_saved_issuesPayload<ExtArgs>
+      fields: Prisma.github_saved_issuesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_saved_issuesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_saved_issuesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload>
+        }
+        findFirst: {
+          args: Prisma.github_saved_issuesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_saved_issuesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload>
+        }
+        findMany: {
+          args: Prisma.github_saved_issuesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload>[]
+        }
+        create: {
+          args: Prisma.github_saved_issuesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload>
+        }
+        createMany: {
+          args: Prisma.github_saved_issuesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_saved_issuesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload>[]
+        }
+        delete: {
+          args: Prisma.github_saved_issuesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload>
+        }
+        update: {
+          args: Prisma.github_saved_issuesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_saved_issuesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_saved_issuesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_saved_issuesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_saved_issuesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_saved_issuesPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_saved_issuesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_saved_issues>
+        }
+        groupBy: {
+          args: Prisma.github_saved_issuesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_saved_issuesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_saved_issuesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_saved_issuesCountAggregateOutputType> | number
+        }
+      }
+    }
+    github_issue_feedback: {
+      payload: Prisma.$github_issue_feedbackPayload<ExtArgs>
+      fields: Prisma.github_issue_feedbackFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.github_issue_feedbackFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.github_issue_feedbackFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload>
+        }
+        findFirst: {
+          args: Prisma.github_issue_feedbackFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.github_issue_feedbackFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload>
+        }
+        findMany: {
+          args: Prisma.github_issue_feedbackFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload>[]
+        }
+        create: {
+          args: Prisma.github_issue_feedbackCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload>
+        }
+        createMany: {
+          args: Prisma.github_issue_feedbackCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.github_issue_feedbackCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload>[]
+        }
+        delete: {
+          args: Prisma.github_issue_feedbackDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload>
+        }
+        update: {
+          args: Prisma.github_issue_feedbackUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload>
+        }
+        deleteMany: {
+          args: Prisma.github_issue_feedbackDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.github_issue_feedbackUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.github_issue_feedbackUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload>[]
+        }
+        upsert: {
+          args: Prisma.github_issue_feedbackUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$github_issue_feedbackPayload>
+        }
+        aggregate: {
+          args: Prisma.Github_issue_feedbackAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithub_issue_feedback>
+        }
+        groupBy: {
+          args: Prisma.github_issue_feedbackGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_issue_feedbackGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.github_issue_feedbackCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Github_issue_feedbackCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3503,6 +4853,12 @@ export const UsersScalarFieldEnum = {
   email: 'email',
   password_hash: 'password_hash',
   name: 'name',
+  email_verified: 'email_verified',
+  github_user_id: 'github_user_id',
+  github_username: 'github_username',
+  github_display_name: 'github_display_name',
+  github_avatar_url: 'github_avatar_url',
+  github_profile_url: 'github_profile_url',
   created_at: 'created_at'
 } as const
 
@@ -4049,6 +5405,324 @@ export const Integration_sync_jobsScalarFieldEnum = {
 export type Integration_sync_jobsScalarFieldEnum = (typeof Integration_sync_jobsScalarFieldEnum)[keyof typeof Integration_sync_jobsScalarFieldEnum]
 
 
+export const Github_accountsScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  github_user_id: 'github_user_id',
+  access_token_encrypted: 'access_token_encrypted',
+  scopes: 'scopes',
+  connected_at: 'connected_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_accountsScalarFieldEnum = (typeof Github_accountsScalarFieldEnum)[keyof typeof Github_accountsScalarFieldEnum]
+
+
+export const Github_oauth_statesScalarFieldEnum = {
+  state_hash: 'state_hash',
+  user_id: 'user_id',
+  intent: 'intent',
+  expires_at: 'expires_at',
+  consumed_at: 'consumed_at',
+  created_at: 'created_at'
+} as const
+
+export type Github_oauth_statesScalarFieldEnum = (typeof Github_oauth_statesScalarFieldEnum)[keyof typeof Github_oauth_statesScalarFieldEnum]
+
+
+export const Github_app_installationsScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  installation_id: 'installation_id',
+  account_login: 'account_login',
+  account_type: 'account_type',
+  suspended_at: 'suspended_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_app_installationsScalarFieldEnum = (typeof Github_app_installationsScalarFieldEnum)[keyof typeof Github_app_installationsScalarFieldEnum]
+
+
+export const Github_repositoriesScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  connected_by: 'connected_by',
+  installation_id: 'installation_id',
+  github_id: 'github_id',
+  owner_login: 'owner_login',
+  name: 'name',
+  full_name: 'full_name',
+  description: 'description',
+  default_branch: 'default_branch',
+  visibility: 'visibility',
+  html_url: 'html_url',
+  sync_state: 'sync_state',
+  last_synced_at: 'last_synced_at',
+  last_sync_error: 'last_sync_error',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_repositoriesScalarFieldEnum = (typeof Github_repositoriesScalarFieldEnum)[keyof typeof Github_repositoriesScalarFieldEnum]
+
+
+export const Github_repository_membersScalarFieldEnum = {
+  repository_id: 'repository_id',
+  user_id: 'user_id',
+  role: 'role',
+  can_create_issues: 'can_create_issues',
+  can_manage_settings: 'can_manage_settings',
+  joined_at: 'joined_at'
+} as const
+
+export type Github_repository_membersScalarFieldEnum = (typeof Github_repository_membersScalarFieldEnum)[keyof typeof Github_repository_membersScalarFieldEnum]
+
+
+export const Github_issue_claimsScalarFieldEnum = {
+  id: 'id',
+  issue_id: 'issue_id',
+  requester_id: 'requester_id',
+  status: 'status',
+  message: 'message',
+  decided_by: 'decided_by',
+  decision_note: 'decision_note',
+  created_at: 'created_at',
+  decided_at: 'decided_at'
+} as const
+
+export type Github_issue_claimsScalarFieldEnum = (typeof Github_issue_claimsScalarFieldEnum)[keyof typeof Github_issue_claimsScalarFieldEnum]
+
+
+export const Github_notificationsScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  href: 'href',
+  metadata: 'metadata',
+  read_at: 'read_at',
+  created_at: 'created_at'
+} as const
+
+export type Github_notificationsScalarFieldEnum = (typeof Github_notificationsScalarFieldEnum)[keyof typeof Github_notificationsScalarFieldEnum]
+
+
+export const Github_repository_invite_codesScalarFieldEnum = {
+  id: 'id',
+  repository_id: 'repository_id',
+  created_by: 'created_by',
+  code_hash: 'code_hash',
+  expires_at: 'expires_at',
+  max_uses: 'max_uses',
+  uses: 'uses',
+  revoked_at: 'revoked_at',
+  created_at: 'created_at'
+} as const
+
+export type Github_repository_invite_codesScalarFieldEnum = (typeof Github_repository_invite_codesScalarFieldEnum)[keyof typeof Github_repository_invite_codesScalarFieldEnum]
+
+
+export const Github_contributorsScalarFieldEnum = {
+  id: 'id',
+  github_user_id: 'github_user_id',
+  login: 'login',
+  display_name: 'display_name',
+  avatar_url: 'avatar_url',
+  profile_url: 'profile_url',
+  user_id: 'user_id',
+  first_seen_at: 'first_seen_at',
+  last_seen_at: 'last_seen_at'
+} as const
+
+export type Github_contributorsScalarFieldEnum = (typeof Github_contributorsScalarFieldEnum)[keyof typeof Github_contributorsScalarFieldEnum]
+
+
+export const Github_repository_contributorsScalarFieldEnum = {
+  repository_id: 'repository_id',
+  contributor_id: 'contributor_id',
+  contribution_count: 'contribution_count',
+  issues_opened: 'issues_opened',
+  prs_opened: 'prs_opened',
+  prs_merged: 'prs_merged',
+  reviews_submitted: 'reviews_submitted',
+  last_contributed_at: 'last_contributed_at'
+} as const
+
+export type Github_repository_contributorsScalarFieldEnum = (typeof Github_repository_contributorsScalarFieldEnum)[keyof typeof Github_repository_contributorsScalarFieldEnum]
+
+
+export const Github_issuesScalarFieldEnum = {
+  id: 'id',
+  repository_id: 'repository_id',
+  github_id: 'github_id',
+  number: 'number',
+  title: 'title',
+  body: 'body',
+  author_contributor_id: 'author_contributor_id',
+  author_login: 'author_login',
+  author_avatar_url: 'author_avatar_url',
+  author_profile_url: 'author_profile_url',
+  assignees: 'assignees',
+  labels: 'labels',
+  milestone_title: 'milestone_title',
+  priority: 'priority',
+  state: 'state',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  closed_at: 'closed_at',
+  html_url: 'html_url'
+} as const
+
+export type Github_issuesScalarFieldEnum = (typeof Github_issuesScalarFieldEnum)[keyof typeof Github_issuesScalarFieldEnum]
+
+
+export const Github_issue_commentsScalarFieldEnum = {
+  id: 'id',
+  issue_id: 'issue_id',
+  github_id: 'github_id',
+  author_contributor_id: 'author_contributor_id',
+  author_login: 'author_login',
+  author_avatar_url: 'author_avatar_url',
+  body: 'body',
+  html_url: 'html_url',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_issue_commentsScalarFieldEnum = (typeof Github_issue_commentsScalarFieldEnum)[keyof typeof Github_issue_commentsScalarFieldEnum]
+
+
+export const Github_pull_requestsScalarFieldEnum = {
+  id: 'id',
+  repository_id: 'repository_id',
+  github_id: 'github_id',
+  number: 'number',
+  title: 'title',
+  body: 'body',
+  author_contributor_id: 'author_contributor_id',
+  author_login: 'author_login',
+  author_avatar_url: 'author_avatar_url',
+  author_profile_url: 'author_profile_url',
+  head_branch: 'head_branch',
+  base_branch: 'base_branch',
+  is_draft: 'is_draft',
+  state: 'state',
+  is_merged: 'is_merged',
+  merge_status: 'merge_status',
+  review_status: 'review_status',
+  requested_reviewers: 'requested_reviewers',
+  linked_issues: 'linked_issues',
+  commits_count: 'commits_count',
+  additions: 'additions',
+  deletions: 'deletions',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  merged_at: 'merged_at',
+  closed_at: 'closed_at',
+  html_url: 'html_url'
+} as const
+
+export type Github_pull_requestsScalarFieldEnum = (typeof Github_pull_requestsScalarFieldEnum)[keyof typeof Github_pull_requestsScalarFieldEnum]
+
+
+export const Github_pull_request_reviewsScalarFieldEnum = {
+  id: 'id',
+  pull_request_id: 'pull_request_id',
+  github_id: 'github_id',
+  reviewer_contributor_id: 'reviewer_contributor_id',
+  reviewer_login: 'reviewer_login',
+  reviewer_avatar_url: 'reviewer_avatar_url',
+  state: 'state',
+  body: 'body',
+  submitted_at: 'submitted_at',
+  html_url: 'html_url'
+} as const
+
+export type Github_pull_request_reviewsScalarFieldEnum = (typeof Github_pull_request_reviewsScalarFieldEnum)[keyof typeof Github_pull_request_reviewsScalarFieldEnum]
+
+
+export const Github_activity_eventsScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  repository_id: 'repository_id',
+  delivery_id: 'delivery_id',
+  event_type: 'event_type',
+  action: 'action',
+  entity_type: 'entity_type',
+  entity_number: 'entity_number',
+  actor_contributor_id: 'actor_contributor_id',
+  actor_login: 'actor_login',
+  actor_avatar_url: 'actor_avatar_url',
+  title: 'title',
+  body: 'body',
+  html_url: 'html_url',
+  occurred_at: 'occurred_at',
+  created_at: 'created_at'
+} as const
+
+export type Github_activity_eventsScalarFieldEnum = (typeof Github_activity_eventsScalarFieldEnum)[keyof typeof Github_activity_eventsScalarFieldEnum]
+
+
+export const Github_user_contributor_profilesScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  technologies: 'technologies',
+  topics: 'topics',
+  experience_level: 'experience_level',
+  learning_goals: 'learning_goals',
+  preferred_issue_types: 'preferred_issue_types',
+  experience_summary: 'experience_summary',
+  inferred_from_github: 'inferred_from_github',
+  last_synced_at: 'last_synced_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_user_contributor_profilesScalarFieldEnum = (typeof Github_user_contributor_profilesScalarFieldEnum)[keyof typeof Github_user_contributor_profilesScalarFieldEnum]
+
+
+export const Github_saved_issuesScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  issue_key: 'issue_key',
+  github_id: 'github_id',
+  repository_owner: 'repository_owner',
+  repository_name: 'repository_name',
+  repository_full_name: 'repository_full_name',
+  number: 'number',
+  title: 'title',
+  body_snippet: 'body_snippet',
+  html_url: 'html_url',
+  state: 'state',
+  language: 'language',
+  labels: 'labels',
+  author_login: 'author_login',
+  author_avatar_url: 'author_avatar_url',
+  comments_count: 'comments_count',
+  reactions_count: 'reactions_count',
+  is_assigned: 'is_assigned',
+  match_reason: 'match_reason',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Github_saved_issuesScalarFieldEnum = (typeof Github_saved_issuesScalarFieldEnum)[keyof typeof Github_saved_issuesScalarFieldEnum]
+
+
+export const Github_issue_feedbackScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  issue_key: 'issue_key',
+  feedback_type: 'feedback_type',
+  reason: 'reason',
+  created_at: 'created_at'
+} as const
+
+export type Github_issue_feedbackScalarFieldEnum = (typeof Github_issue_feedbackScalarFieldEnum)[keyof typeof Github_issue_feedbackScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4139,6 +5813,20 @@ export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'BigInt'
+ */
+export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt[]'
+ */
+export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+    
+
+
+/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -4163,20 +5851,6 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
-    
-
-
-/**
- * Reference to a field of type 'BigInt'
- */
-export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
-    
-
-
-/**
- * Reference to a field of type 'BigInt[]'
- */
-export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
     
 
 
@@ -4384,6 +6058,24 @@ export type GlobalOmitConfig = {
   ai_evaluations?: Prisma.ai_evaluationsOmit
   integration_oauth_states?: Prisma.integration_oauth_statesOmit
   integration_sync_jobs?: Prisma.integration_sync_jobsOmit
+  github_accounts?: Prisma.github_accountsOmit
+  github_oauth_states?: Prisma.github_oauth_statesOmit
+  github_app_installations?: Prisma.github_app_installationsOmit
+  github_repositories?: Prisma.github_repositoriesOmit
+  github_repository_members?: Prisma.github_repository_membersOmit
+  github_issue_claims?: Prisma.github_issue_claimsOmit
+  github_notifications?: Prisma.github_notificationsOmit
+  github_repository_invite_codes?: Prisma.github_repository_invite_codesOmit
+  github_contributors?: Prisma.github_contributorsOmit
+  github_repository_contributors?: Prisma.github_repository_contributorsOmit
+  github_issues?: Prisma.github_issuesOmit
+  github_issue_comments?: Prisma.github_issue_commentsOmit
+  github_pull_requests?: Prisma.github_pull_requestsOmit
+  github_pull_request_reviews?: Prisma.github_pull_request_reviewsOmit
+  github_activity_events?: Prisma.github_activity_eventsOmit
+  github_user_contributor_profiles?: Prisma.github_user_contributor_profilesOmit
+  github_saved_issues?: Prisma.github_saved_issuesOmit
+  github_issue_feedback?: Prisma.github_issue_feedbackOmit
 }
 
 /* Types for Logging */

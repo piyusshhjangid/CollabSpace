@@ -170,7 +170,7 @@ export default function Shell({ children }: ShellProps) {
       <div className="flex h-screen items-center justify-center bg-zinc-50">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
-          <p className="text-sm font-medium text-zinc-600">Loading workspaces...</p>
+          <p className="text-sm font-medium text-zinc-600">Loading repository access...</p>
         </div>
       </div>
     );
@@ -184,10 +184,10 @@ export default function Shell({ children }: ShellProps) {
             <AlertCircle className="h-6 w-6" />
           </div>
           <h2 className="mt-4 text-base font-semibold text-zinc-900">
-            Failed to Load Workspaces
+            Failed to Load Repository Access
           </h2>
           <p className="mt-2 text-xs text-zinc-500">
-            {error instanceof Error ? error.message : "An unexpected error occurred while loading workspaces."}
+            {error instanceof Error ? error.message : "An unexpected error occurred while loading repository access."}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <button
@@ -217,7 +217,7 @@ export default function Shell({ children }: ShellProps) {
         <div className="flex h-screen items-center justify-center bg-zinc-50">
           <div className="flex flex-col items-center gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
-            <p className="text-sm font-medium text-zinc-600">Selecting workspace...</p>
+            <p className="text-sm font-medium text-zinc-600">Preparing repository access...</p>
           </div>
         </div>
       );
@@ -247,9 +247,6 @@ export default function Shell({ children }: ShellProps) {
 
         <div className="flex flex-1 flex-col">
           <TopBar
-            currentWorkspace={workspaceForUi}
-            setCurrentWorkspace={setCurrentWorkspace}
-            workspaces={workspaces}
             isDarkMode={isDarkMode}
             onToggleTheme={toggleTheme}
           />

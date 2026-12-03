@@ -1,3 +1,4 @@
+
 import type { Request, Response, NextFunction } from "express";
 
 import { AppError } from "../lib/AppError.js";
@@ -17,12 +18,32 @@ export function errorHandler(
     });
   }
 
-  console.error(JSON.stringify({
-    level: "error",
-    requestId,
-    name: err instanceof Error ? err.name : "UnknownError",
-    message: err instanceof Error ? err.message : "Unexpected error",
-  }));
+  const prismaCode =
+    err &&
+    typeof err === "object" &&
+    "code" in err &&
+    typeof (err as { code?: unknown }).code === "string"
+      ? (err as { code: string }).code
+      : null;
+
+  if (prismaCode === "P2021" || prismaCode === "P2022") {
+    return res.status(503).json({
+      message:
+        "The server database needs its latest update before this feature can be used.",
+      requestId,
+    });
+  }
+
+  if (prismaCode === "P1001") {
+    return res.status(503).json({
+      message:
+        "The server cannot reach its database right now. Please try again shortly.",
+      requestId,
+    });
+  }
+
+  // Log the original error and stack trace
+  console.error(`[${requestId}] Error:`, err);
 
   return res.status(500).json({
     message: "Internal Server Error",

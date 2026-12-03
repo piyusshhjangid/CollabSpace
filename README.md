@@ -33,13 +33,11 @@
 
 # 🚀 About
 
-**CollabSpace** is an AI delivery control plane for teams: define outcomes, model execution as a task graph, observe delivery evidence, forecast risks, simulate changes, and safely review recovery actions.
-
-The platform is inspired by products such as **Jira, Linear, Notion, ClickUp, and Slack**, while focusing on clean architecture and a scalable foundation.
+**CollabSpace** is a GitHub-native open-source contribution platform and AI delivery control plane for engineering teams: connect repositories, onboard contributors with scoped repository invite codes, discover personalized GitHub issues to contribute to, track PRs and reviews, model execution as a task graph, observe delivery evidence, forecast risks, and safely review recovery actions.
 
 Built with:
 
-**React + TypeScript + Node.js + Express + PostgreSQL + Prisma**
+**React + TypeScript + Node.js + Express + PostgreSQL + Prisma + Socket.IO + Redis + BullMQ**
 
 ---
 
@@ -47,24 +45,16 @@ Built with:
 
 ## 🖥️ Frontend
 
-- 📊 Analytics Dashboard
-- 🏢 Workspace Management
-- 📂 Project Management
-- ✅ Task Management
-- 📋 Interactive Kanban Board
-- 🔍 Search & Filtering
-- 🖱️ Drag & Drop Tasks
-- 📝 Task Details
-- 🎨 Responsive UI
-- ⚡ Type-safe Components
-- 🔄 Centralized State Management
-- 🧭 Execution graph, critical path, and dependency analytics
-- 📈 Delivery health, cycle/blocked time, and plan accuracy insights
-- 🔀 Saved what-if scenarios with immutable simulation snapshots
-- 🛡️ Human-reviewed recovery plans with atomic execution and verification
-- 🧠 Bounded agent analysis with stored traces, task citations, and budgets
-- 📚 Workspace knowledge library with source-cited search
-- 🔌 Optional Jira, Linear, GitLab, and Slack integrations
+- 🐙 GitHub-Native Workspace (Repositories, Synced Issues/Tasks, Pull Requests, Contributors, Activity, Notifications)
+- ✨ Personalized GitHub Issue Discovery (7 discovery tabs + Workspace Tasks, scoring engine, contributor profile editor, filters, bookmarks, issue-detail contribution prep drawer)
+- 🔐 Repository-Isolated Contributor Onboarding (join repositories via contributor invite codes, issue claim requests & approvals)
+- 📊 Analytics & Delivery Health Dashboard (cycle/blocked time, forecasts, plan accuracy)
+- 🏢 Workspace & Project Management + Interactive Kanban Board (Drag & Drop)
+- 🧭 Execution Graph, Critical Path, Slack & Dependency Analytics (`@xyflow/react`)
+- 🔀 Saved What-If Scenarios & Human-Reviewed Recovery Plans
+- 🧠 Bounded Agent Analysis with Traces/Citations & Workspace Knowledge Library
+- ⚡ Real-Time Collaboration (`socket.io-client`) & Optimistic Updates (`@tanstack/react-query`)
+- 🔌 Optional Jira, Linear, GitLab, and Slack Integrations
 
 ## ⚙️ Backend
 
@@ -224,39 +214,45 @@ HTTP Response
 
 | Technology | Purpose |
 |---|---|
-| React | UI |
+| React 19 | UI framework |
 | TypeScript | Type safety |
-| Vite | Development & build |
-| Tailwind CSS | Styling |
-| React Router | Routing |
-| Redux Toolkit | State management |
-| TanStack Query | Server state |
+| Vite 8 | Development server (with `/auth`, `/api`, `/integrations`, `/health` proxy) & build |
+| Tailwind CSS v4 | Utility styling |
+| React Router v7 | Client-side routing |
+| Redux Toolkit | Client-only auth & UI state |
+| TanStack Query v5 | Server state, caching & optimistic mutations |
+| `@xyflow/react` | Interactive execution & dependency graph |
+| Socket.IO Client | Real-time workspace events |
+| Vitest & Playwright | Unit and browser E2E testing |
 
 ## Backend
 
 | Technology | Purpose |
 |---|---|
-| Node.js | Runtime |
-| Express | HTTP framework |
-| TypeScript | Type safety |
-| Zod | Runtime validation |
+| Node.js | Runtime (dual-stack IPv4/IPv6 HTTP server) |
+| Express 5 | HTTP framework |
+| TypeScript | Strict type safety (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`) |
+| Zod 4 | Runtime request validation |
+| Socket.IO 4 | Real-time workspace rooms (`@socket.io/redis-adapter`) |
+| BullMQ & Redis (`ioredis`) | Background workers (GitHub webhooks, integrations, notifications, recovery) |
+| Nodemailer | Optional SMTP invitation email delivery |
 
 ## Database
 
 | Technology | Purpose |
 |---|---|
-| PostgreSQL | Relational database |
-| Prisma | ORM / database access |
-| SQL | Relational query language |
+| PostgreSQL | Primary relational database |
+| Prisma 7 (`@prisma/adapter-pg`) | ORM, schema, and versioned migrations |
+| SQL | Relational joins, constraints, indexes, and full-text search |
 
 ## Authentication
 
 | Technology | Purpose |
 |---|---|
 | bcrypt | Password hashing |
-| JWT | Authentication |
-| Refresh Tokens | Session management |
-| RBAC | Authorization |
+| JWT + Refresh Tokens | Stateless access tokens & server-revoked rotating refresh tokens |
+| GitHub OAuth 2.0 | GitHub sign-in & account linking with AES-encrypted stored tokens |
+| RBAC & Repo Isolation | Workspace roles (`OWNER`, `ADMIN`, `MEMBER`, `VIEWER`) + repository membership (`MAINTAINER`, `CONTRIBUTOR`) |
 
 ## AI
 
@@ -409,13 +405,45 @@ POST   /api/projects/:projectId/tasks
 GET    /api/projects/:projectId/summary
 ```
 
-## Authentication
+## Authentication & GitHub OAuth
 
-Authentication supports registration, login, refresh-token rotation, logout, and protected routes.
+Authentication supports registration, login, refresh-token rotation, logout, GitHub OAuth sign-in/linking, and protected routes.
 
 ```text
 POST   /auth/register
 POST   /auth/login
+POST   /auth/refresh
+POST   /auth/logout
+POST   /auth/github/start
+GET    /auth/github/callback
+GET    /auth/github/account
+DELETE /auth/github/account
+```
+
+## GitHub Platform & Issue Discovery
+
+```text
+POST   /api/github/join
+GET    /api/github/notifications
+GET    /api/workspaces/:workspaceId/github/repositories
+POST   /api/workspaces/:workspaceId/github/repositories
+POST   /api/workspaces/:workspaceId/github/repositories/:repositoryId/sync
+POST   /api/workspaces/:workspaceId/github/repositories/:repositoryId/invite-codes
+GET    /api/workspaces/:workspaceId/github/issues
+POST   /api/workspaces/:workspaceId/github/issues/:issueId/claims
+POST   /api/workspaces/:workspaceId/github/issues/:issueId/claims/:claimId/decision
+GET    /api/workspaces/:workspaceId/github/pull-requests
+GET    /api/workspaces/:workspaceId/github/contributors
+GET    /api/github/discovery/issues
+GET    /api/github/discovery/issues/:owner/:repo/:number
+GET    /api/github/discovery/profile
+PUT    /api/github/discovery/profile
+POST   /api/github/discovery/profile/sync
+GET    /api/github/discovery/saved
+POST   /api/github/discovery/saved
+DELETE /api/github/discovery/saved/:issueKey
+POST   /api/github/discovery/feedback
+POST   /integrations/github
 ```
 
 ---
@@ -562,6 +590,13 @@ Protected Routes
 - [x] Architecture decisions, agent safety, integration, scale, failure, release, and demo notes
 - [ ] Run clean-database migration, build/lint, security suites, load baseline, and failure drills before calling the release production-verified
 
+## ✅ Phase 22 — GitHub-Native Contribution Platform & Issue Discovery
+
+- [x] GitHub OAuth sign-in/linking (`LOGIN` & `LINK`) with single-use hashed state and AES-encrypted credentials
+- [x] Repository connection, full sync (issues, comments, PRs, reviews, contributors), and SHA-256 contributor invite codes
+- [x] Repository-level contributor isolation (`github_repository_members`) and maintainer claim-approval workflow
+- [x] Personalized 7-tab GitHub issue discovery feed, contributor profile matching, deterministic scoring engine, saved issues, feedback hiding, and contribution-prep drawer — see [GitHub Platform & Discovery](docs/github-platform-and-discovery.md)
+
 The agents are deterministic and read-only; no generative agent or broad model-quality evaluation suite is included. Provider connections and semantic search require external credentials and, for semantic retrieval, pgvector.
 
 ---
@@ -599,6 +634,8 @@ The agents are deterministic and read-only; no generative agent or broad model-q
 | Dependency DAG + Critical Path | ✅ |
 | Live Execution Graph | ✅ |
 | Grounded AI Analysis (Optional Provider Key) | ✅ |
+| GitHub OAuth & Repository Isolation | ✅ |
+| Personalized GitHub Issue Discovery | ✅ |
 | Real-time Collaboration | ✅ |
 | Docker | ✅ |
 | CI/CD | ✅ |
@@ -646,7 +683,23 @@ Copy `server/.env.example` to `server/.env`, then set at least `DATABASE_URL` an
 
 If the server reports Prisma `P1000`, PostgreSQL rejected the username or password in `DATABASE_URL`. Replace `YOUR_POSTGRES_PASSWORD` in `server/.env` with the password configured for your local PostgreSQL `postgres` account. If the password contains URL-reserved characters, percent-encode them. Then, from `server`, run `npx prisma migrate deploy` and `npm run dev`.
 
+If a repository page says that the database needs its latest update, start PostgreSQL and run the following from the `server` directory before restarting the API:
+
+```powershell
+npx prisma migrate deploy
+npx prisma generate
+npm run dev
+```
+
+This applies the GitHub repository, contributor access-code, claim, and in-app notification tables. Do not run `prisma db push` against a shared or deployed database; versioned migrations keep every environment consistent.
+
 The example file lists the required and optional variables used by the server. Keep it current when adding configuration, and put only local secrets in `server/.env`.
+
+### GitHub sign-in and repository sync
+
+Create a GitHub OAuth App and set its callback URL to `http://localhost:5000/auth/github/callback` for local development (or your public API URL in production). Copy its client ID and client secret to `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET`, and set the matching redirect URL in `GITHUB_OAUTH_REDIRECT_URI`.
+
+For live updates, add a repository webhook with JSON payloads to `https://YOUR-API-HOST/integrations/github`, use the same high-entropy `GITHUB_WEBHOOK_SECRET` configured on the server, and select Push, Pull requests, Pull request reviews, Issues, Issue comments, Check runs, Workflow runs, and Deployments. GitHub cannot deliver webhooks to `localhost`; use an HTTPS tunnel while developing locally.
 
 ---
 
@@ -744,6 +797,19 @@ npm run dev
 cd server
 npx tsc --noEmit
 ```
+
+### Testing
+
+Run the unit (`npm run test:unit`), API integration (`npm run test:integration`), client (`npm test`), and Playwright browser checks using the safe test-database setup in the [testing guide](docs/testing.md).
+
+### Architecture & Reference Docs
+
+- [GitHub Platform & Issue Discovery](docs/github-platform-and-discovery.md)
+- [Permissions & Repository Isolation](docs/permissions.md)
+- [Delivery Intelligence](docs/delivery-intelligence.md)
+- [Architecture Decisions](docs/architecture-decisions.md)
+- [Testing Guide](docs/testing.md)
+- [Release Operations](docs/release-operations.md)
 
 ---
 

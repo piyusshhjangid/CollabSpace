@@ -34,6 +34,10 @@ async function start() {
   if (url) {
     const pub = new Redis(url, { lazyConnect: true, maxRetriesPerRequest: null, retryStrategy: (attempt) => Math.min(attempt * 500, 5000) });
     const sub = pub.duplicate();
+    let redisConnectionErrorMessage = "";
+    const captureRedisError = (error: Error) => { if (!redisConnectionErrorMessage) redisConnectionErrorMessage = error.message; };
+    pub.on("error", captureRedisError);
+    sub.on("error", captureRedisError);
     try {
       await Promise.all([pub.connect(), sub.connect()]);
       io.adapter(createAdapter(pub, sub));
@@ -41,11 +45,15 @@ async function start() {
       console.log("Socket.IO Redis adapter enabled.");
     } catch (error) {
       await Promise.all([pub.quit().catch(() => pub.disconnect()), sub.quit().catch(() => sub.disconnect())]);
-      console.warn("Socket.IO Redis adapter unavailable; using single-instance delivery.", error instanceof Error ? error.message : "connection failed");
+      const reason = redisConnectionErrorMessage || (error instanceof Error ? error.message : "connection failed");
+      console.warn("Socket.IO Redis adapter unavailable; using single-instance delivery.", reason);
     }
   }
 
-  httpServer.listen(PORT, () => {
+  // Bind to '::' for dual-stack (IPv4 + IPv6) so both http://localhost and http://[::1] resolve correctly.
+  // Without this, Node defaults to 0.0.0.0 (IPv4 only), causing fetch failures in browsers that
+  // resolve 'localhost' to ::1 (IPv6) first — which is the default on modern Windows.
+  httpServer.listen(Number(PORT), "::", () => {
     console.log(`Server running on port ${PORT}`);
   });
 }

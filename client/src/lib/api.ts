@@ -8,7 +8,8 @@ import {
 import type { BackendApiResponse, RefreshResult } from "../types/auth";
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.PROD ? "" : "http://localhost:5000");
+  import.meta.env.VITE_API_BASE_URL ??
+  (import.meta.env.MODE === "test" ? "http://localhost:5000" : "");
 
 export class ApiError extends Error {
   public status: number;
@@ -43,6 +44,9 @@ function getSanitizedErrorMessage(status: number, serverMessage?: string): strin
   }
   if (status === 429) {
     return "Too many requests. Please wait a moment and try again.";
+  }
+  if (status === 503) {
+    return serverMessage || "This service is temporarily unavailable. Please try again shortly.";
   }
   if (status >= 500) {
     return "An unexpected server error occurred. Please try again later.";

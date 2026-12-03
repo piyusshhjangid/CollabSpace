@@ -9,6 +9,8 @@
     "start": "node dist/index.js",
     "start:demo": "node scripts/run-web-and-workers.mjs",
     "test": "vitest run",
+    "test:unit": "vitest run -c vitest.unit.config.ts",
+    "test:integration": "vitest run -c vitest.integration.config.ts",
     "worker": "tsx src/workers/notification.worker.ts",
     "worker:github": "tsx src/workers/github-events.worker.ts",
     "worker:recovery": "tsx src/workers/recovery.worker.ts",

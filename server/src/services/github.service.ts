@@ -1,10 +1,10 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { prisma } from "../db/prisma.js";
 import { badRequest, conflict, forbidden } from "../lib/AppError.js";
 import { findWorkspaceMembership } from "../repositories/workspace.repository.js";
 import { getGithubEventsQueue } from "../queues/github-events.js";
 import type { GithubIntegrationSchema } from "../schemas/github.schema.js";
 import type { z } from "zod";
+import { hasValidGithubWebhookSignature } from "../lib/github-webhook-security.js";
 
 type IntegrationInput = z.infer<typeof GithubIntegrationSchema>;
 
@@ -35,19 +35,23 @@ export async function deleteGithubIntegration(workspaceId: string, integrationId
 export async function receiveGithubWebhook(raw: Buffer, signature: string | undefined, deliveryId: string | undefined, eventType: string | undefined, payload: unknown) {
   const secret = process.env.GITHUB_WEBHOOK_SECRET;
   if (!secret) throw new Error("GitHub webhook endpoint is not configured");
-  if (!signature || !/^sha256=[a-f0-9]{64}$/i.test(signature)) throw forbidden("Invalid webhook signature");
-  const expected = `sha256=${createHmac("sha256", secret).update(raw).digest("hex")}`;
-  const providedBuffer = Buffer.from(signature);
-  const expectedBuffer = Buffer.from(expected);
-  if (providedBuffer.length !== expectedBuffer.length || !timingSafeEqual(providedBuffer, expectedBuffer)) throw forbidden("Invalid webhook signature");
+  if (!hasValidGithubWebhookSignature(raw, signature, secret)) throw forbidden("Invalid webhook signature");
   if (!deliveryId || deliveryId.length > 100 || !/^[A-Za-z0-9-]+$/.test(deliveryId)) throw badRequest("Invalid delivery identifier");
   if (!eventType || eventType.length > 80) throw badRequest("Invalid GitHub event type");
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw badRequest("Invalid webhook payload");
   const value = payload as Record<string, unknown>;
   const repository = value.repository && typeof value.repository === "object" ? (value.repository as Record<string, unknown>).full_name : null;
   if (typeof repository !== "string" || repository.length > 255) throw badRequest("Webhook repository is missing");
-  const integration = await prisma.github_integrations.findFirst({ where: { repository: repository.toLowerCase(), enabled: true }, select: { id: true } });
-  if (!integration) return { accepted: true, ignored: true };
+  // Legacy project integrations and GitHub-native repositories share one signed webhook endpoint.
+  // Accept a delivery when either model owns the repository; the worker decides which projections to update.
+  const [integration, nativeRepository] = await Promise.all([
+    prisma.github_integrations.findFirst({ where: { repository: repository.toLowerCase(), enabled: true }, select: { id: true } }),
+    prisma.github_repositories.findFirst({
+      where: { full_name: { equals: repository, mode: "insensitive" } },
+      select: { id: true },
+    }),
+  ]);
+  if (!integration && !nativeRepository) return { accepted: true, ignored: true };
   const queue = getGithubEventsQueue();
   if (!queue) throw new Error("GitHub event processing requires REDIS_URL and the GitHub worker");
 

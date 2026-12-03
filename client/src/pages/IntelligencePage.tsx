@@ -1,21 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
-import { Activity, Bot, BookOpen, BrainCircuit, Check, Clock3, ExternalLink, GitBranch, LoaderCircle, MessageSquareText, Plus, PlugZap, RefreshCw, Search, ShieldCheck, Sparkles, Target, Trash2, TriangleAlert } from "lucide-react";
+import { Activity, Bot, BookOpen, BrainCircuit, Check, Clock3, GitBranch, LoaderCircle, Plus, Search, ShieldCheck, Sparkles, Target, Trash2, TriangleAlert } from "lucide-react";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { useProjects } from "../hooks/useProjects";
 import { useTasks } from "../hooks/useTasks";
 import { getExecutionGraph } from "../api/execution";
-import { addKnowledgeDocument, createRecoveryPlan, createScenario, decideRecoveryPlan, deleteIntegration, deleteKnowledgeDocument, getAgentRuns, getAnalytics, getIntegrationEvents, getIntegrationProviders, getIntegrations, getKnowledgeDocuments, getRecoveryPlans, getScenarios, queueIntegrationSync, runAgent, runScenario, saveAnalyticsSnapshot, searchKnowledge, startIntegration, type AgentRun, type ExecutionAnalytics, type ExternalIntegration, type IntegrationEvent, type IntegrationProvider, type RecoveryPlan } from "../api/intelligence";
+import { addKnowledgeDocument, createRecoveryPlan, createScenario, decideRecoveryPlan, deleteKnowledgeDocument, getAgentRuns, getAnalytics, getKnowledgeDocuments, getRecoveryPlans, getScenarios, runAgent, runScenario, saveAnalyticsSnapshot, searchKnowledge, type AgentRun, type ExecutionAnalytics, type RecoveryPlan } from "../api/intelligence";
 
-type Tab = "analytics" | "scenarios" | "recovery" | "agents" | "knowledge" | "integrations";
+type Tab = "analytics" | "scenarios" | "recovery" | "agents" | "knowledge";
 const tabs: Array<{ id: Tab; label: string; icon: typeof Activity }> = [
   { id: "analytics", label: "Analytics", icon: Activity },
   { id: "scenarios", label: "What if?", icon: GitBranch },
   { id: "recovery", label: "Recovery", icon: ShieldCheck },
   { id: "agents", label: "Agents", icon: Bot },
   { id: "knowledge", label: "Knowledge", icon: BookOpen },
-  { id: "integrations", label: "Integrations", icon: PlugZap },
 ];
 const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
 const button = "inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50";
@@ -87,58 +85,14 @@ function KnowledgeView({ workspaceId, documents, canWrite, saving, deleting, onA
     <section className={panel}><div className="mb-4 flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><Search size={18}/></span><div><h2 className="font-semibold text-slate-900">Search the library</h2><p className="text-xs text-slate-500">{matches ? retrievalMode : "Workspace-scoped matches with source citations."}</p></div></div><form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); if (query.trim().length >= 2) search.mutate(query.trim()); }}><input className={field} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search docs, decisions, requirements…" minLength={2}/><button className={button} disabled={search.isPending || query.trim().length < 2}>{search.isPending ? <LoaderCircle size={15} className="animate-spin"/> : <Search size={15}/>}Search</button></form>{matches && <div className="mt-4 space-y-3">{matches.length ? matches.map((match) => <article key={match.chunk_id} className="rounded-xl border border-slate-100 p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-sm font-semibold text-slate-800">{match.title}</h3>{match.heading && <p className="mt-1 text-xs font-medium text-violet-600">{match.heading}</p>}</div>{match.source_url && <a href={match.source_url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-violet-600">Open source</a>}</div><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-600">{match.snippet}</p><p className="mt-2 text-[10px] text-slate-400">Citation: {match.document_id} · section {match.chunk_id}</p></article>) : <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">No matching sections. Try different words or add documents.</p>}</div>}{!matches && <div className="mt-4 flex min-h-44 flex-col items-center justify-center rounded-xl bg-slate-50 text-center"><BookOpen size={23} className="text-slate-300"/><p className="mt-3 text-sm font-medium text-slate-600">Search results will appear here</p><p className="mt-1 text-xs text-slate-400">Workspace filters apply before ranking.</p></div>}<div className="mt-4 rounded-xl border border-slate-100 p-3 text-xs leading-5 text-slate-500">These are retrieved source passages, not AI-generated answers. Treat document text as untrusted input.</div></section></div>;
 }
 
-function IntegrationsView({ providers, integrations, events, projectId, canConnect, connecting, onConnect, syncingId, onSync, deletingId, onDelete }: { providers: IntegrationProvider[]; integrations: ExternalIntegration[]; events: IntegrationEvent[]; projectId: string; canConnect: boolean; connecting: boolean; onConnect: (payload: { provider: string; projectId: string; externalRef?: string; channelId?: string }) => void; syncingId: string | null; onSync: (id: string) => void; deletingId: string | null; onDelete: (id: string) => void }) {
-  const [provider, setProvider] = useState("JIRA");
-  const [externalRef, setExternalRef] = useState("");
-  const [channelId, setChannelId] = useState("");
-  const selectedProvider = providers.find((item) => item.provider === provider);
-  const prefix = provider;
-  return <div className="space-y-5">
-    <section className="grid gap-5 xl:grid-cols-[.85fr_1.15fr]">
-      <div className={panel}><div className="mb-4 flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><PlugZap size={18}/></span><div><h2 className="font-semibold text-slate-900">Connect a provider</h2><p className="text-xs text-slate-500">Authorize with OAuth. Credentials stay encrypted on the server.</p></div></div>
-        {canConnect ? <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); onConnect({ provider, projectId, ...(externalRef.trim() ? { externalRef: externalRef.trim() } : {}), ...(channelId.trim() ? { channelId: channelId.trim() } : {}) }); }}>
-          <label className="block text-xs font-semibold text-slate-500">Provider<select className={`${field} mt-1.5`} value={provider} onChange={(event) => { setProvider(event.target.value); setExternalRef(""); setChannelId(""); }} aria-label="Select integration provider">{providers.map((item) => <option key={item.provider} value={item.provider}>{item.name}</option>)}</select></label>
-          {provider === "JIRA" && <label className="block text-xs font-semibold text-slate-500">Jira project key (optional)<input className={`${field} mt-1.5`} value={externalRef} onChange={(event) => setExternalRef(event.target.value.toUpperCase())} placeholder="TEAM" maxLength={30}/></label>}
-          {provider === "LINEAR" && <label className="block text-xs font-semibold text-slate-500">Linear team ID (optional)<input className={`${field} mt-1.5`} value={externalRef} onChange={(event) => setExternalRef(event.target.value)} placeholder="Team UUID" maxLength={64}/></label>}
-          {provider === "GITLAB" && <label className="block text-xs font-semibold text-slate-500">GitLab project ID or path (optional)<input className={`${field} mt-1.5`} value={externalRef} onChange={(event) => setExternalRef(event.target.value)} placeholder="group/project or numeric ID" maxLength={160}/><span className="mt-1 block font-normal text-slate-400">Leave blank to import issues assigned to the connected account.</span></label>}
-          {provider === "SLACK" && <label className="block text-xs font-semibold text-slate-500">Slack channel ID<input className={`${field} mt-1.5`} value={channelId} onChange={(event) => setChannelId(event.target.value)} placeholder="C0123456789" maxLength={120} required/><span className="mt-1 block font-normal text-slate-400">Slack will receive a short project delivery digest when you choose Send digest.</span></label>}
-          <div className="rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500">{selectedProvider?.purpose ?? "Connect a provider to your project."}<span className="mt-1 block">Requested access: <strong className="font-semibold text-slate-700">{selectedProvider?.scopes || "read-only"}</strong></span></div>
-          <button className={button} disabled={connecting || !selectedProvider?.configured || !projectId || (provider === "SLACK" && !channelId.trim())}>{connecting ? <LoaderCircle size={15} className="animate-spin"/> : <ExternalLink size={15}/>}Connect {selectedProvider?.name ?? provider}</button>
-          {!selectedProvider?.configured && <p className="text-xs leading-5 text-amber-700">This provider is not configured on the server yet. Add its OAuth client ID and secret plus <code>INTEGRATION_ENCRYPTION_KEY</code>, then restart the server.</p>}
-        </form> : <div className="rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">Only workspace owners and admins can connect or remove providers. Ask an owner to finish setup.</div>}
-      </div>
-      <div className={panel}><div className="mb-4"><h2 className="font-semibold text-slate-900">Connected accounts</h2><p className="mt-1 text-xs text-slate-500">Imports are read-only. Syncs are queued, retried, and deduplicated.</p></div>
-        {integrations.length ? <div className="space-y-3">{integrations.map((item) => <article key={item.id} className="rounded-xl border border-slate-100 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><h3 className="font-semibold text-slate-800">{item.display_name}</h3><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${item.status === "ACTIVE" ? "bg-emerald-50 text-emerald-800" : item.status === "ERROR" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600"}`}>{item.status.toLowerCase()}</span></div><p className="mt-1 text-xs text-slate-500">{titleCase(item.provider)} · {item.event_count} synced items · {item.last_synced_at ? `last sync ${new Date(item.last_synced_at).toLocaleString()}` : "not synced yet"}</p>{item.latest_job_status && <p className="mt-1 text-[11px] text-slate-400">Latest job: {titleCase(item.latest_job_status)}</p>}</div><div className="flex items-center gap-2">{canConnect && <button className={subtleButton} onClick={() => onSync(item.id)} disabled={syncingId === item.id || item.latest_job_status === "PENDING" || item.latest_job_status === "PROCESSING"}>{syncingId === item.id ? <LoaderCircle size={14} className="animate-spin"/> : item.provider === "SLACK" ? <MessageSquareText size={14}/> : <RefreshCw size={14} />}{item.provider === "SLACK" ? "Send digest" : "Sync now"}</button>}{canConnect && <button className="rounded-xl border border-slate-200 p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" disabled={deletingId === item.id} onClick={() => { if (window.confirm(`Remove ${item.display_name} and its synced activity?`)) onDelete(item.id); }} aria-label={`Remove ${item.display_name}`}><Trash2 size={14}/></button>}</div></div></article>)}</div> : <div className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">No external accounts connected yet.</div>}
-      </div>
-    </section>
-    <section className={panel}><div className="mb-4"><h2 className="font-semibold text-slate-900">Recent external activity</h2><p className="mt-1 text-xs text-slate-500">Linked provider events stored against this project.</p></div>{events.length ? <div className="divide-y divide-slate-100">{events.slice(0, 30).map((event) => <div key={event.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-500"/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="truncate text-sm font-medium text-slate-700">{event.title}</p><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-500">{titleCase(event.provider)}</span></div><p className="mt-1 text-xs text-slate-500">{event.body ? `${event.body} · ` : ""}{event.actor ? `${event.actor} · ` : ""}{new Date(event.occurred_at).toLocaleString()}</p></div>{event.url && <a className="text-slate-400 hover:text-violet-600" href={event.url} target="_blank" rel="noreferrer" aria-label="Open provider item"><ExternalLink size={15}/></a>}</div>)}</div> : <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">No synced activity yet. Run a sync to import recent issues.</p>}</section>
-    <details className={panel}><summary className="cursor-pointer font-semibold text-slate-800">Configure OAuth apps on the server</summary><div className="mt-3 space-y-2 text-xs leading-5 text-slate-500"><p>Register this callback URL in each provider app, then configure server environment values:</p><ul className="list-inside list-disc space-y-1"><li><code>{prefix}_CLIENT_ID</code>, <code>{prefix}_CLIENT_SECRET</code>, and optional <code>{prefix}_REDIRECT_URI</code></li><li><code>PUBLIC_SERVER_URL</code> must be the public HTTPS origin in deployment.</li><li><code>INTEGRATION_ENCRYPTION_KEY</code> must be a private random value of at least 32 characters; keep the same value across server restarts.</li><li>Restart the API and integration worker after changing credentials. Provider scopes are read-only for Jira, Linear, and GitLab; Slack only requests <code>chat:write</code>.</li></ul><p>The active callback for {selectedProvider?.name ?? provider}: <code className="break-all">{selectedProvider?.callbackUrl}</code></p></div></details>
-  </div>;
-}
-
 export default function IntelligencePage() {
-  const { currentWorkspace, setCurrentWorkspace, workspaces } = useWorkspace();
+  const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id ?? "";
   const { data: projects = [] } = useProjects(workspaceId || null);
-  const [searchParams, setSearchParams] = useSearchParams();
   const [projectId, setProjectId] = useState("");
-  const [tab, setTab] = useState<Tab>(() => searchParams.get("tab") === "integrations" || searchParams.has("integration") ? "integrations" : "analytics");
-  const [notice, setNotice] = useState(() => {
-    const result = searchParams.get("integration");
-    return result ? result === "connected" ? "Provider connected. You can now queue a sync." : "Provider connection did not complete. Check the provider setup and try again." : "";
-  });
+  const [tab, setTab] = useState<Tab>("analytics");
+  const [notice, setNotice] = useState("");
   const queryClient = useQueryClient();
-  const oauthResult = searchParams.get("integration");
-  const oauthWorkspaceId = searchParams.get("workspaceId");
-  useEffect(() => {
-    if (oauthWorkspaceId) {
-      const targetWorkspace = workspaces.find((workspace) => workspace.id === oauthWorkspaceId);
-      if (targetWorkspace && targetWorkspace.id !== currentWorkspace?.id) setCurrentWorkspace(targetWorkspace);
-    }
-    if (oauthResult) {
-      setSearchParams((previous) => { const next = new URLSearchParams(previous); next.delete("integration"); next.delete("workspaceId"); next.delete("tab"); return next; }, { replace: true });
-    }
-  }, [oauthResult, oauthWorkspaceId, workspaces, currentWorkspace?.id, setCurrentWorkspace, setSearchParams]);
   const selectedProjectId = projects.some((project) => project.id === projectId) ? projectId : projects[0]?.id ?? "";
   const canWrite = currentWorkspace?.role !== "VIEWER";
   const tasksQuery = useTasks(workspaceId || null, selectedProjectId || null);
@@ -148,9 +102,6 @@ export default function IntelligencePage() {
   const recovery = useQuery({ queryKey: ["recovery-plans", workspaceId, selectedProjectId], queryFn: () => getRecoveryPlans(workspaceId, selectedProjectId), enabled: Boolean(workspaceId && selectedProjectId) });
   const runs = useQuery({ queryKey: ["agent-runs", workspaceId, selectedProjectId], queryFn: () => getAgentRuns(workspaceId, selectedProjectId), enabled: Boolean(workspaceId && selectedProjectId) });
   const documents = useQuery({ queryKey: ["knowledge-documents", workspaceId], queryFn: () => getKnowledgeDocuments(workspaceId), enabled: Boolean(workspaceId) });
-  const providers = useQuery({ queryKey: ["integration-providers", workspaceId], queryFn: () => getIntegrationProviders(workspaceId), enabled: Boolean(workspaceId) });
-  const integrations = useQuery({ queryKey: ["external-integrations", workspaceId], queryFn: () => getIntegrations(workspaceId), enabled: Boolean(workspaceId), refetchInterval: (query) => query.state.data?.some((item) => item.latest_job_status === "PENDING" || item.latest_job_status === "PROCESSING") ? 3000 : false });
-  const integrationEvents = useQuery({ queryKey: ["external-integration-events", workspaceId, selectedProjectId], queryFn: () => getIntegrationEvents(workspaceId, selectedProjectId), enabled: Boolean(workspaceId && selectedProjectId), refetchInterval: integrations.data?.some((item) => item.latest_job_status === "PENDING" || item.latest_job_status === "PROCESSING") ? 3000 : false });
   const snapshot = useMutation({ mutationFn: () => saveAnalyticsSnapshot(workspaceId, selectedProjectId), onSuccess: () => setNotice("Analytics snapshot saved.") });
   const addScenario = useMutation({ mutationFn: (payload: { name: string; changes: Record<string, unknown> }) => createScenario(workspaceId, selectedProjectId, payload), onSuccess: async () => { setNotice("Scenario saved. Run it to calculate the schedule impact."); await queryClient.invalidateQueries({ queryKey: ["execution-scenarios", workspaceId, selectedProjectId] }); }, onError: (error: Error) => setNotice(error.message) });
   const scenarioRun = useMutation({ mutationFn: (id: string) => runScenario(workspaceId, selectedProjectId, id), onSuccess: async () => { setNotice("Scenario simulated without changing project tasks."); await queryClient.invalidateQueries({ queryKey: ["execution-scenarios", workspaceId, selectedProjectId] }); }, onError: (error: Error) => setNotice(error.message) });
@@ -159,11 +110,7 @@ export default function IntelligencePage() {
   const agentRun = useMutation({ mutationFn: (payload: { agentType: string; budgetLimit: number; question?: string }) => runAgent(workspaceId, selectedProjectId, payload), onSuccess: async () => { setNotice("Agent run saved with trace and citations."); await queryClient.invalidateQueries({ queryKey: ["agent-runs", workspaceId, selectedProjectId] }); }, onError: (error: Error) => setNotice(error.message) });
   const addDocument = useMutation({ mutationFn: (payload: { title: string; sourceType: string; sourceUrl?: string; content: string }) => addKnowledgeDocument(workspaceId, payload), onSuccess: async (result) => { setNotice(result.message); await queryClient.invalidateQueries({ queryKey: ["knowledge-documents", workspaceId] }); }, onError: (error: Error) => setNotice(error.message) });
   const deleteDocument = useMutation({ mutationFn: (id: string) => deleteKnowledgeDocument(workspaceId, id), onSuccess: async () => { setNotice("Document and its indexed sections were deleted."); await queryClient.invalidateQueries({ queryKey: ["knowledge-documents", workspaceId] }); }, onError: (error: Error) => setNotice(error.message) });
-  const startProvider = useMutation({ mutationFn: (payload: { provider: string; projectId: string; externalRef?: string; channelId?: string }) => startIntegration(workspaceId, payload.provider, payload), onSuccess: (result) => { window.location.assign(result.authorizationUrl); }, onError: (error: Error) => setNotice(error.message) });
-  const syncProvider = useMutation({ mutationFn: (id: string) => queueIntegrationSync(workspaceId, id), onSuccess: async ({ message }) => { setNotice(message); await queryClient.invalidateQueries({ queryKey: ["external-integrations", workspaceId] }); }, onError: (error: Error) => setNotice(error.message) });
-  const removeProvider = useMutation({ mutationFn: (id: string) => deleteIntegration(workspaceId, id), onSuccess: async () => { setNotice("Integration removed; its linked activity was deleted."); await Promise.all([queryClient.invalidateQueries({ queryKey: ["external-integrations", workspaceId] }), queryClient.invalidateQueries({ queryKey: ["external-integration-events", workspaceId] })]); }, onError: (error: Error) => setNotice(error.message) });
   const availableTasks = useMemo(() => graph.data?.tasks.map((task) => ({ id: task.id, title: task.title })) ?? tasksQuery.data?.map((task) => ({ id: task.id, title: task.title })) ?? [], [graph.data?.tasks, tasksQuery.data]);
-  const canConnectProviders = currentWorkspace?.role === "OWNER" || currentWorkspace?.role === "ADMIN";
 
   if (!currentWorkspace) return <div className="p-8 text-sm text-slate-500">Select a workspace to use project intelligence.</div>;
   if (!projects.length) return <div className={`${panel} mx-auto max-w-3xl py-10 text-center`}><BrainCircuit size={28} className="mx-auto text-violet-500"/><h1 className="mt-3 text-xl font-bold text-slate-900">Project intelligence</h1><p className="mt-2 text-sm text-slate-500">Create a project and tasks to see execution analytics and scenarios.</p></div>;
@@ -177,7 +124,6 @@ export default function IntelligencePage() {
     {tab === "recovery" && <RecoveryView plans={recovery.data ?? []} canWrite={canWrite} creating={recoveryCreate.isPending} onCreate={() => recoveryCreate.mutate()} onDecision={(value) => recoveryDecision.mutate(value)}/>}
     {tab === "agents" && <AgentsView runs={runs.data ?? []} canWrite={canWrite} running={agentRun.isPending} onRun={(payload) => agentRun.mutate(payload)}/>}
     {tab === "knowledge" && <KnowledgeView workspaceId={workspaceId} documents={documents.data ?? []} canWrite={canWrite} saving={addDocument.isPending} deleting={deleteDocument.isPending} onAdd={(payload) => addDocument.mutate(payload)} onDelete={(id) => deleteDocument.mutate(id)}/>}
-    {tab === "integrations" && <IntegrationsView providers={providers.data ?? []} integrations={integrations.data ?? []} events={integrationEvents.data ?? []} projectId={selectedProjectId} canConnect={canConnectProviders} connecting={startProvider.isPending} onConnect={(payload) => startProvider.mutate(payload)} syncingId={syncProvider.isPending ? syncProvider.variables : null} onSync={(id) => syncProvider.mutate(id)} deletingId={removeProvider.isPending ? removeProvider.variables : null} onDelete={(id) => removeProvider.mutate(id)}/>}
     {analytics.isError && tab !== "analytics" && <p className="text-xs text-slate-400">Analytics may need a valid, cycle-free task dependency graph.</p>}
   </div>;
 }

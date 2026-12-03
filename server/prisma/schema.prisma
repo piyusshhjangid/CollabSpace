@@ -89,6 +89,12 @@ model users {
   email               String                @unique
   password_hash       String
   name                String
+  email_verified      Boolean               @default(false)
+  github_user_id      BigInt?               @unique(map: "uq_users_github_user_id")
+  github_username     String?               @db.VarChar(255)
+  github_display_name String?
+  github_avatar_url   String?
+  github_profile_url  String?
   created_at          DateTime              @default(now()) @db.Timestamptz(6)
   tasks               tasks[]
   workspace_members   workspace_members[]
@@ -105,6 +111,18 @@ model users {
   external_integrations external_integrations[]
   integration_oauth_states integration_oauth_states[]
   integration_sync_jobs integration_sync_jobs[] @relation("integration_sync_requested_by")
+  github_account github_accounts?
+  github_oauth_states github_oauth_states[]
+  github_repositories_connected github_repositories[] @relation("github_repository_connector")
+  github_repository_memberships github_repository_members[]
+  github_repository_invite_codes_created github_repository_invite_codes[] @relation("github_invite_creator")
+  github_issue_claims_requested github_issue_claims[] @relation("github_claim_requester")
+  github_issue_claims_decided github_issue_claims[] @relation("github_claim_decider")
+  github_notifications github_notifications[]
+  github_contributor github_contributors?
+  github_contributor_profile github_user_contributor_profiles?
+  github_saved_issues github_saved_issues[]
+  github_issue_feedback github_issue_feedback[]
 }
 
 model idempotency_records {
@@ -290,6 +308,9 @@ model workspaces {
   execution_plans     execution_plans[]
   event_counter       workspace_event_counters?
   github_integrations github_integrations[]
+  github_repositories github_repositories[]
+  github_app_installations github_app_installations[]
+  github_activity_events github_activity_events[]
   execution_events    execution_events[]
   task_evidence       task_evidence[]
   task_truth          task_truth[]
@@ -755,4 +776,361 @@ model integration_sync_jobs {
 
   @@index([status, available_at], map: "idx_integration_sync_jobs_poll")
   @@index([integration_id, created_at(sort: Desc)], map: "idx_integration_sync_jobs_integration_time")
+}
+
+model github_accounts {
+  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                  String    @unique(map: "uq_github_accounts_user") @db.Uuid
+  github_user_id           BigInt    @unique(map: "uq_github_accounts_github_user")
+  access_token_encrypted   String    @db.Text
+  scopes                   String[]  @default([])
+  connected_at             DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  users                    users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model github_oauth_states {
+  state_hash  String    @id @db.VarChar(64)
+  user_id     String?   @db.Uuid
+  intent      String    @default("LOGIN") @db.VarChar(16)
+  expires_at  DateTime  @db.Timestamptz(6)
+  consumed_at DateTime? @db.Timestamptz(6)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  users       users?    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([expires_at], map: "idx_github_oauth_states_expiry")
+}
+
+model github_app_installations {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id    String      @db.Uuid
+  installation_id BigInt      @unique(map: "uq_github_app_installation_external")
+  account_login   String      @db.VarChar(255)
+  account_type    String      @db.VarChar(32)
+  suspended_at    DateTime?   @db.Timestamptz(6)
+  created_at      DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime    @default(now()) @updatedAt @db.Timestamptz(6)
+  workspaces      workspaces  @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  repositories    github_repositories[]
+
+  @@index([workspace_id, account_login], map: "idx_github_installations_workspace_account")
+}
+
+model github_repositories {
+  id                      String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id            String                          @db.Uuid
+  connected_by            String                          @db.Uuid
+  installation_id         BigInt?
+  github_id               BigInt
+  owner_login             String                          @db.VarChar(255)
+  name                    String                          @db.VarChar(255)
+  full_name               String                          @db.VarChar(511)
+  description             String?                         @db.Text
+  default_branch          String?                         @db.VarChar(255)
+  visibility              String                          @default("public") @db.VarChar(32)
+  html_url                String                          @db.Text
+  sync_state              String                          @default("PENDING") @db.VarChar(24)
+  last_synced_at          DateTime?                       @db.Timestamptz(6)
+  last_sync_error         String?                         @db.VarChar(120)
+  created_at              DateTime                        @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime                        @default(now()) @updatedAt @db.Timestamptz(6)
+  workspaces              workspaces                      @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  connector               users                           @relation("github_repository_connector", fields: [connected_by], references: [id], onDelete: Cascade)
+  installation            github_app_installations?       @relation(fields: [installation_id], references: [installation_id], onDelete: SetNull)
+  issues                  github_issues[]
+  pull_requests           github_pull_requests[]
+  contributors            github_repository_contributors[]
+  members                 github_repository_members[]
+  invite_codes            github_repository_invite_codes[]
+  activity_events         github_activity_events[]
+
+  @@unique([workspace_id, github_id], map: "uq_github_repositories_workspace_github_id")
+  @@index([workspace_id, updated_at(sort: Desc)], map: "idx_github_repositories_workspace_updated")
+  @@index([full_name], map: "idx_github_repositories_full_name")
+}
+
+model github_repository_members {
+  repository_id String              @db.Uuid
+  user_id       String              @db.Uuid
+  role          String              @default("CONTRIBUTOR") @db.VarChar(20)
+  can_create_issues Boolean         @default(true)
+  can_manage_settings Boolean       @default(false)
+  joined_at     DateTime            @default(now()) @db.Timestamptz(6)
+  repositories  github_repositories @relation(fields: [repository_id], references: [id], onDelete: Cascade)
+  users         users               @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([repository_id, user_id])
+  @@index([user_id, joined_at(sort: Desc)], map: "idx_github_repository_members_user")
+}
+
+model github_issue_claims {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  issue_id      String        @db.Uuid
+  requester_id  String        @db.Uuid
+  status        String        @default("PENDING") @db.VarChar(20)
+  message       String?       @db.Text
+  decided_by    String?       @db.Uuid
+  decision_note String?       @db.Text
+  created_at    DateTime      @default(now()) @db.Timestamptz(6)
+  decided_at    DateTime?     @db.Timestamptz(6)
+  issues        github_issues @relation(fields: [issue_id], references: [id], onDelete: Cascade)
+  requester     users         @relation("github_claim_requester", fields: [requester_id], references: [id], onDelete: Cascade)
+  decider       users?        @relation("github_claim_decider", fields: [decided_by], references: [id], onDelete: SetNull)
+
+  @@index([issue_id, status, created_at(sort: Desc)], map: "idx_github_issue_claims_issue_status")
+  @@index([requester_id, status, created_at(sort: Desc)], map: "idx_github_issue_claims_requester")
+}
+
+model github_notifications {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  type       String    @db.VarChar(64)
+  title      String    @db.Text
+  body       String?   @db.Text
+  href       String?   @db.Text
+  metadata   Json      @default("{}")
+  read_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, read_at, created_at(sort: Desc)], map: "idx_github_notifications_user")
+}
+
+model github_repository_invite_codes {
+  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  repository_id String              @db.Uuid
+  created_by    String              @db.Uuid
+  code_hash     String              @unique(map: "uq_github_repository_invite_code_hash") @db.VarChar(64)
+  expires_at    DateTime?           @db.Timestamptz(6)
+  max_uses      Int                 @default(50)
+  uses          Int                 @default(0)
+  revoked_at    DateTime?           @db.Timestamptz(6)
+  created_at    DateTime            @default(now()) @db.Timestamptz(6)
+  repositories  github_repositories @relation(fields: [repository_id], references: [id], onDelete: Cascade)
+  creator       users               @relation("github_invite_creator", fields: [created_by], references: [id], onDelete: Cascade)
+
+  @@index([repository_id, created_at(sort: Desc)], map: "idx_github_repository_invites_repository")
+}
+
+model github_contributors {
+  id                String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  github_user_id    BigInt                          @unique(map: "uq_github_contributors_github_user")
+  login             String                          @db.VarChar(255)
+  display_name      String?
+  avatar_url        String?                         @db.Text
+  profile_url       String                          @db.Text
+  user_id           String?                         @unique(map: "uq_github_contributors_user") @db.Uuid
+  first_seen_at     DateTime                        @default(now()) @db.Timestamptz(6)
+  last_seen_at      DateTime                        @default(now()) @db.Timestamptz(6)
+  users             users?                          @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  repositories      github_repository_contributors[]
+  authored_issues   github_issues[]                 @relation("github_issue_author")
+  authored_prs      github_pull_requests[]           @relation("github_pull_request_author")
+  reviews           github_pull_request_reviews[]   @relation("github_review_author")
+  issue_comments    github_issue_comments[]          @relation("github_issue_comment_author")
+  activity_events   github_activity_events[]         @relation("github_activity_actor")
+}
+
+model github_repository_contributors {
+  repository_id       String             @db.Uuid
+  contributor_id      String             @db.Uuid
+  contribution_count  Int                @default(0)
+  issues_opened       Int                @default(0)
+  prs_opened          Int                @default(0)
+  prs_merged          Int                @default(0)
+  reviews_submitted   Int                @default(0)
+  last_contributed_at DateTime?          @db.Timestamptz(6)
+  repositories        github_repositories @relation(fields: [repository_id], references: [id], onDelete: Cascade)
+  contributors        github_contributors  @relation(fields: [contributor_id], references: [id], onDelete: Cascade)
+
+  @@id([repository_id, contributor_id])
+  @@index([contributor_id, last_contributed_at(sort: Desc)], map: "idx_github_repo_contributors_person_time")
+}
+
+model github_issues {
+  id                      String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  repository_id           String                @db.Uuid
+  github_id               BigInt
+  number                  Int
+  title                   String                @db.Text
+  body                    String?               @db.Text
+  author_contributor_id   String?               @db.Uuid
+  author_login            String?               @db.VarChar(255)
+  author_avatar_url       String?               @db.Text
+  author_profile_url      String?               @db.Text
+  assignees               Json                  @default("[]")
+  labels                  Json                  @default("[]")
+  milestone_title         String?
+  priority                String?               @db.VarChar(32)
+  state                   String                @db.VarChar(16)
+  created_at              DateTime              @db.Timestamptz(6)
+  updated_at              DateTime              @db.Timestamptz(6)
+  closed_at               DateTime?             @db.Timestamptz(6)
+  html_url                String                @db.Text
+  repositories             github_repositories   @relation(fields: [repository_id], references: [id], onDelete: Cascade)
+  author                   github_contributors?  @relation("github_issue_author", fields: [author_contributor_id], references: [id], onDelete: SetNull)
+  comments                 github_issue_comments[]
+  claims                   github_issue_claims[]
+
+  @@unique([repository_id, github_id], map: "uq_github_issues_repo_github_id")
+  @@unique([repository_id, number], map: "uq_github_issues_repo_number")
+  @@index([repository_id, state, updated_at(sort: Desc)], map: "idx_github_issues_repo_state_updated")
+  @@index([author_contributor_id, updated_at(sort: Desc)], map: "idx_github_issues_author_updated")
+}
+
+model github_issue_comments {
+  id                       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  issue_id                 String               @db.Uuid
+  github_id                BigInt               @unique(map: "uq_github_issue_comments_external")
+  author_contributor_id    String?              @db.Uuid
+  author_login             String?              @db.VarChar(255)
+  author_avatar_url        String?              @db.Text
+  body                     String               @db.Text
+  html_url                 String               @db.Text
+  created_at               DateTime             @db.Timestamptz(6)
+  updated_at               DateTime             @db.Timestamptz(6)
+  issues                   github_issues        @relation(fields: [issue_id], references: [id], onDelete: Cascade)
+  author                   github_contributors? @relation("github_issue_comment_author", fields: [author_contributor_id], references: [id], onDelete: SetNull)
+
+  @@index([issue_id, created_at], map: "idx_github_issue_comments_issue_time")
+}
+
+model github_pull_requests {
+  id                       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  repository_id            String               @db.Uuid
+  github_id                BigInt
+  number                   Int
+  title                    String               @db.Text
+  body                     String?              @db.Text
+  author_contributor_id    String?              @db.Uuid
+  author_login             String?              @db.VarChar(255)
+  author_avatar_url        String?              @db.Text
+  author_profile_url       String?              @db.Text
+  head_branch              String               @db.VarChar(255)
+  base_branch              String               @db.VarChar(255)
+  is_draft                 Boolean              @default(false)
+  state                    String               @db.VarChar(16)
+  is_merged                Boolean              @default(false)
+  merge_status             String               @default("OPEN") @db.VarChar(24)
+  review_status            String               @default("NONE") @db.VarChar(32)
+  requested_reviewers      Json                 @default("[]")
+  linked_issues            Json                 @default("[]")
+  commits_count            Int                  @default(0)
+  additions                Int                  @default(0)
+  deletions                Int                  @default(0)
+  created_at               DateTime             @db.Timestamptz(6)
+  updated_at               DateTime             @db.Timestamptz(6)
+  merged_at                DateTime?            @db.Timestamptz(6)
+  closed_at                DateTime?            @db.Timestamptz(6)
+  html_url                 String               @db.Text
+  repositories             github_repositories  @relation(fields: [repository_id], references: [id], onDelete: Cascade)
+  author                   github_contributors? @relation("github_pull_request_author", fields: [author_contributor_id], references: [id], onDelete: SetNull)
+  reviews                  github_pull_request_reviews[]
+
+  @@unique([repository_id, github_id], map: "uq_github_pr_repo_github_id")
+  @@unique([repository_id, number], map: "uq_github_pr_repo_number")
+  @@index([repository_id, state, updated_at(sort: Desc)], map: "idx_github_pr_repo_state_updated")
+  @@index([author_contributor_id, updated_at(sort: Desc)], map: "idx_github_pr_author_updated")
+}
+
+model github_pull_request_reviews {
+  id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pull_request_id          String                  @db.Uuid
+  github_id                BigInt                  @unique(map: "uq_github_pr_reviews_external")
+  reviewer_contributor_id  String?                 @db.Uuid
+  reviewer_login           String?                 @db.VarChar(255)
+  reviewer_avatar_url      String?                 @db.Text
+  state                    String                  @db.VarChar(32)
+  body                     String?                 @db.Text
+  submitted_at             DateTime?               @db.Timestamptz(6)
+  html_url                 String?                 @db.Text
+  pull_requests            github_pull_requests    @relation(fields: [pull_request_id], references: [id], onDelete: Cascade)
+  reviewer                 github_contributors?    @relation("github_review_author", fields: [reviewer_contributor_id], references: [id], onDelete: SetNull)
+
+  @@index([pull_request_id, submitted_at(sort: Desc)], map: "idx_github_pr_reviews_pull_time")
+}
+
+model github_activity_events {
+  id                       String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id             String                 @db.Uuid
+  repository_id            String                 @db.Uuid
+  delivery_id              String                 @unique(map: "uq_github_activity_delivery") @db.VarChar(100)
+  event_type               String                 @db.VarChar(80)
+  action                   String?                @db.VarChar(80)
+  entity_type              String?                @db.VarChar(32)
+  entity_number            Int?
+  actor_contributor_id     String?                @db.Uuid
+  actor_login              String?                @db.VarChar(255)
+  actor_avatar_url          String?                @db.Text
+  title                    String                 @db.Text
+  body                     String?                @db.Text
+  html_url                 String?                @db.Text
+  occurred_at              DateTime               @db.Timestamptz(6)
+  created_at               DateTime               @default(now()) @db.Timestamptz(6)
+  workspaces               workspaces             @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  repositories             github_repositories    @relation(fields: [repository_id], references: [id], onDelete: Cascade)
+  actor                    github_contributors?   @relation("github_activity_actor", fields: [actor_contributor_id], references: [id], onDelete: SetNull)
+
+  @@index([workspace_id, occurred_at(sort: Desc)], map: "idx_github_activity_workspace_time")
+  @@index([repository_id, occurred_at(sort: Desc)], map: "idx_github_activity_repo_time")
+  @@index([entity_type, entity_number], map: "idx_github_activity_entity")
+}
+
+model github_user_contributor_profiles {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id               String    @unique @db.Uuid
+  technologies          Json      @default("[]")
+  topics                Json      @default("[]")
+  experience_level      String    @default("INTERMEDIATE") @db.VarChar(32)
+  learning_goals        Json      @default("[]")
+  preferred_issue_types Json      @default("[\"good first issue\", \"help wanted\", \"bug\"]")
+  experience_summary    String?   @db.Text
+  inferred_from_github  Boolean   @default(true)
+  last_synced_at        DateTime? @db.Timestamptz(6)
+  created_at            DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  users                 users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id], map: "idx_github_contributor_profile_user")
+}
+
+model github_saved_issues {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id              String   @db.Uuid
+  issue_key            String   @db.VarChar(255)
+  github_id            String?  @db.VarChar(64)
+  repository_owner     String   @db.VarChar(255)
+  repository_name      String   @db.VarChar(255)
+  repository_full_name String   @db.VarChar(255)
+  number               Int
+  title                String   @db.Text
+  body_snippet         String?  @db.Text
+  html_url             String   @db.Text
+  state                String   @default("open") @db.VarChar(16)
+  language             String?  @db.VarChar(100)
+  labels               Json     @default("[]")
+  author_login         String?  @db.VarChar(255)
+  author_avatar_url    String?  @db.Text
+  comments_count       Int      @default(0)
+  reactions_count      Int      @default(0)
+  is_assigned          Boolean  @default(false)
+  match_reason         String?  @db.Text
+  created_at           DateTime @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  users                users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, issue_key], map: "uq_github_saved_issues_user_key")
+  @@index([user_id, created_at(sort: Desc)], map: "idx_github_saved_issues_user_time")
+}
+
+model github_issue_feedback {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String   @db.Uuid
+  issue_key     String   @db.VarChar(255)
+  feedback_type String   @db.VarChar(32)
+  reason        String?  @db.Text
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  users         users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, issue_key], map: "idx_github_issue_feedback_user_key")
 }

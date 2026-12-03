@@ -179,6 +179,9 @@ export type workspacesWhereInput = {
   execution_plans?: Prisma.Execution_plansListRelationFilter
   event_counter?: Prisma.XOR<Prisma.Workspace_event_countersNullableScalarRelationFilter, Prisma.workspace_event_countersWhereInput> | null
   github_integrations?: Prisma.Github_integrationsListRelationFilter
+  github_repositories?: Prisma.Github_repositoriesListRelationFilter
+  github_app_installations?: Prisma.Github_app_installationsListRelationFilter
+  github_activity_events?: Prisma.Github_activity_eventsListRelationFilter
   execution_events?: Prisma.Execution_eventsListRelationFilter
   task_evidence?: Prisma.Task_evidenceListRelationFilter
   task_truth?: Prisma.Task_truthListRelationFilter
@@ -216,6 +219,9 @@ export type workspacesOrderByWithRelationInput = {
   execution_plans?: Prisma.execution_plansOrderByRelationAggregateInput
   event_counter?: Prisma.workspace_event_countersOrderByWithRelationInput
   github_integrations?: Prisma.github_integrationsOrderByRelationAggregateInput
+  github_repositories?: Prisma.github_repositoriesOrderByRelationAggregateInput
+  github_app_installations?: Prisma.github_app_installationsOrderByRelationAggregateInput
+  github_activity_events?: Prisma.github_activity_eventsOrderByRelationAggregateInput
   execution_events?: Prisma.execution_eventsOrderByRelationAggregateInput
   task_evidence?: Prisma.task_evidenceOrderByRelationAggregateInput
   task_truth?: Prisma.task_truthOrderByRelationAggregateInput
@@ -256,6 +262,9 @@ export type workspacesWhereUniqueInput = Prisma.AtLeast<{
   execution_plans?: Prisma.Execution_plansListRelationFilter
   event_counter?: Prisma.XOR<Prisma.Workspace_event_countersNullableScalarRelationFilter, Prisma.workspace_event_countersWhereInput> | null
   github_integrations?: Prisma.Github_integrationsListRelationFilter
+  github_repositories?: Prisma.Github_repositoriesListRelationFilter
+  github_app_installations?: Prisma.Github_app_installationsListRelationFilter
+  github_activity_events?: Prisma.Github_activity_eventsListRelationFilter
   execution_events?: Prisma.Execution_eventsListRelationFilter
   task_evidence?: Prisma.Task_evidenceListRelationFilter
   task_truth?: Prisma.Task_truthListRelationFilter
@@ -311,6 +320,9 @@ export type workspacesCreateInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -348,6 +360,9 @@ export type workspacesUncheckedCreateInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -385,6 +400,9 @@ export type workspacesUpdateInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -422,6 +440,9 @@ export type workspacesUncheckedUpdateInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -917,6 +938,48 @@ export type workspacesUpdateOneRequiredWithoutIntegration_sync_jobsNestedInput =
   update?: Prisma.XOR<Prisma.XOR<Prisma.workspacesUpdateToOneWithWhereWithoutIntegration_sync_jobsInput, Prisma.workspacesUpdateWithoutIntegration_sync_jobsInput>, Prisma.workspacesUncheckedUpdateWithoutIntegration_sync_jobsInput>
 }
 
+export type workspacesCreateNestedOneWithoutGithub_app_installationsInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_app_installationsInput, Prisma.workspacesUncheckedCreateWithoutGithub_app_installationsInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutGithub_app_installationsInput
+  connect?: Prisma.workspacesWhereUniqueInput
+}
+
+export type workspacesUpdateOneRequiredWithoutGithub_app_installationsNestedInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_app_installationsInput, Prisma.workspacesUncheckedCreateWithoutGithub_app_installationsInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutGithub_app_installationsInput
+  upsert?: Prisma.workspacesUpsertWithoutGithub_app_installationsInput
+  connect?: Prisma.workspacesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workspacesUpdateToOneWithWhereWithoutGithub_app_installationsInput, Prisma.workspacesUpdateWithoutGithub_app_installationsInput>, Prisma.workspacesUncheckedUpdateWithoutGithub_app_installationsInput>
+}
+
+export type workspacesCreateNestedOneWithoutGithub_repositoriesInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_repositoriesInput, Prisma.workspacesUncheckedCreateWithoutGithub_repositoriesInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutGithub_repositoriesInput
+  connect?: Prisma.workspacesWhereUniqueInput
+}
+
+export type workspacesUpdateOneRequiredWithoutGithub_repositoriesNestedInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_repositoriesInput, Prisma.workspacesUncheckedCreateWithoutGithub_repositoriesInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutGithub_repositoriesInput
+  upsert?: Prisma.workspacesUpsertWithoutGithub_repositoriesInput
+  connect?: Prisma.workspacesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workspacesUpdateToOneWithWhereWithoutGithub_repositoriesInput, Prisma.workspacesUpdateWithoutGithub_repositoriesInput>, Prisma.workspacesUncheckedUpdateWithoutGithub_repositoriesInput>
+}
+
+export type workspacesCreateNestedOneWithoutGithub_activity_eventsInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_activity_eventsInput, Prisma.workspacesUncheckedCreateWithoutGithub_activity_eventsInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutGithub_activity_eventsInput
+  connect?: Prisma.workspacesWhereUniqueInput
+}
+
+export type workspacesUpdateOneRequiredWithoutGithub_activity_eventsNestedInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_activity_eventsInput, Prisma.workspacesUncheckedCreateWithoutGithub_activity_eventsInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutGithub_activity_eventsInput
+  upsert?: Prisma.workspacesUpsertWithoutGithub_activity_eventsInput
+  connect?: Prisma.workspacesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workspacesUpdateToOneWithWhereWithoutGithub_activity_eventsInput, Prisma.workspacesUpdateWithoutGithub_activity_eventsInput>, Prisma.workspacesUncheckedUpdateWithoutGithub_activity_eventsInput>
+}
+
 export type workspacesCreateWithoutProjectsInput = {
   id?: string
   name: string
@@ -933,6 +996,9 @@ export type workspacesCreateWithoutProjectsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -969,6 +1035,9 @@ export type workspacesUncheckedCreateWithoutProjectsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -1021,6 +1090,9 @@ export type workspacesUpdateWithoutProjectsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -1057,6 +1129,9 @@ export type workspacesUncheckedUpdateWithoutProjectsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -1093,6 +1168,9 @@ export type workspacesCreateWithoutTasksInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -1129,6 +1207,9 @@ export type workspacesUncheckedCreateWithoutTasksInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -1181,6 +1262,9 @@ export type workspacesUpdateWithoutTasksInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -1217,6 +1301,9 @@ export type workspacesUncheckedUpdateWithoutTasksInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -1253,6 +1340,9 @@ export type workspacesCreateWithoutTask_status_historyInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -1289,6 +1379,9 @@ export type workspacesUncheckedCreateWithoutTask_status_historyInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -1341,6 +1434,9 @@ export type workspacesUpdateWithoutTask_status_historyInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -1377,6 +1473,9 @@ export type workspacesUncheckedUpdateWithoutTask_status_historyInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -1413,6 +1512,9 @@ export type workspacesCreateWithoutWorkspace_membersInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -1449,6 +1551,9 @@ export type workspacesUncheckedCreateWithoutWorkspace_membersInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -1501,6 +1606,9 @@ export type workspacesUpdateWithoutWorkspace_membersInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -1537,6 +1645,9 @@ export type workspacesUncheckedUpdateWithoutWorkspace_membersInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -1573,6 +1684,9 @@ export type workspacesCreateWithoutOutcomesInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -1609,6 +1723,9 @@ export type workspacesUncheckedCreateWithoutOutcomesInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -1661,6 +1778,9 @@ export type workspacesUpdateWithoutOutcomesInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -1697,6 +1817,9 @@ export type workspacesUncheckedUpdateWithoutOutcomesInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -1733,6 +1856,9 @@ export type workspacesCreateWithoutGoalsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -1769,6 +1895,9 @@ export type workspacesUncheckedCreateWithoutGoalsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -1821,6 +1950,9 @@ export type workspacesUpdateWithoutGoalsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -1857,6 +1989,9 @@ export type workspacesUncheckedUpdateWithoutGoalsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -1893,6 +2028,9 @@ export type workspacesCreateWithoutMilestonesInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -1929,6 +2067,9 @@ export type workspacesUncheckedCreateWithoutMilestonesInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -1981,6 +2122,9 @@ export type workspacesUpdateWithoutMilestonesInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -2017,6 +2161,9 @@ export type workspacesUncheckedUpdateWithoutMilestonesInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -2053,6 +2200,9 @@ export type workspacesCreateWithoutTask_dependenciesInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -2089,6 +2239,9 @@ export type workspacesUncheckedCreateWithoutTask_dependenciesInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -2141,6 +2294,9 @@ export type workspacesUpdateWithoutTask_dependenciesInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -2177,6 +2333,9 @@ export type workspacesUncheckedUpdateWithoutTask_dependenciesInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -2213,6 +2372,9 @@ export type workspacesCreateWithoutDelivery_contractsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -2249,6 +2411,9 @@ export type workspacesUncheckedCreateWithoutDelivery_contractsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -2301,6 +2466,9 @@ export type workspacesUpdateWithoutDelivery_contractsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -2337,6 +2505,9 @@ export type workspacesUncheckedUpdateWithoutDelivery_contractsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -2373,6 +2544,9 @@ export type workspacesCreateWithoutExecution_plansInput = {
   delivery_contracts?: Prisma.delivery_contractsCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -2409,6 +2583,9 @@ export type workspacesUncheckedCreateWithoutExecution_plansInput = {
   delivery_contracts?: Prisma.delivery_contractsUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -2461,6 +2638,9 @@ export type workspacesUpdateWithoutExecution_plansInput = {
   delivery_contracts?: Prisma.delivery_contractsUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -2497,6 +2677,9 @@ export type workspacesUncheckedUpdateWithoutExecution_plansInput = {
   delivery_contracts?: Prisma.delivery_contractsUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -2533,6 +2716,9 @@ export type workspacesCreateWithoutEvent_counterInput = {
   delivery_contracts?: Prisma.delivery_contractsCreateNestedManyWithoutWorkspacesInput
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -2569,6 +2755,9 @@ export type workspacesUncheckedCreateWithoutEvent_counterInput = {
   delivery_contracts?: Prisma.delivery_contractsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -2621,6 +2810,9 @@ export type workspacesUpdateWithoutEvent_counterInput = {
   delivery_contracts?: Prisma.delivery_contractsUpdateManyWithoutWorkspacesNestedInput
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -2657,6 +2849,9 @@ export type workspacesUncheckedUpdateWithoutEvent_counterInput = {
   delivery_contracts?: Prisma.delivery_contractsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -2693,6 +2888,9 @@ export type workspacesCreateWithoutInvitationsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -2729,6 +2927,9 @@ export type workspacesUncheckedCreateWithoutInvitationsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -2781,6 +2982,9 @@ export type workspacesUpdateWithoutInvitationsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -2817,6 +3021,9 @@ export type workspacesUncheckedUpdateWithoutInvitationsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -2853,6 +3060,9 @@ export type workspacesCreateWithoutGithub_integrationsInput = {
   delivery_contracts?: Prisma.delivery_contractsCreateNestedManyWithoutWorkspacesInput
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -2889,6 +3099,9 @@ export type workspacesUncheckedCreateWithoutGithub_integrationsInput = {
   delivery_contracts?: Prisma.delivery_contractsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -2941,6 +3154,9 @@ export type workspacesUpdateWithoutGithub_integrationsInput = {
   delivery_contracts?: Prisma.delivery_contractsUpdateManyWithoutWorkspacesNestedInput
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -2977,6 +3193,9 @@ export type workspacesUncheckedUpdateWithoutGithub_integrationsInput = {
   delivery_contracts?: Prisma.delivery_contractsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -3014,6 +3233,9 @@ export type workspacesCreateWithoutExecution_eventsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
   ai_proposals?: Prisma.ai_proposalsCreateNestedManyWithoutWorkspacesInput
@@ -3050,6 +3272,9 @@ export type workspacesUncheckedCreateWithoutExecution_eventsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
   ai_proposals?: Prisma.ai_proposalsUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -3102,6 +3327,9 @@ export type workspacesUpdateWithoutExecution_eventsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
   ai_proposals?: Prisma.ai_proposalsUpdateManyWithoutWorkspacesNestedInput
@@ -3138,6 +3366,9 @@ export type workspacesUncheckedUpdateWithoutExecution_eventsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
   ai_proposals?: Prisma.ai_proposalsUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -3174,6 +3405,9 @@ export type workspacesCreateWithoutTask_evidenceInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
   ai_proposals?: Prisma.ai_proposalsCreateNestedManyWithoutWorkspacesInput
@@ -3210,6 +3444,9 @@ export type workspacesUncheckedCreateWithoutTask_evidenceInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
   ai_proposals?: Prisma.ai_proposalsUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -3262,6 +3499,9 @@ export type workspacesUpdateWithoutTask_evidenceInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
   ai_proposals?: Prisma.ai_proposalsUpdateManyWithoutWorkspacesNestedInput
@@ -3298,6 +3538,9 @@ export type workspacesUncheckedUpdateWithoutTask_evidenceInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
   ai_proposals?: Prisma.ai_proposalsUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -3334,6 +3577,9 @@ export type workspacesCreateWithoutTask_truthInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   ai_proposals?: Prisma.ai_proposalsCreateNestedManyWithoutWorkspacesInput
@@ -3370,6 +3616,9 @@ export type workspacesUncheckedCreateWithoutTask_truthInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   ai_proposals?: Prisma.ai_proposalsUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -3422,6 +3671,9 @@ export type workspacesUpdateWithoutTask_truthInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   ai_proposals?: Prisma.ai_proposalsUpdateManyWithoutWorkspacesNestedInput
@@ -3458,6 +3710,9 @@ export type workspacesUncheckedUpdateWithoutTask_truthInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   ai_proposals?: Prisma.ai_proposalsUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -3494,6 +3749,9 @@ export type workspacesCreateWithoutAi_proposalsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -3530,6 +3788,9 @@ export type workspacesUncheckedCreateWithoutAi_proposalsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -3582,6 +3843,9 @@ export type workspacesUpdateWithoutAi_proposalsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -3618,6 +3882,9 @@ export type workspacesUncheckedUpdateWithoutAi_proposalsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -3654,6 +3921,9 @@ export type workspacesCreateWithoutExecution_history_snapshotsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -3690,6 +3960,9 @@ export type workspacesUncheckedCreateWithoutExecution_history_snapshotsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -3742,6 +4015,9 @@ export type workspacesUpdateWithoutExecution_history_snapshotsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -3778,6 +4054,9 @@ export type workspacesUncheckedUpdateWithoutExecution_history_snapshotsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -3814,6 +4093,9 @@ export type workspacesCreateWithoutExecution_scenariosInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -3850,6 +4132,9 @@ export type workspacesUncheckedCreateWithoutExecution_scenariosInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -3902,6 +4187,9 @@ export type workspacesUpdateWithoutExecution_scenariosInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -3938,6 +4226,9 @@ export type workspacesUncheckedUpdateWithoutExecution_scenariosInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -3974,6 +4265,9 @@ export type workspacesCreateWithoutExecution_scenario_runsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -4010,6 +4304,9 @@ export type workspacesUncheckedCreateWithoutExecution_scenario_runsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -4062,6 +4359,9 @@ export type workspacesUpdateWithoutExecution_scenario_runsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -4098,6 +4398,9 @@ export type workspacesUncheckedUpdateWithoutExecution_scenario_runsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -4134,6 +4437,9 @@ export type workspacesCreateWithoutRecovery_plansInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -4170,6 +4476,9 @@ export type workspacesUncheckedCreateWithoutRecovery_plansInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -4222,6 +4531,9 @@ export type workspacesUpdateWithoutRecovery_plansInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -4258,6 +4570,9 @@ export type workspacesUncheckedUpdateWithoutRecovery_plansInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -4294,6 +4609,9 @@ export type workspacesCreateWithoutAgent_runsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -4330,6 +4648,9 @@ export type workspacesUncheckedCreateWithoutAgent_runsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -4382,6 +4703,9 @@ export type workspacesUpdateWithoutAgent_runsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -4418,6 +4742,9 @@ export type workspacesUncheckedUpdateWithoutAgent_runsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -4454,6 +4781,9 @@ export type workspacesCreateWithoutKnowledge_documentsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -4490,6 +4820,9 @@ export type workspacesUncheckedCreateWithoutKnowledge_documentsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -4542,6 +4875,9 @@ export type workspacesUpdateWithoutKnowledge_documentsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -4578,6 +4914,9 @@ export type workspacesUncheckedUpdateWithoutKnowledge_documentsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -4614,6 +4953,9 @@ export type workspacesCreateWithoutKnowledge_chunksInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -4650,6 +4992,9 @@ export type workspacesUncheckedCreateWithoutKnowledge_chunksInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -4702,6 +5047,9 @@ export type workspacesUpdateWithoutKnowledge_chunksInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -4738,6 +5086,9 @@ export type workspacesUncheckedUpdateWithoutKnowledge_chunksInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -4774,6 +5125,9 @@ export type workspacesCreateWithoutExternal_integrationsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -4810,6 +5164,9 @@ export type workspacesUncheckedCreateWithoutExternal_integrationsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -4862,6 +5219,9 @@ export type workspacesUpdateWithoutExternal_integrationsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -4898,6 +5258,9 @@ export type workspacesUncheckedUpdateWithoutExternal_integrationsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -4934,6 +5297,9 @@ export type workspacesCreateWithoutIntegration_eventsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -4970,6 +5336,9 @@ export type workspacesUncheckedCreateWithoutIntegration_eventsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -5022,6 +5391,9 @@ export type workspacesUpdateWithoutIntegration_eventsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -5058,6 +5430,9 @@ export type workspacesUncheckedUpdateWithoutIntegration_eventsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -5094,6 +5469,9 @@ export type workspacesCreateWithoutIntegration_resource_linksInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -5130,6 +5508,9 @@ export type workspacesUncheckedCreateWithoutIntegration_resource_linksInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -5182,6 +5563,9 @@ export type workspacesUpdateWithoutIntegration_resource_linksInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -5218,6 +5602,9 @@ export type workspacesUncheckedUpdateWithoutIntegration_resource_linksInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -5254,6 +5641,9 @@ export type workspacesCreateWithoutRecovery_jobsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -5290,6 +5680,9 @@ export type workspacesUncheckedCreateWithoutRecovery_jobsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -5342,6 +5735,9 @@ export type workspacesUpdateWithoutRecovery_jobsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -5378,6 +5774,9 @@ export type workspacesUncheckedUpdateWithoutRecovery_jobsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -5414,6 +5813,9 @@ export type workspacesCreateWithoutAi_evaluationsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -5450,6 +5852,9 @@ export type workspacesUncheckedCreateWithoutAi_evaluationsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -5502,6 +5907,9 @@ export type workspacesUpdateWithoutAi_evaluationsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -5538,6 +5946,9 @@ export type workspacesUncheckedUpdateWithoutAi_evaluationsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -5574,6 +5985,9 @@ export type workspacesCreateWithoutIntegration_oauth_statesInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -5610,6 +6024,9 @@ export type workspacesUncheckedCreateWithoutIntegration_oauth_statesInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -5662,6 +6079,9 @@ export type workspacesUpdateWithoutIntegration_oauth_statesInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -5698,6 +6118,9 @@ export type workspacesUncheckedUpdateWithoutIntegration_oauth_statesInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -5734,6 +6157,9 @@ export type workspacesCreateWithoutIntegration_sync_jobsInput = {
   execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
@@ -5770,6 +6196,9 @@ export type workspacesUncheckedCreateWithoutIntegration_sync_jobsInput = {
   execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
   event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
   github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
   task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
   task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -5822,6 +6251,9 @@ export type workspacesUpdateWithoutIntegration_sync_jobsInput = {
   execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
@@ -5858,6 +6290,9 @@ export type workspacesUncheckedUpdateWithoutIntegration_sync_jobsInput = {
   execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
   event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
   github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
   task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -5872,6 +6307,522 @@ export type workspacesUncheckedUpdateWithoutIntegration_sync_jobsInput = {
   knowledge_chunks?: Prisma.knowledge_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
   integration_events?: Prisma.integration_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  ai_evaluations?: Prisma.ai_evaluationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_resource_links?: Prisma.integration_resource_linksUncheckedUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesCreateWithoutGithub_app_installationsInput = {
+  id?: string
+  name: string
+  created_at?: Date | string
+  projects?: Prisma.projectsCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksCreateNestedManyWithoutWorkspacesInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
+  invitations?: Prisma.invitationsCreateNestedManyWithoutWorkspacesInput
+  task_status_history?: Prisma.task_status_historyCreateNestedManyWithoutWorkspacesInput
+  outcomes?: Prisma.outcomesCreateNestedManyWithoutWorkspacesInput
+  goals?: Prisma.goalsCreateNestedManyWithoutWorkspacesInput
+  milestones?: Prisma.milestonesCreateNestedManyWithoutWorkspacesInput
+  task_dependencies?: Prisma.task_dependenciesCreateNestedManyWithoutWorkspacesInput
+  delivery_contracts?: Prisma.delivery_contractsCreateNestedManyWithoutWorkspacesInput
+  execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
+  event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
+  github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
+  execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
+  task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
+  task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
+  ai_proposals?: Prisma.ai_proposalsCreateNestedManyWithoutWorkspacesInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutWorkspacesInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutWorkspacesInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsCreateNestedManyWithoutWorkspacesInput
+  recovery_plans?: Prisma.recovery_plansCreateNestedManyWithoutWorkspacesInput
+  recovery_jobs?: Prisma.recovery_jobsCreateNestedManyWithoutWorkspacesInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutWorkspacesInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutWorkspacesInput
+  knowledge_chunks?: Prisma.knowledge_chunksCreateNestedManyWithoutWorkspacesInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutWorkspacesInput
+  integration_events?: Prisma.integration_eventsCreateNestedManyWithoutWorkspacesInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutWorkspacesInput
+  ai_evaluations?: Prisma.ai_evaluationsCreateNestedManyWithoutWorkspacesInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutWorkspacesInput
+  integration_resource_links?: Prisma.integration_resource_linksCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesUncheckedCreateWithoutGithub_app_installationsInput = {
+  id?: string
+  name: string
+  created_at?: Date | string
+  projects?: Prisma.projectsUncheckedCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutWorkspacesInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutWorkspacesInput
+  invitations?: Prisma.invitationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_status_history?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutWorkspacesInput
+  outcomes?: Prisma.outcomesUncheckedCreateNestedManyWithoutWorkspacesInput
+  goals?: Prisma.goalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  milestones?: Prisma.milestonesUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_dependencies?: Prisma.task_dependenciesUncheckedCreateNestedManyWithoutWorkspacesInput
+  delivery_contracts?: Prisma.delivery_contractsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
+  event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
+  github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
+  ai_proposals?: Prisma.ai_proposalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsUncheckedCreateNestedManyWithoutWorkspacesInput
+  recovery_plans?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutWorkspacesInput
+  recovery_jobs?: Prisma.recovery_jobsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutWorkspacesInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutWorkspacesInput
+  knowledge_chunks?: Prisma.knowledge_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_events?: Prisma.integration_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutWorkspacesInput
+  ai_evaluations?: Prisma.ai_evaluationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_resource_links?: Prisma.integration_resource_linksUncheckedCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesCreateOrConnectWithoutGithub_app_installationsInput = {
+  where: Prisma.workspacesWhereUniqueInput
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_app_installationsInput, Prisma.workspacesUncheckedCreateWithoutGithub_app_installationsInput>
+}
+
+export type workspacesUpsertWithoutGithub_app_installationsInput = {
+  update: Prisma.XOR<Prisma.workspacesUpdateWithoutGithub_app_installationsInput, Prisma.workspacesUncheckedUpdateWithoutGithub_app_installationsInput>
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_app_installationsInput, Prisma.workspacesUncheckedCreateWithoutGithub_app_installationsInput>
+  where?: Prisma.workspacesWhereInput
+}
+
+export type workspacesUpdateToOneWithWhereWithoutGithub_app_installationsInput = {
+  where?: Prisma.workspacesWhereInput
+  data: Prisma.XOR<Prisma.workspacesUpdateWithoutGithub_app_installationsInput, Prisma.workspacesUncheckedUpdateWithoutGithub_app_installationsInput>
+}
+
+export type workspacesUpdateWithoutGithub_app_installationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.projectsUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUpdateManyWithoutWorkspacesNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
+  invitations?: Prisma.invitationsUpdateManyWithoutWorkspacesNestedInput
+  task_status_history?: Prisma.task_status_historyUpdateManyWithoutWorkspacesNestedInput
+  outcomes?: Prisma.outcomesUpdateManyWithoutWorkspacesNestedInput
+  goals?: Prisma.goalsUpdateManyWithoutWorkspacesNestedInput
+  milestones?: Prisma.milestonesUpdateManyWithoutWorkspacesNestedInput
+  task_dependencies?: Prisma.task_dependenciesUpdateManyWithoutWorkspacesNestedInput
+  delivery_contracts?: Prisma.delivery_contractsUpdateManyWithoutWorkspacesNestedInput
+  execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
+  event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
+  github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
+  execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
+  task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
+  task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
+  ai_proposals?: Prisma.ai_proposalsUpdateManyWithoutWorkspacesNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutWorkspacesNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutWorkspacesNestedInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsUpdateManyWithoutWorkspacesNestedInput
+  recovery_plans?: Prisma.recovery_plansUpdateManyWithoutWorkspacesNestedInput
+  recovery_jobs?: Prisma.recovery_jobsUpdateManyWithoutWorkspacesNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutWorkspacesNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutWorkspacesNestedInput
+  knowledge_chunks?: Prisma.knowledge_chunksUpdateManyWithoutWorkspacesNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutWorkspacesNestedInput
+  integration_events?: Prisma.integration_eventsUpdateManyWithoutWorkspacesNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutWorkspacesNestedInput
+  ai_evaluations?: Prisma.ai_evaluationsUpdateManyWithoutWorkspacesNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutWorkspacesNestedInput
+  integration_resource_links?: Prisma.integration_resource_linksUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesUncheckedUpdateWithoutGithub_app_installationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.projectsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  invitations?: Prisma.invitationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_status_history?: Prisma.task_status_historyUncheckedUpdateManyWithoutWorkspacesNestedInput
+  outcomes?: Prisma.outcomesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  goals?: Prisma.goalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  milestones?: Prisma.milestonesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_dependencies?: Prisma.task_dependenciesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  delivery_contracts?: Prisma.delivery_contractsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
+  event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
+  github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
+  ai_proposals?: Prisma.ai_proposalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  recovery_plans?: Prisma.recovery_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
+  recovery_jobs?: Prisma.recovery_jobsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  knowledge_chunks?: Prisma.knowledge_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_events?: Prisma.integration_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  ai_evaluations?: Prisma.ai_evaluationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_resource_links?: Prisma.integration_resource_linksUncheckedUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesCreateWithoutGithub_repositoriesInput = {
+  id?: string
+  name: string
+  created_at?: Date | string
+  projects?: Prisma.projectsCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksCreateNestedManyWithoutWorkspacesInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
+  invitations?: Prisma.invitationsCreateNestedManyWithoutWorkspacesInput
+  task_status_history?: Prisma.task_status_historyCreateNestedManyWithoutWorkspacesInput
+  outcomes?: Prisma.outcomesCreateNestedManyWithoutWorkspacesInput
+  goals?: Prisma.goalsCreateNestedManyWithoutWorkspacesInput
+  milestones?: Prisma.milestonesCreateNestedManyWithoutWorkspacesInput
+  task_dependencies?: Prisma.task_dependenciesCreateNestedManyWithoutWorkspacesInput
+  delivery_contracts?: Prisma.delivery_contractsCreateNestedManyWithoutWorkspacesInput
+  execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
+  event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
+  github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsCreateNestedManyWithoutWorkspacesInput
+  execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
+  task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
+  task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
+  ai_proposals?: Prisma.ai_proposalsCreateNestedManyWithoutWorkspacesInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutWorkspacesInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutWorkspacesInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsCreateNestedManyWithoutWorkspacesInput
+  recovery_plans?: Prisma.recovery_plansCreateNestedManyWithoutWorkspacesInput
+  recovery_jobs?: Prisma.recovery_jobsCreateNestedManyWithoutWorkspacesInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutWorkspacesInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutWorkspacesInput
+  knowledge_chunks?: Prisma.knowledge_chunksCreateNestedManyWithoutWorkspacesInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutWorkspacesInput
+  integration_events?: Prisma.integration_eventsCreateNestedManyWithoutWorkspacesInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutWorkspacesInput
+  ai_evaluations?: Prisma.ai_evaluationsCreateNestedManyWithoutWorkspacesInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutWorkspacesInput
+  integration_resource_links?: Prisma.integration_resource_linksCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesUncheckedCreateWithoutGithub_repositoriesInput = {
+  id?: string
+  name: string
+  created_at?: Date | string
+  projects?: Prisma.projectsUncheckedCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutWorkspacesInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutWorkspacesInput
+  invitations?: Prisma.invitationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_status_history?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutWorkspacesInput
+  outcomes?: Prisma.outcomesUncheckedCreateNestedManyWithoutWorkspacesInput
+  goals?: Prisma.goalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  milestones?: Prisma.milestonesUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_dependencies?: Prisma.task_dependenciesUncheckedCreateNestedManyWithoutWorkspacesInput
+  delivery_contracts?: Prisma.delivery_contractsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
+  event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
+  github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
+  ai_proposals?: Prisma.ai_proposalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsUncheckedCreateNestedManyWithoutWorkspacesInput
+  recovery_plans?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutWorkspacesInput
+  recovery_jobs?: Prisma.recovery_jobsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutWorkspacesInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutWorkspacesInput
+  knowledge_chunks?: Prisma.knowledge_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_events?: Prisma.integration_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutWorkspacesInput
+  ai_evaluations?: Prisma.ai_evaluationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_resource_links?: Prisma.integration_resource_linksUncheckedCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesCreateOrConnectWithoutGithub_repositoriesInput = {
+  where: Prisma.workspacesWhereUniqueInput
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_repositoriesInput, Prisma.workspacesUncheckedCreateWithoutGithub_repositoriesInput>
+}
+
+export type workspacesUpsertWithoutGithub_repositoriesInput = {
+  update: Prisma.XOR<Prisma.workspacesUpdateWithoutGithub_repositoriesInput, Prisma.workspacesUncheckedUpdateWithoutGithub_repositoriesInput>
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_repositoriesInput, Prisma.workspacesUncheckedCreateWithoutGithub_repositoriesInput>
+  where?: Prisma.workspacesWhereInput
+}
+
+export type workspacesUpdateToOneWithWhereWithoutGithub_repositoriesInput = {
+  where?: Prisma.workspacesWhereInput
+  data: Prisma.XOR<Prisma.workspacesUpdateWithoutGithub_repositoriesInput, Prisma.workspacesUncheckedUpdateWithoutGithub_repositoriesInput>
+}
+
+export type workspacesUpdateWithoutGithub_repositoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.projectsUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUpdateManyWithoutWorkspacesNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
+  invitations?: Prisma.invitationsUpdateManyWithoutWorkspacesNestedInput
+  task_status_history?: Prisma.task_status_historyUpdateManyWithoutWorkspacesNestedInput
+  outcomes?: Prisma.outcomesUpdateManyWithoutWorkspacesNestedInput
+  goals?: Prisma.goalsUpdateManyWithoutWorkspacesNestedInput
+  milestones?: Prisma.milestonesUpdateManyWithoutWorkspacesNestedInput
+  task_dependencies?: Prisma.task_dependenciesUpdateManyWithoutWorkspacesNestedInput
+  delivery_contracts?: Prisma.delivery_contractsUpdateManyWithoutWorkspacesNestedInput
+  execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
+  event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
+  github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUpdateManyWithoutWorkspacesNestedInput
+  execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
+  task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
+  task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
+  ai_proposals?: Prisma.ai_proposalsUpdateManyWithoutWorkspacesNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutWorkspacesNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutWorkspacesNestedInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsUpdateManyWithoutWorkspacesNestedInput
+  recovery_plans?: Prisma.recovery_plansUpdateManyWithoutWorkspacesNestedInput
+  recovery_jobs?: Prisma.recovery_jobsUpdateManyWithoutWorkspacesNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutWorkspacesNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutWorkspacesNestedInput
+  knowledge_chunks?: Prisma.knowledge_chunksUpdateManyWithoutWorkspacesNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutWorkspacesNestedInput
+  integration_events?: Prisma.integration_eventsUpdateManyWithoutWorkspacesNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutWorkspacesNestedInput
+  ai_evaluations?: Prisma.ai_evaluationsUpdateManyWithoutWorkspacesNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutWorkspacesNestedInput
+  integration_resource_links?: Prisma.integration_resource_linksUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesUncheckedUpdateWithoutGithub_repositoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.projectsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  invitations?: Prisma.invitationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_status_history?: Prisma.task_status_historyUncheckedUpdateManyWithoutWorkspacesNestedInput
+  outcomes?: Prisma.outcomesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  goals?: Prisma.goalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  milestones?: Prisma.milestonesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_dependencies?: Prisma.task_dependenciesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  delivery_contracts?: Prisma.delivery_contractsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
+  event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
+  github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_activity_events?: Prisma.github_activity_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
+  ai_proposals?: Prisma.ai_proposalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  recovery_plans?: Prisma.recovery_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
+  recovery_jobs?: Prisma.recovery_jobsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  knowledge_chunks?: Prisma.knowledge_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_events?: Prisma.integration_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  ai_evaluations?: Prisma.ai_evaluationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_resource_links?: Prisma.integration_resource_linksUncheckedUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesCreateWithoutGithub_activity_eventsInput = {
+  id?: string
+  name: string
+  created_at?: Date | string
+  projects?: Prisma.projectsCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksCreateNestedManyWithoutWorkspacesInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
+  invitations?: Prisma.invitationsCreateNestedManyWithoutWorkspacesInput
+  task_status_history?: Prisma.task_status_historyCreateNestedManyWithoutWorkspacesInput
+  outcomes?: Prisma.outcomesCreateNestedManyWithoutWorkspacesInput
+  goals?: Prisma.goalsCreateNestedManyWithoutWorkspacesInput
+  milestones?: Prisma.milestonesCreateNestedManyWithoutWorkspacesInput
+  task_dependencies?: Prisma.task_dependenciesCreateNestedManyWithoutWorkspacesInput
+  delivery_contracts?: Prisma.delivery_contractsCreateNestedManyWithoutWorkspacesInput
+  execution_plans?: Prisma.execution_plansCreateNestedManyWithoutWorkspacesInput
+  event_counter?: Prisma.workspace_event_countersCreateNestedOneWithoutWorkspacesInput
+  github_integrations?: Prisma.github_integrationsCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsCreateNestedManyWithoutWorkspacesInput
+  execution_events?: Prisma.execution_eventsCreateNestedManyWithoutWorkspacesInput
+  task_evidence?: Prisma.task_evidenceCreateNestedManyWithoutWorkspacesInput
+  task_truth?: Prisma.task_truthCreateNestedManyWithoutWorkspacesInput
+  ai_proposals?: Prisma.ai_proposalsCreateNestedManyWithoutWorkspacesInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutWorkspacesInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutWorkspacesInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsCreateNestedManyWithoutWorkspacesInput
+  recovery_plans?: Prisma.recovery_plansCreateNestedManyWithoutWorkspacesInput
+  recovery_jobs?: Prisma.recovery_jobsCreateNestedManyWithoutWorkspacesInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutWorkspacesInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutWorkspacesInput
+  knowledge_chunks?: Prisma.knowledge_chunksCreateNestedManyWithoutWorkspacesInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutWorkspacesInput
+  integration_events?: Prisma.integration_eventsCreateNestedManyWithoutWorkspacesInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutWorkspacesInput
+  ai_evaluations?: Prisma.ai_evaluationsCreateNestedManyWithoutWorkspacesInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutWorkspacesInput
+  integration_resource_links?: Prisma.integration_resource_linksCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesUncheckedCreateWithoutGithub_activity_eventsInput = {
+  id?: string
+  name: string
+  created_at?: Date | string
+  projects?: Prisma.projectsUncheckedCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutWorkspacesInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutWorkspacesInput
+  invitations?: Prisma.invitationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_status_history?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutWorkspacesInput
+  outcomes?: Prisma.outcomesUncheckedCreateNestedManyWithoutWorkspacesInput
+  goals?: Prisma.goalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  milestones?: Prisma.milestonesUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_dependencies?: Prisma.task_dependenciesUncheckedCreateNestedManyWithoutWorkspacesInput
+  delivery_contracts?: Prisma.delivery_contractsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_plans?: Prisma.execution_plansUncheckedCreateNestedManyWithoutWorkspacesInput
+  event_counter?: Prisma.workspace_event_countersUncheckedCreateNestedOneWithoutWorkspacesInput
+  github_integrations?: Prisma.github_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_repositories?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutWorkspacesInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_events?: Prisma.execution_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_evidence?: Prisma.task_evidenceUncheckedCreateNestedManyWithoutWorkspacesInput
+  task_truth?: Prisma.task_truthUncheckedCreateNestedManyWithoutWorkspacesInput
+  ai_proposals?: Prisma.ai_proposalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutWorkspacesInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsUncheckedCreateNestedManyWithoutWorkspacesInput
+  recovery_plans?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutWorkspacesInput
+  recovery_jobs?: Prisma.recovery_jobsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutWorkspacesInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutWorkspacesInput
+  knowledge_chunks?: Prisma.knowledge_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_events?: Prisma.integration_eventsUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutWorkspacesInput
+  ai_evaluations?: Prisma.ai_evaluationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutWorkspacesInput
+  integration_resource_links?: Prisma.integration_resource_linksUncheckedCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesCreateOrConnectWithoutGithub_activity_eventsInput = {
+  where: Prisma.workspacesWhereUniqueInput
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_activity_eventsInput, Prisma.workspacesUncheckedCreateWithoutGithub_activity_eventsInput>
+}
+
+export type workspacesUpsertWithoutGithub_activity_eventsInput = {
+  update: Prisma.XOR<Prisma.workspacesUpdateWithoutGithub_activity_eventsInput, Prisma.workspacesUncheckedUpdateWithoutGithub_activity_eventsInput>
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutGithub_activity_eventsInput, Prisma.workspacesUncheckedCreateWithoutGithub_activity_eventsInput>
+  where?: Prisma.workspacesWhereInput
+}
+
+export type workspacesUpdateToOneWithWhereWithoutGithub_activity_eventsInput = {
+  where?: Prisma.workspacesWhereInput
+  data: Prisma.XOR<Prisma.workspacesUpdateWithoutGithub_activity_eventsInput, Prisma.workspacesUncheckedUpdateWithoutGithub_activity_eventsInput>
+}
+
+export type workspacesUpdateWithoutGithub_activity_eventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.projectsUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUpdateManyWithoutWorkspacesNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
+  invitations?: Prisma.invitationsUpdateManyWithoutWorkspacesNestedInput
+  task_status_history?: Prisma.task_status_historyUpdateManyWithoutWorkspacesNestedInput
+  outcomes?: Prisma.outcomesUpdateManyWithoutWorkspacesNestedInput
+  goals?: Prisma.goalsUpdateManyWithoutWorkspacesNestedInput
+  milestones?: Prisma.milestonesUpdateManyWithoutWorkspacesNestedInput
+  task_dependencies?: Prisma.task_dependenciesUpdateManyWithoutWorkspacesNestedInput
+  delivery_contracts?: Prisma.delivery_contractsUpdateManyWithoutWorkspacesNestedInput
+  execution_plans?: Prisma.execution_plansUpdateManyWithoutWorkspacesNestedInput
+  event_counter?: Prisma.workspace_event_countersUpdateOneWithoutWorkspacesNestedInput
+  github_integrations?: Prisma.github_integrationsUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUpdateManyWithoutWorkspacesNestedInput
+  execution_events?: Prisma.execution_eventsUpdateManyWithoutWorkspacesNestedInput
+  task_evidence?: Prisma.task_evidenceUpdateManyWithoutWorkspacesNestedInput
+  task_truth?: Prisma.task_truthUpdateManyWithoutWorkspacesNestedInput
+  ai_proposals?: Prisma.ai_proposalsUpdateManyWithoutWorkspacesNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutWorkspacesNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutWorkspacesNestedInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsUpdateManyWithoutWorkspacesNestedInput
+  recovery_plans?: Prisma.recovery_plansUpdateManyWithoutWorkspacesNestedInput
+  recovery_jobs?: Prisma.recovery_jobsUpdateManyWithoutWorkspacesNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutWorkspacesNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutWorkspacesNestedInput
+  knowledge_chunks?: Prisma.knowledge_chunksUpdateManyWithoutWorkspacesNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutWorkspacesNestedInput
+  integration_events?: Prisma.integration_eventsUpdateManyWithoutWorkspacesNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutWorkspacesNestedInput
+  ai_evaluations?: Prisma.ai_evaluationsUpdateManyWithoutWorkspacesNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutWorkspacesNestedInput
+  integration_resource_links?: Prisma.integration_resource_linksUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesUncheckedUpdateWithoutGithub_activity_eventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.projectsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  invitations?: Prisma.invitationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_status_history?: Prisma.task_status_historyUncheckedUpdateManyWithoutWorkspacesNestedInput
+  outcomes?: Prisma.outcomesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  goals?: Prisma.goalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  milestones?: Prisma.milestonesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_dependencies?: Prisma.task_dependenciesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  delivery_contracts?: Prisma.delivery_contractsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_plans?: Prisma.execution_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
+  event_counter?: Prisma.workspace_event_countersUncheckedUpdateOneWithoutWorkspacesNestedInput
+  github_integrations?: Prisma.github_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_repositories?: Prisma.github_repositoriesUncheckedUpdateManyWithoutWorkspacesNestedInput
+  github_app_installations?: Prisma.github_app_installationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_events?: Prisma.execution_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_evidence?: Prisma.task_evidenceUncheckedUpdateManyWithoutWorkspacesNestedInput
+  task_truth?: Prisma.task_truthUncheckedUpdateManyWithoutWorkspacesNestedInput
+  ai_proposals?: Prisma.ai_proposalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutWorkspacesNestedInput
+  execution_scenario_runs?: Prisma.execution_scenario_runsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  recovery_plans?: Prisma.recovery_plansUncheckedUpdateManyWithoutWorkspacesNestedInput
+  recovery_jobs?: Prisma.recovery_jobsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  knowledge_chunks?: Prisma.knowledge_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_events?: Prisma.integration_eventsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutWorkspacesNestedInput
   ai_evaluations?: Prisma.ai_evaluationsUncheckedUpdateManyWithoutWorkspacesNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutWorkspacesNestedInput
   integration_resource_links?: Prisma.integration_resource_linksUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -5895,6 +6846,9 @@ export type WorkspacesCountOutputType = {
   delivery_contracts: number
   execution_plans: number
   github_integrations: number
+  github_repositories: number
+  github_app_installations: number
+  github_activity_events: number
   execution_events: number
   task_evidence: number
   task_truth: number
@@ -5928,6 +6882,9 @@ export type WorkspacesCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   delivery_contracts?: boolean | WorkspacesCountOutputTypeCountDelivery_contractsArgs
   execution_plans?: boolean | WorkspacesCountOutputTypeCountExecution_plansArgs
   github_integrations?: boolean | WorkspacesCountOutputTypeCountGithub_integrationsArgs
+  github_repositories?: boolean | WorkspacesCountOutputTypeCountGithub_repositoriesArgs
+  github_app_installations?: boolean | WorkspacesCountOutputTypeCountGithub_app_installationsArgs
+  github_activity_events?: boolean | WorkspacesCountOutputTypeCountGithub_activity_eventsArgs
   execution_events?: boolean | WorkspacesCountOutputTypeCountExecution_eventsArgs
   task_evidence?: boolean | WorkspacesCountOutputTypeCountTask_evidenceArgs
   task_truth?: boolean | WorkspacesCountOutputTypeCountTask_truthArgs
@@ -6040,6 +6997,27 @@ export type WorkspacesCountOutputTypeCountExecution_plansArgs<ExtArgs extends ru
  */
 export type WorkspacesCountOutputTypeCountGithub_integrationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.github_integrationsWhereInput
+}
+
+/**
+ * WorkspacesCountOutputType without action
+ */
+export type WorkspacesCountOutputTypeCountGithub_repositoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_repositoriesWhereInput
+}
+
+/**
+ * WorkspacesCountOutputType without action
+ */
+export type WorkspacesCountOutputTypeCountGithub_app_installationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_app_installationsWhereInput
+}
+
+/**
+ * WorkspacesCountOutputType without action
+ */
+export type WorkspacesCountOutputTypeCountGithub_activity_eventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_activity_eventsWhereInput
 }
 
 /**
@@ -6186,6 +7164,9 @@ export type workspacesSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   execution_plans?: boolean | Prisma.workspaces$execution_plansArgs<ExtArgs>
   event_counter?: boolean | Prisma.workspaces$event_counterArgs<ExtArgs>
   github_integrations?: boolean | Prisma.workspaces$github_integrationsArgs<ExtArgs>
+  github_repositories?: boolean | Prisma.workspaces$github_repositoriesArgs<ExtArgs>
+  github_app_installations?: boolean | Prisma.workspaces$github_app_installationsArgs<ExtArgs>
+  github_activity_events?: boolean | Prisma.workspaces$github_activity_eventsArgs<ExtArgs>
   execution_events?: boolean | Prisma.workspaces$execution_eventsArgs<ExtArgs>
   task_evidence?: boolean | Prisma.workspaces$task_evidenceArgs<ExtArgs>
   task_truth?: boolean | Prisma.workspaces$task_truthArgs<ExtArgs>
@@ -6240,6 +7221,9 @@ export type workspacesInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   execution_plans?: boolean | Prisma.workspaces$execution_plansArgs<ExtArgs>
   event_counter?: boolean | Prisma.workspaces$event_counterArgs<ExtArgs>
   github_integrations?: boolean | Prisma.workspaces$github_integrationsArgs<ExtArgs>
+  github_repositories?: boolean | Prisma.workspaces$github_repositoriesArgs<ExtArgs>
+  github_app_installations?: boolean | Prisma.workspaces$github_app_installationsArgs<ExtArgs>
+  github_activity_events?: boolean | Prisma.workspaces$github_activity_eventsArgs<ExtArgs>
   execution_events?: boolean | Prisma.workspaces$execution_eventsArgs<ExtArgs>
   task_evidence?: boolean | Prisma.workspaces$task_evidenceArgs<ExtArgs>
   task_truth?: boolean | Prisma.workspaces$task_truthArgs<ExtArgs>
@@ -6279,6 +7263,9 @@ export type $workspacesPayload<ExtArgs extends runtime.Types.Extensions.Internal
     execution_plans: Prisma.$execution_plansPayload<ExtArgs>[]
     event_counter: Prisma.$workspace_event_countersPayload<ExtArgs> | null
     github_integrations: Prisma.$github_integrationsPayload<ExtArgs>[]
+    github_repositories: Prisma.$github_repositoriesPayload<ExtArgs>[]
+    github_app_installations: Prisma.$github_app_installationsPayload<ExtArgs>[]
+    github_activity_events: Prisma.$github_activity_eventsPayload<ExtArgs>[]
     execution_events: Prisma.$execution_eventsPayload<ExtArgs>[]
     task_evidence: Prisma.$task_evidencePayload<ExtArgs>[]
     task_truth: Prisma.$task_truthPayload<ExtArgs>[]
@@ -6709,6 +7696,9 @@ export interface Prisma__workspacesClient<T, Null = never, ExtArgs extends runti
   execution_plans<T extends Prisma.workspaces$execution_plansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$execution_plansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$execution_plansPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   event_counter<T extends Prisma.workspaces$event_counterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$event_counterArgs<ExtArgs>>): Prisma.Prisma__workspace_event_countersClient<runtime.Types.Result.GetResult<Prisma.$workspace_event_countersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   github_integrations<T extends Prisma.workspaces$github_integrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$github_integrationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_integrationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_repositories<T extends Prisma.workspaces$github_repositoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$github_repositoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_repositoriesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_app_installations<T extends Prisma.workspaces$github_app_installationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$github_app_installationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_app_installationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_activity_events<T extends Prisma.workspaces$github_activity_eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$github_activity_eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_activity_eventsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   execution_events<T extends Prisma.workspaces$execution_eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$execution_eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$execution_eventsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   task_evidence<T extends Prisma.workspaces$task_evidenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$task_evidenceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$task_evidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   task_truth<T extends Prisma.workspaces$task_truthArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$task_truthArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$task_truthPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7456,6 +8446,78 @@ export type workspaces$github_integrationsArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.Github_integrationsScalarFieldEnum | Prisma.Github_integrationsScalarFieldEnum[]
+}
+
+/**
+ * workspaces.github_repositories
+ */
+export type workspaces$github_repositoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_repositories
+   */
+  select?: Prisma.github_repositoriesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_repositories
+   */
+  omit?: Prisma.github_repositoriesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_repositoriesInclude<ExtArgs> | null
+  where?: Prisma.github_repositoriesWhereInput
+  orderBy?: Prisma.github_repositoriesOrderByWithRelationInput | Prisma.github_repositoriesOrderByWithRelationInput[]
+  cursor?: Prisma.github_repositoriesWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_repositoriesScalarFieldEnum | Prisma.Github_repositoriesScalarFieldEnum[]
+}
+
+/**
+ * workspaces.github_app_installations
+ */
+export type workspaces$github_app_installationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_app_installations
+   */
+  select?: Prisma.github_app_installationsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_app_installations
+   */
+  omit?: Prisma.github_app_installationsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_app_installationsInclude<ExtArgs> | null
+  where?: Prisma.github_app_installationsWhereInput
+  orderBy?: Prisma.github_app_installationsOrderByWithRelationInput | Prisma.github_app_installationsOrderByWithRelationInput[]
+  cursor?: Prisma.github_app_installationsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_app_installationsScalarFieldEnum | Prisma.Github_app_installationsScalarFieldEnum[]
+}
+
+/**
+ * workspaces.github_activity_events
+ */
+export type workspaces$github_activity_eventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_activity_events
+   */
+  select?: Prisma.github_activity_eventsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_activity_events
+   */
+  omit?: Prisma.github_activity_eventsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_activity_eventsInclude<ExtArgs> | null
+  where?: Prisma.github_activity_eventsWhereInput
+  orderBy?: Prisma.github_activity_eventsOrderByWithRelationInput | Prisma.github_activity_eventsOrderByWithRelationInput[]
+  cursor?: Prisma.github_activity_eventsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_activity_eventsScalarFieldEnum | Prisma.Github_activity_eventsScalarFieldEnum[]
 }
 
 /**

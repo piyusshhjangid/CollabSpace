@@ -16,12 +16,12 @@ export default function Sidebar() {
             CollabSpace
           </span>
           <span className="block text-[10px] font-semibold tracking-wider uppercase text-violet-600/90">
-            Control Plane
+            Open source work
           </span>
         </div>
       </NavLink>
       <div className="mb-2 hidden px-3 text-[9px] font-bold uppercase tracking-[.18em] text-slate-400 md:block">
-        Workspace
+        Repository work
       </div>
       <nav aria-label="Main navigation" className="flex flex-col gap-1">
         {NavItems.map((item) => {

@@ -5,6 +5,15 @@ export async function findUserByEmail(email: string) {
     where: {
       email,
     },
+    // Keep credential login compatible while the additive GitHub-domain
+    // migration is being deployed to an existing database.
+    select: {
+      id: true,
+      email: true,
+      password_hash: true,
+      name: true,
+      created_at: true,
+    },
   });
 }
 
@@ -18,6 +27,12 @@ export async function createUser(
       name,
       email,
       password_hash: passwordHash,
+    },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      created_at: true,
     },
   });
 }

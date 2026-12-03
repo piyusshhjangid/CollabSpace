@@ -1,19 +1,20 @@
-import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Shell from "./components/layout/Shell";
 import HomePage from "./pages/HomePage";
-import ProjectsPage from "./pages/ProjectPage";
-import TasksPage from "./pages/TasksPage";
+import GithubRepositoriesPage from "./pages/GithubRepositoriesPage";
+import GithubRepositoryOverviewPage from "./pages/GithubRepositoryOverviewPage";
+import GithubTasksPage from "./pages/GithubTasksPage";
+import GithubTaskDetailPage from "./pages/GithubTaskDetailPage";
+import GithubPullRequestsPage from "./pages/GithubPullRequestsPage";
+import GithubContributorsPage from "./pages/GithubContributorsPage";
+import GithubContributorProfilePage from "./pages/GithubContributorProfilePage";
+import GithubActivityPage from "./pages/GithubActivityPage";
 import LoginPage from "./pages/LoginPage";
 import SignUpPage from "./pages/SignUpPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import GuestRoute from "./components/auth/GuestRoute";
 import OnboardingRoute from "./components/auth/OnboardingRoute";
-import WorkspaceManagementPage from "./pages/WorkspaceManagementPage";
-import DeliveryHealthPage from "./pages/DeliveryHealthPage";
-const ExecutionPage = lazy(() => import("./pages/ExecutionPage"));
-const IntelligencePage = lazy(() => import("./pages/IntelligencePage"));
 
 const App = () => {
   return (
@@ -48,30 +49,19 @@ const App = () => {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/projects"
-          element={
-            <ProtectedRoute>
-              <Shell>
-                <ProjectsPage />
-              </Shell>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/tasks"
-          element={
-            <ProtectedRoute>
-              <Shell>
-                <TasksPage />
-              </Shell>
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/workspaces" element={<ProtectedRoute><Shell><WorkspaceManagementPage /></Shell></ProtectedRoute>} />
-        <Route path="/execution" element={<ProtectedRoute><Shell><Suspense fallback={<div className="flex h-80 items-center justify-center text-sm text-slate-500">Loading execution view…</div>}><ExecutionPage /></Suspense></Shell></ProtectedRoute>} />
-        <Route path="/delivery-health" element={<ProtectedRoute><Shell><DeliveryHealthPage /></Shell></ProtectedRoute>} />
-        <Route path="/insights" element={<ProtectedRoute><Shell><Suspense fallback={<div className="flex h-80 items-center justify-center text-sm text-slate-500">Loading project insights…</div>}><IntelligencePage /></Suspense></Shell></ProtectedRoute>} />
+        <Route path="/repositories" element={<ProtectedRoute><Shell><GithubRepositoriesPage /></Shell></ProtectedRoute>} />
+        <Route path="/repositories/:repositoryId" element={<ProtectedRoute><Shell><GithubRepositoryOverviewPage /></Shell></ProtectedRoute>} />
+        <Route path="/tasks" element={<ProtectedRoute><Shell><GithubTasksPage /></Shell></ProtectedRoute>} />
+        <Route path="/tasks/:taskId" element={<ProtectedRoute><Shell><GithubTaskDetailPage /></Shell></ProtectedRoute>} />
+        <Route path="/pull-requests" element={<ProtectedRoute><Shell><GithubPullRequestsPage /></Shell></ProtectedRoute>} />
+        <Route path="/contributors" element={<ProtectedRoute><Shell><GithubContributorsPage /></Shell></ProtectedRoute>} />
+        <Route path="/contributors/:contributorId" element={<ProtectedRoute><Shell><GithubContributorProfilePage /></Shell></ProtectedRoute>} />
+        <Route path="/activity" element={<ProtectedRoute><Shell><GithubActivityPage /></Shell></ProtectedRoute>} />
+        <Route path="/workspaces" element={<Navigate to="/repositories" replace />} />
+        <Route path="/projects" element={<Navigate to="/repositories" replace />} />
+        <Route path="/execution" element={<Navigate to="/tasks" replace />} />
+        <Route path="/delivery-health" element={<Navigate to="/activity" replace />} />
+        <Route path="/insights" element={<Navigate to="/activity" replace />} />
 
         {/* Onboarding: authenticated users without a workspace land here */}
         <Route

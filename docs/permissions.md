@@ -44,12 +44,20 @@ src/middleware/requirePermission.ts
 |---|:---:|:---:|:---:|:---:|
 | VIEW | ✅ | ✅ | ✅ | ✅ |
 | DELETE_WORKSPACE | ✅ | ❌ | ❌ | ❌ |
+| EDIT_WORKSPACE | ✅ | ✅ | ❌ | ❌ |
 | INVITE_MEMBERS | ✅ | ✅ | ❌ | ❌ |
 | CREATE_PROJECT | ✅ | ✅ | ✅ | ❌ |
 | DELETE_PROJECT | ✅ | ✅ | ❌ | ❌ |
 | CREATE_TASK | ✅ | ✅ | ✅ | ❌ |
 | UPDATE_OWN_TASK | ✅ | ✅ | ✅ | ❌ |
 | REMOVE_MEMBER | ✅ | ✅ | ❌ | ❌ |
+| MANAGE_OUTCOMES | ✅ | ✅ | ✅ | ❌ |
+| MANAGE_DEPENDENCIES | ✅ | ✅ | ✅ | ❌ |
+| CONNECT_GITHUB_REPOSITORY | ✅ | ✅ | ❌ | ❌ |
+| CREATE_GITHUB_ISSUE | ✅ | ✅ | ✅ | ❌ |
+| COMMENT_GITHUB_ISSUE | ✅ | ✅ | ✅ | ❌ |
+| RESOLVE_GITHUB_ISSUE | ✅ | ✅ | ❌ | ❌ |
+| MERGE_GITHUB_PULL_REQUEST | ✅ | ✅ | ❌ | ❌ |
 
 ---
 
@@ -137,6 +145,14 @@ permission denied
 A viewer being assigned to a task does not grant write permission.
 
 Similarly, lower-level resource ownership checks remain useful as defense in depth.
+
+### Repository-Level Contributor Isolation
+
+GitHub-native repository routes apply a second membership layer via `github_repository_members`:
+
+- **Workspace membership alone does not grant repository access.** A `MEMBER` cannot list, view, or query a connected GitHub repository unless they are explicitly a member (`MAINTAINER` or `CONTRIBUTOR`) of that repository.
+- Contributors join a specific repository using a single- or multi-use SHA-256 hashed contributor invite code (`POST /api/github/join`), granting scoped `CONTRIBUTOR` access to that repository only.
+- Issue claim decisions (`POST .../claims/:claimId/decision`), invite-code management, and repository settings are restricted to repository `MAINTAINER` members; contributors cannot approve their own issue claims.
 
 ---
 

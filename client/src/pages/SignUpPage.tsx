@@ -8,12 +8,13 @@ import {
   EyeOff,
   Loader2,
   AlertCircle,
+  Code2,
 } from "lucide-react";
 
 export default function SignUpPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { register } = useAuth();
+  const { register, loginWithGithub } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -125,6 +126,20 @@ export default function SignUpPage() {
     }
   };
 
+  const handleGithubSignup = async () => {
+    setIsSubmitting(true);
+    setGeneralError("");
+    try {
+      await loginWithGithub();
+      const from = (location.state as { from?: { pathname?: string; search?: string } })?.from;
+      navigate(from ? `${from.pathname ?? "/"}${from.search ?? ""}` : "/", { replace: true });
+    } catch (error) {
+      setGeneralError(error instanceof Error ? error.message : "GitHub sign-up failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col justify-center bg-zinc-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
@@ -154,6 +169,17 @@ export default function SignUpPage() {
               </div>
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={handleGithubSignup}
+            disabled={isSubmitting}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-zinc-400"
+          >
+            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Code2 className="h-4 w-4" />}
+            Continue with GitHub
+          </button>
+          <div className="my-6 flex items-center gap-3 text-[11px] font-medium uppercase tracking-wider text-zinc-400"><span className="h-px flex-1 bg-zinc-200" />or use email<span className="h-px flex-1 bg-zinc-200" /></div>
 
           <form className="space-y-4" onSubmit={handleSubmit} noValidate>
             <div>

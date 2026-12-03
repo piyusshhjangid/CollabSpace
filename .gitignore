@@ -14,4 +14,10 @@ client/dist/
 
 # Local logs and generated temporary reports
 *.log
+*.bak
 progress-preview-*.png
+output/
+playwright-report/
+test-results/
+client/playwright-report/
+client/test-results/

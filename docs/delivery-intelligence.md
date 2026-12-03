@@ -4,12 +4,12 @@ CollabSpace keeps declared task status separate from observed delivery signals. 
 
 ## GitHub evidence ingestion
 
-1. An owner or admin connects a GitHub repository to a project from **Delivery Health**.
+1. A workspace owner or admin connects a repository from **Repositories**.
 2. Configure a GitHub webhook to `POST /integrations/github` with JSON content type and the same value as `GITHUB_WEBHOOK_SECRET`.
-3. Subscribe to `push`, `pull_request`, `pull_request_review`, `check_run`, `workflow_run`, `issues` and `deployment_status`.
+3. Subscribe to `push`, `pull_request`, `pull_request_review`, `check_run`, `workflow_run`, `issues`, `issue_comment` and `deployment_status`.
 4. Run `npm run worker:github` from `server` with PostgreSQL and Redis available.
 
-The API verifies `X-Hub-Signature-256` against the unmodified request bytes with a constant-time comparison, stores each `X-GitHub-Delivery` once, and acknowledges after queueing. The worker normalizes supported event types, stores a curated event record, links a task only when its `CS-...` key or UUID appears in branch/title/body/commit text, and adds evidence with explicit confidence. Raw webhook payloads are cleared from PostgreSQL after successful processing. Events without a task reference remain visible in the project timeline but do not affect task truth.
+The API verifies `X-Hub-Signature-256` against the unmodified request bytes with a constant-time comparison, stores each `X-GitHub-Delivery` once, and acknowledges after queueing. The worker normalizes repository tasks, pull requests, reviews, comments and activity into the GitHub-native workspace. Raw webhook payloads are cleared from PostgreSQL after successful processing.
 
 Delayed and out-of-order deliveries keep the source event timestamp. Reconciliation recomputes truth from the recent evidence set using source confidence and age decay rather than applying events as a state-transition sequence. Competing signals can therefore produce `CONFLICT`; teams should use the timestamped timeline to review them.
 

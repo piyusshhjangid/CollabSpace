@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["tests/graph.test.ts"],
+    include: ["tests/graph.test.ts", "tests/unit/**/*.test.ts"],
     fileParallelism: false,
   },
 });

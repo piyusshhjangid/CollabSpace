@@ -11,7 +11,12 @@ export type PermissionAction =
   | "UPDATE_OWN_TASK"
   | "REMOVE_MEMBER"
   | "MANAGE_OUTCOMES"
-  | "MANAGE_DEPENDENCIES";
+  | "MANAGE_DEPENDENCIES"
+  | "CONNECT_GITHUB_REPOSITORY"
+  | "CREATE_GITHUB_ISSUE"
+  | "COMMENT_GITHUB_ISSUE"
+  | "RESOLVE_GITHUB_ISSUE"
+  | "MERGE_GITHUB_PULL_REQUEST";
 
 export const permissionMatrix: Record<
   PermissionAction,
@@ -91,6 +96,41 @@ export const permissionMatrix: Record<
     OWNER: true,
     ADMIN: true,
     MEMBER: true,
+    VIEWER: false,
+  },
+
+  CONNECT_GITHUB_REPOSITORY: {
+    OWNER: true,
+    ADMIN: true,
+    MEMBER: false,
+    VIEWER: false,
+  },
+
+  CREATE_GITHUB_ISSUE: {
+    OWNER: true,
+    ADMIN: true,
+    MEMBER: true,
+    VIEWER: false,
+  },
+
+  COMMENT_GITHUB_ISSUE: {
+    OWNER: true,
+    ADMIN: true,
+    MEMBER: true,
+    VIEWER: false,
+  },
+
+  RESOLVE_GITHUB_ISSUE: {
+    OWNER: true,
+    ADMIN: true,
+    MEMBER: false,
+    VIEWER: false,
+  },
+
+  MERGE_GITHUB_PULL_REQUEST: {
+    OWNER: true,
+    ADMIN: true,
+    MEMBER: false,
     VIEWER: false,
   },
 };

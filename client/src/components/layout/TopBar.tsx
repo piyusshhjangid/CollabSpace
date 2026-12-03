@@ -1,27 +1,26 @@
-import React from "react";
-import type { Workspace } from "../../types/workspace";
-import WorkspaceSwitcher from "./WorkspaceSwitcher";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../hooks/useAuth";
-import { LogOut, Moon, Sun, User } from "lucide-react";
+import { Bell, LogOut, Moon, Sun, User } from "lucide-react";
+import { getGithubNotifications, markAllGithubNotificationsRead, markGithubNotificationRead } from "../../api/githubPlatform";
 
 interface TopBarProps {
-  currentWorkspace: Workspace;
-  setCurrentWorkspace: React.Dispatch<
-    React.SetStateAction<Workspace | null>
-  >;
-  workspaces: Workspace[];
   isDarkMode: boolean;
   onToggleTheme: () => void;
 }
 
 const TopBar: React.FC<TopBarProps> = ({
-  currentWorkspace,
-  setCurrentWorkspace,
-  workspaces,
   isDarkMode,
   onToggleTheme,
 }) => {
   const { user, logout } = useAuth();
+  const queryClient = useQueryClient();
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notifications = useQuery({ queryKey: ["github-notifications"], queryFn: getGithubNotifications, enabled: Boolean(user), refetchInterval: 30_000 });
+  const refreshNotifications = () => queryClient.invalidateQueries({ queryKey: ["github-notifications"] });
+  const readNotification = useMutation({ mutationFn: markGithubNotificationRead, onSuccess: refreshNotifications });
+  const readAll = useMutation({ mutationFn: markAllGithubNotificationsRead, onSuccess: refreshNotifications });
 
   const handleLogout = async () => {
     try {
@@ -33,15 +32,16 @@ const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="relative z-40 flex h-16 shrink-0 items-center justify-between border-b border-zinc-200 bg-white px-4 sm:px-6">
-      <div className="flex items-center gap-4">
-        <WorkspaceSwitcher
-          currentWorkspace={currentWorkspace}
-          setCurrentWorkspace={setCurrentWorkspace}
-          workspaces={workspaces}
-        />
-      </div>
+      <p className="text-xs font-semibold uppercase tracking-[.16em] text-violet-600">Repository work</p>
 
       <div className="flex items-center gap-4">
+        <div className="relative">
+          <button type="button" onClick={() => setNotificationsOpen((open) => !open)} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600 shadow-sm transition hover:border-violet-300 hover:text-violet-700" aria-label="Notifications" aria-expanded={notificationsOpen}>
+            <Bell className="h-4 w-4" />
+            {!!notifications.data?.unread && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-violet-600 px-1 text-[9px] font-bold text-white">{notifications.data.unread > 9 ? "9+" : notifications.data.unread}</span>}
+          </button>
+          {notificationsOpen && <div className="absolute right-0 top-12 z-50 w-[min(92vw,360px)] overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl"><div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3"><div><p className="text-sm font-semibold text-zinc-900">Notifications</p><p className="text-[11px] text-zinc-500">Contribution updates</p></div>{notifications.data?.unread ? <button type="button" onClick={() => readAll.mutate()} disabled={readAll.isPending} className="text-xs font-semibold text-violet-700 hover:text-violet-900">Mark all read</button> : null}</div><div className="max-h-96 overflow-y-auto">{notifications.isLoading ? <p className="p-4 text-sm text-zinc-500">Loading updates…</p> : notifications.data?.items.length ? notifications.data.items.map((item) => <Link key={item.id} to={item.href || "/activity"} onClick={() => { setNotificationsOpen(false); if (!item.read_at) readNotification.mutate(item.id); }} className={`block border-b border-zinc-100 px-4 py-3 transition hover:bg-violet-50 ${item.read_at ? "bg-white" : "bg-violet-50/60"}`}><div className="flex items-start gap-2"><span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${item.read_at ? "bg-transparent" : "bg-violet-600"}`}/><div className="min-w-0"><p className="text-sm font-semibold text-zinc-800">{item.title}</p>{item.body ? <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-zinc-500">{item.body}</p> : null}<p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-zinc-400">{item.type.replaceAll("_", " ")}</p></div></div></Link>) : <p className="p-5 text-sm text-zinc-500">You’re up to date.</p>}</div></div>}
+        </div>
         <button
           type="button"
           onClick={onToggleTheme}

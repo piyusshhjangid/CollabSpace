@@ -20,8 +20,18 @@ export type usersModel = runtime.Types.Result.DefaultSelection<Prisma.$usersPayl
 
 export type AggregateUsers = {
   _count: UsersCountAggregateOutputType | null
+  _avg: UsersAvgAggregateOutputType | null
+  _sum: UsersSumAggregateOutputType | null
   _min: UsersMinAggregateOutputType | null
   _max: UsersMaxAggregateOutputType | null
+}
+
+export type UsersAvgAggregateOutputType = {
+  github_user_id: number | null
+}
+
+export type UsersSumAggregateOutputType = {
+  github_user_id: bigint | null
 }
 
 export type UsersMinAggregateOutputType = {
@@ -29,6 +39,12 @@ export type UsersMinAggregateOutputType = {
   email: string | null
   password_hash: string | null
   name: string | null
+  email_verified: boolean | null
+  github_user_id: bigint | null
+  github_username: string | null
+  github_display_name: string | null
+  github_avatar_url: string | null
+  github_profile_url: string | null
   created_at: Date | null
 }
 
@@ -37,6 +53,12 @@ export type UsersMaxAggregateOutputType = {
   email: string | null
   password_hash: string | null
   name: string | null
+  email_verified: boolean | null
+  github_user_id: bigint | null
+  github_username: string | null
+  github_display_name: string | null
+  github_avatar_url: string | null
+  github_profile_url: string | null
   created_at: Date | null
 }
 
@@ -45,16 +67,36 @@ export type UsersCountAggregateOutputType = {
   email: number
   password_hash: number
   name: number
+  email_verified: number
+  github_user_id: number
+  github_username: number
+  github_display_name: number
+  github_avatar_url: number
+  github_profile_url: number
   created_at: number
   _all: number
 }
 
+
+export type UsersAvgAggregateInputType = {
+  github_user_id?: true
+}
+
+export type UsersSumAggregateInputType = {
+  github_user_id?: true
+}
 
 export type UsersMinAggregateInputType = {
   id?: true
   email?: true
   password_hash?: true
   name?: true
+  email_verified?: true
+  github_user_id?: true
+  github_username?: true
+  github_display_name?: true
+  github_avatar_url?: true
+  github_profile_url?: true
   created_at?: true
 }
 
@@ -63,6 +105,12 @@ export type UsersMaxAggregateInputType = {
   email?: true
   password_hash?: true
   name?: true
+  email_verified?: true
+  github_user_id?: true
+  github_username?: true
+  github_display_name?: true
+  github_avatar_url?: true
+  github_profile_url?: true
   created_at?: true
 }
 
@@ -71,6 +119,12 @@ export type UsersCountAggregateInputType = {
   email?: true
   password_hash?: true
   name?: true
+  email_verified?: true
+  github_user_id?: true
+  github_username?: true
+  github_display_name?: true
+  github_avatar_url?: true
+  github_profile_url?: true
   created_at?: true
   _all?: true
 }
@@ -113,6 +167,18 @@ export type UsersAggregateArgs<ExtArgs extends runtime.Types.Extensions.Internal
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UsersAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: UsersSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: UsersMinAggregateInputType
@@ -143,6 +209,8 @@ export type usersGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   _count?: UsersCountAggregateInputType | true
+  _avg?: UsersAvgAggregateInputType
+  _sum?: UsersSumAggregateInputType
   _min?: UsersMinAggregateInputType
   _max?: UsersMaxAggregateInputType
 }
@@ -152,8 +220,16 @@ export type UsersGroupByOutputType = {
   email: string
   password_hash: string
   name: string
+  email_verified: boolean
+  github_user_id: bigint | null
+  github_username: string | null
+  github_display_name: string | null
+  github_avatar_url: string | null
+  github_profile_url: string | null
   created_at: Date
   _count: UsersCountAggregateOutputType | null
+  _avg: UsersAvgAggregateOutputType | null
+  _sum: UsersSumAggregateOutputType | null
   _min: UsersMinAggregateOutputType | null
   _max: UsersMaxAggregateOutputType | null
 }
@@ -181,6 +257,12 @@ export type usersWhereInput = {
   email?: Prisma.StringFilter<"users"> | string
   password_hash?: Prisma.StringFilter<"users"> | string
   name?: Prisma.StringFilter<"users"> | string
+  email_verified?: Prisma.BoolFilter<"users"> | boolean
+  github_user_id?: Prisma.BigIntNullableFilter<"users"> | bigint | number | null
+  github_username?: Prisma.StringNullableFilter<"users"> | string | null
+  github_display_name?: Prisma.StringNullableFilter<"users"> | string | null
+  github_avatar_url?: Prisma.StringNullableFilter<"users"> | string | null
+  github_profile_url?: Prisma.StringNullableFilter<"users"> | string | null
   created_at?: Prisma.DateTimeFilter<"users"> | Date | string
   tasks?: Prisma.TasksListRelationFilter
   workspace_members?: Prisma.Workspace_membersListRelationFilter
@@ -197,6 +279,18 @@ export type usersWhereInput = {
   external_integrations?: Prisma.External_integrationsListRelationFilter
   integration_oauth_states?: Prisma.Integration_oauth_statesListRelationFilter
   integration_sync_jobs?: Prisma.Integration_sync_jobsListRelationFilter
+  github_account?: Prisma.XOR<Prisma.Github_accountsNullableScalarRelationFilter, Prisma.github_accountsWhereInput> | null
+  github_oauth_states?: Prisma.Github_oauth_statesListRelationFilter
+  github_repositories_connected?: Prisma.Github_repositoriesListRelationFilter
+  github_repository_memberships?: Prisma.Github_repository_membersListRelationFilter
+  github_repository_invite_codes_created?: Prisma.Github_repository_invite_codesListRelationFilter
+  github_issue_claims_requested?: Prisma.Github_issue_claimsListRelationFilter
+  github_issue_claims_decided?: Prisma.Github_issue_claimsListRelationFilter
+  github_notifications?: Prisma.Github_notificationsListRelationFilter
+  github_contributor?: Prisma.XOR<Prisma.Github_contributorsNullableScalarRelationFilter, Prisma.github_contributorsWhereInput> | null
+  github_contributor_profile?: Prisma.XOR<Prisma.Github_user_contributor_profilesNullableScalarRelationFilter, Prisma.github_user_contributor_profilesWhereInput> | null
+  github_saved_issues?: Prisma.Github_saved_issuesListRelationFilter
+  github_issue_feedback?: Prisma.Github_issue_feedbackListRelationFilter
 }
 
 export type usersOrderByWithRelationInput = {
@@ -204,6 +298,12 @@ export type usersOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   password_hash?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  email_verified?: Prisma.SortOrder
+  github_user_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  github_username?: Prisma.SortOrderInput | Prisma.SortOrder
+  github_display_name?: Prisma.SortOrderInput | Prisma.SortOrder
+  github_avatar_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  github_profile_url?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   tasks?: Prisma.tasksOrderByRelationAggregateInput
   workspace_members?: Prisma.workspace_membersOrderByRelationAggregateInput
@@ -220,16 +320,34 @@ export type usersOrderByWithRelationInput = {
   external_integrations?: Prisma.external_integrationsOrderByRelationAggregateInput
   integration_oauth_states?: Prisma.integration_oauth_statesOrderByRelationAggregateInput
   integration_sync_jobs?: Prisma.integration_sync_jobsOrderByRelationAggregateInput
+  github_account?: Prisma.github_accountsOrderByWithRelationInput
+  github_oauth_states?: Prisma.github_oauth_statesOrderByRelationAggregateInput
+  github_repositories_connected?: Prisma.github_repositoriesOrderByRelationAggregateInput
+  github_repository_memberships?: Prisma.github_repository_membersOrderByRelationAggregateInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesOrderByRelationAggregateInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsOrderByRelationAggregateInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsOrderByRelationAggregateInput
+  github_notifications?: Prisma.github_notificationsOrderByRelationAggregateInput
+  github_contributor?: Prisma.github_contributorsOrderByWithRelationInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesOrderByWithRelationInput
+  github_saved_issues?: Prisma.github_saved_issuesOrderByRelationAggregateInput
+  github_issue_feedback?: Prisma.github_issue_feedbackOrderByRelationAggregateInput
 }
 
 export type usersWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   email?: string
+  github_user_id?: bigint | number
   AND?: Prisma.usersWhereInput | Prisma.usersWhereInput[]
   OR?: Prisma.usersWhereInput[]
   NOT?: Prisma.usersWhereInput | Prisma.usersWhereInput[]
   password_hash?: Prisma.StringFilter<"users"> | string
   name?: Prisma.StringFilter<"users"> | string
+  email_verified?: Prisma.BoolFilter<"users"> | boolean
+  github_username?: Prisma.StringNullableFilter<"users"> | string | null
+  github_display_name?: Prisma.StringNullableFilter<"users"> | string | null
+  github_avatar_url?: Prisma.StringNullableFilter<"users"> | string | null
+  github_profile_url?: Prisma.StringNullableFilter<"users"> | string | null
   created_at?: Prisma.DateTimeFilter<"users"> | Date | string
   tasks?: Prisma.TasksListRelationFilter
   workspace_members?: Prisma.Workspace_membersListRelationFilter
@@ -246,17 +364,37 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   external_integrations?: Prisma.External_integrationsListRelationFilter
   integration_oauth_states?: Prisma.Integration_oauth_statesListRelationFilter
   integration_sync_jobs?: Prisma.Integration_sync_jobsListRelationFilter
-}, "id" | "email">
+  github_account?: Prisma.XOR<Prisma.Github_accountsNullableScalarRelationFilter, Prisma.github_accountsWhereInput> | null
+  github_oauth_states?: Prisma.Github_oauth_statesListRelationFilter
+  github_repositories_connected?: Prisma.Github_repositoriesListRelationFilter
+  github_repository_memberships?: Prisma.Github_repository_membersListRelationFilter
+  github_repository_invite_codes_created?: Prisma.Github_repository_invite_codesListRelationFilter
+  github_issue_claims_requested?: Prisma.Github_issue_claimsListRelationFilter
+  github_issue_claims_decided?: Prisma.Github_issue_claimsListRelationFilter
+  github_notifications?: Prisma.Github_notificationsListRelationFilter
+  github_contributor?: Prisma.XOR<Prisma.Github_contributorsNullableScalarRelationFilter, Prisma.github_contributorsWhereInput> | null
+  github_contributor_profile?: Prisma.XOR<Prisma.Github_user_contributor_profilesNullableScalarRelationFilter, Prisma.github_user_contributor_profilesWhereInput> | null
+  github_saved_issues?: Prisma.Github_saved_issuesListRelationFilter
+  github_issue_feedback?: Prisma.Github_issue_feedbackListRelationFilter
+}, "id" | "email" | "github_user_id">
 
 export type usersOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
   password_hash?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  email_verified?: Prisma.SortOrder
+  github_user_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  github_username?: Prisma.SortOrderInput | Prisma.SortOrder
+  github_display_name?: Prisma.SortOrderInput | Prisma.SortOrder
+  github_avatar_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  github_profile_url?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.usersCountOrderByAggregateInput
+  _avg?: Prisma.usersAvgOrderByAggregateInput
   _max?: Prisma.usersMaxOrderByAggregateInput
   _min?: Prisma.usersMinOrderByAggregateInput
+  _sum?: Prisma.usersSumOrderByAggregateInput
 }
 
 export type usersScalarWhereWithAggregatesInput = {
@@ -267,6 +405,12 @@ export type usersScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"users"> | string
   password_hash?: Prisma.StringWithAggregatesFilter<"users"> | string
   name?: Prisma.StringWithAggregatesFilter<"users"> | string
+  email_verified?: Prisma.BoolWithAggregatesFilter<"users"> | boolean
+  github_user_id?: Prisma.BigIntNullableWithAggregatesFilter<"users"> | bigint | number | null
+  github_username?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
+  github_display_name?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
+  github_avatar_url?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
+  github_profile_url?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"users"> | Date | string
 }
 
@@ -275,6 +419,12 @@ export type usersCreateInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -291,6 +441,18 @@ export type usersCreateInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateInput = {
@@ -298,6 +460,12 @@ export type usersUncheckedCreateInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -314,6 +482,18 @@ export type usersUncheckedCreateInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersUpdateInput = {
@@ -321,6 +501,12 @@ export type usersUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -337,6 +523,18 @@ export type usersUpdateInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateInput = {
@@ -344,6 +542,12 @@ export type usersUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -360,6 +564,18 @@ export type usersUncheckedUpdateInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateManyInput = {
@@ -367,6 +583,12 @@ export type usersCreateManyInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
 }
 
@@ -375,6 +597,12 @@ export type usersUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -383,6 +611,12 @@ export type usersUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -401,7 +635,17 @@ export type usersCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password_hash?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  email_verified?: Prisma.SortOrder
+  github_user_id?: Prisma.SortOrder
+  github_username?: Prisma.SortOrder
+  github_display_name?: Prisma.SortOrder
+  github_avatar_url?: Prisma.SortOrder
+  github_profile_url?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+}
+
+export type usersAvgOrderByAggregateInput = {
+  github_user_id?: Prisma.SortOrder
 }
 
 export type usersMaxOrderByAggregateInput = {
@@ -409,6 +653,12 @@ export type usersMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password_hash?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  email_verified?: Prisma.SortOrder
+  github_user_id?: Prisma.SortOrder
+  github_username?: Prisma.SortOrder
+  github_display_name?: Prisma.SortOrder
+  github_avatar_url?: Prisma.SortOrder
+  github_profile_url?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -417,7 +667,17 @@ export type usersMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password_hash?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  email_verified?: Prisma.SortOrder
+  github_user_id?: Prisma.SortOrder
+  github_username?: Prisma.SortOrder
+  github_display_name?: Prisma.SortOrder
+  github_avatar_url?: Prisma.SortOrder
+  github_profile_url?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+}
+
+export type usersSumOrderByAggregateInput = {
+  github_user_id?: Prisma.SortOrder
 }
 
 export type usersCreateNestedOneWithoutTasksInput = {
@@ -448,6 +708,14 @@ export type usersUpdateOneRequiredWithoutTask_status_changesNestedInput = {
   upsert?: Prisma.usersUpsertWithoutTask_status_changesInput
   connect?: Prisma.usersWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutTask_status_changesInput, Prisma.usersUpdateWithoutTask_status_changesInput>, Prisma.usersUncheckedUpdateWithoutTask_status_changesInput>
+}
+
+export type NullableBigIntFieldUpdateOperationsInput = {
+  set?: bigint | number | null
+  increment?: bigint | number
+  decrement?: bigint | number
+  multiply?: bigint | number
+  divide?: bigint | number
 }
 
 export type usersCreateNestedOneWithoutIdempotency_recordsInput = {
@@ -634,11 +902,191 @@ export type usersUpdateOneRequiredWithoutIntegration_sync_jobsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutIntegration_sync_jobsInput, Prisma.usersUpdateWithoutIntegration_sync_jobsInput>, Prisma.usersUncheckedUpdateWithoutIntegration_sync_jobsInput>
 }
 
+export type usersCreateNestedOneWithoutGithub_accountInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_accountInput, Prisma.usersUncheckedCreateWithoutGithub_accountInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_accountInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutGithub_accountNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_accountInput, Prisma.usersUncheckedCreateWithoutGithub_accountInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_accountInput
+  upsert?: Prisma.usersUpsertWithoutGithub_accountInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_accountInput, Prisma.usersUpdateWithoutGithub_accountInput>, Prisma.usersUncheckedUpdateWithoutGithub_accountInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_oauth_statesInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_oauth_statesInput, Prisma.usersUncheckedCreateWithoutGithub_oauth_statesInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_oauth_statesInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneWithoutGithub_oauth_statesNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_oauth_statesInput, Prisma.usersUncheckedCreateWithoutGithub_oauth_statesInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_oauth_statesInput
+  upsert?: Prisma.usersUpsertWithoutGithub_oauth_statesInput
+  disconnect?: Prisma.usersWhereInput | boolean
+  delete?: Prisma.usersWhereInput | boolean
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_oauth_statesInput, Prisma.usersUpdateWithoutGithub_oauth_statesInput>, Prisma.usersUncheckedUpdateWithoutGithub_oauth_statesInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_repositories_connectedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_repositories_connectedInput, Prisma.usersUncheckedCreateWithoutGithub_repositories_connectedInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_repositories_connectedInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutGithub_repositories_connectedNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_repositories_connectedInput, Prisma.usersUncheckedCreateWithoutGithub_repositories_connectedInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_repositories_connectedInput
+  upsert?: Prisma.usersUpsertWithoutGithub_repositories_connectedInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_repositories_connectedInput, Prisma.usersUpdateWithoutGithub_repositories_connectedInput>, Prisma.usersUncheckedUpdateWithoutGithub_repositories_connectedInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_repository_membershipsInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_repository_membershipsInput, Prisma.usersUncheckedCreateWithoutGithub_repository_membershipsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_repository_membershipsInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutGithub_repository_membershipsNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_repository_membershipsInput, Prisma.usersUncheckedCreateWithoutGithub_repository_membershipsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_repository_membershipsInput
+  upsert?: Prisma.usersUpsertWithoutGithub_repository_membershipsInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_repository_membershipsInput, Prisma.usersUpdateWithoutGithub_repository_membershipsInput>, Prisma.usersUncheckedUpdateWithoutGithub_repository_membershipsInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_issue_claims_requestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_claims_requestedInput, Prisma.usersUncheckedCreateWithoutGithub_issue_claims_requestedInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_issue_claims_requestedInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersCreateNestedOneWithoutGithub_issue_claims_decidedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_claims_decidedInput, Prisma.usersUncheckedCreateWithoutGithub_issue_claims_decidedInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_issue_claims_decidedInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutGithub_issue_claims_requestedNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_claims_requestedInput, Prisma.usersUncheckedCreateWithoutGithub_issue_claims_requestedInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_issue_claims_requestedInput
+  upsert?: Prisma.usersUpsertWithoutGithub_issue_claims_requestedInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_issue_claims_requestedInput, Prisma.usersUpdateWithoutGithub_issue_claims_requestedInput>, Prisma.usersUncheckedUpdateWithoutGithub_issue_claims_requestedInput>
+}
+
+export type usersUpdateOneWithoutGithub_issue_claims_decidedNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_claims_decidedInput, Prisma.usersUncheckedCreateWithoutGithub_issue_claims_decidedInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_issue_claims_decidedInput
+  upsert?: Prisma.usersUpsertWithoutGithub_issue_claims_decidedInput
+  disconnect?: Prisma.usersWhereInput | boolean
+  delete?: Prisma.usersWhereInput | boolean
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_issue_claims_decidedInput, Prisma.usersUpdateWithoutGithub_issue_claims_decidedInput>, Prisma.usersUncheckedUpdateWithoutGithub_issue_claims_decidedInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_notificationsInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_notificationsInput, Prisma.usersUncheckedCreateWithoutGithub_notificationsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_notificationsInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutGithub_notificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_notificationsInput, Prisma.usersUncheckedCreateWithoutGithub_notificationsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_notificationsInput
+  upsert?: Prisma.usersUpsertWithoutGithub_notificationsInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_notificationsInput, Prisma.usersUpdateWithoutGithub_notificationsInput>, Prisma.usersUncheckedUpdateWithoutGithub_notificationsInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_repository_invite_codes_createdInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_repository_invite_codes_createdInput, Prisma.usersUncheckedCreateWithoutGithub_repository_invite_codes_createdInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_repository_invite_codes_createdInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutGithub_repository_invite_codes_createdNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_repository_invite_codes_createdInput, Prisma.usersUncheckedCreateWithoutGithub_repository_invite_codes_createdInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_repository_invite_codes_createdInput
+  upsert?: Prisma.usersUpsertWithoutGithub_repository_invite_codes_createdInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_repository_invite_codes_createdInput, Prisma.usersUpdateWithoutGithub_repository_invite_codes_createdInput>, Prisma.usersUncheckedUpdateWithoutGithub_repository_invite_codes_createdInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_contributorInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_contributorInput, Prisma.usersUncheckedCreateWithoutGithub_contributorInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_contributorInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneWithoutGithub_contributorNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_contributorInput, Prisma.usersUncheckedCreateWithoutGithub_contributorInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_contributorInput
+  upsert?: Prisma.usersUpsertWithoutGithub_contributorInput
+  disconnect?: Prisma.usersWhereInput | boolean
+  delete?: Prisma.usersWhereInput | boolean
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_contributorInput, Prisma.usersUpdateWithoutGithub_contributorInput>, Prisma.usersUncheckedUpdateWithoutGithub_contributorInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_contributor_profileInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_contributor_profileInput, Prisma.usersUncheckedCreateWithoutGithub_contributor_profileInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_contributor_profileInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutGithub_contributor_profileNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_contributor_profileInput, Prisma.usersUncheckedCreateWithoutGithub_contributor_profileInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_contributor_profileInput
+  upsert?: Prisma.usersUpsertWithoutGithub_contributor_profileInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_contributor_profileInput, Prisma.usersUpdateWithoutGithub_contributor_profileInput>, Prisma.usersUncheckedUpdateWithoutGithub_contributor_profileInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_saved_issuesInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_saved_issuesInput, Prisma.usersUncheckedCreateWithoutGithub_saved_issuesInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_saved_issuesInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutGithub_saved_issuesNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_saved_issuesInput, Prisma.usersUncheckedCreateWithoutGithub_saved_issuesInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_saved_issuesInput
+  upsert?: Prisma.usersUpsertWithoutGithub_saved_issuesInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_saved_issuesInput, Prisma.usersUpdateWithoutGithub_saved_issuesInput>, Prisma.usersUncheckedUpdateWithoutGithub_saved_issuesInput>
+}
+
+export type usersCreateNestedOneWithoutGithub_issue_feedbackInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_feedbackInput, Prisma.usersUncheckedCreateWithoutGithub_issue_feedbackInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_issue_feedbackInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutGithub_issue_feedbackNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_feedbackInput, Prisma.usersUncheckedCreateWithoutGithub_issue_feedbackInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutGithub_issue_feedbackInput
+  upsert?: Prisma.usersUpsertWithoutGithub_issue_feedbackInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutGithub_issue_feedbackInput, Prisma.usersUpdateWithoutGithub_issue_feedbackInput>, Prisma.usersUncheckedUpdateWithoutGithub_issue_feedbackInput>
+}
+
 export type usersCreateWithoutTasksInput = {
   id?: string
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
@@ -654,6 +1102,18 @@ export type usersCreateWithoutTasksInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutTasksInput = {
@@ -661,6 +1121,12 @@ export type usersUncheckedCreateWithoutTasksInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
@@ -676,6 +1142,18 @@ export type usersUncheckedCreateWithoutTasksInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutTasksInput = {
@@ -699,6 +1177,12 @@ export type usersUpdateWithoutTasksInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
@@ -714,6 +1198,18 @@ export type usersUpdateWithoutTasksInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutTasksInput = {
@@ -721,6 +1217,12 @@ export type usersUncheckedUpdateWithoutTasksInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
@@ -736,6 +1238,18 @@ export type usersUncheckedUpdateWithoutTasksInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutTask_status_changesInput = {
@@ -743,6 +1257,12 @@ export type usersCreateWithoutTask_status_changesInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -758,6 +1278,18 @@ export type usersCreateWithoutTask_status_changesInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutTask_status_changesInput = {
@@ -765,6 +1297,12 @@ export type usersUncheckedCreateWithoutTask_status_changesInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -780,6 +1318,18 @@ export type usersUncheckedCreateWithoutTask_status_changesInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutTask_status_changesInput = {
@@ -803,6 +1353,12 @@ export type usersUpdateWithoutTask_status_changesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -818,6 +1374,18 @@ export type usersUpdateWithoutTask_status_changesInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutTask_status_changesInput = {
@@ -825,6 +1393,12 @@ export type usersUncheckedUpdateWithoutTask_status_changesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -840,6 +1414,18 @@ export type usersUncheckedUpdateWithoutTask_status_changesInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutIdempotency_recordsInput = {
@@ -847,6 +1433,12 @@ export type usersCreateWithoutIdempotency_recordsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -862,6 +1454,18 @@ export type usersCreateWithoutIdempotency_recordsInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutIdempotency_recordsInput = {
@@ -869,6 +1473,12 @@ export type usersUncheckedCreateWithoutIdempotency_recordsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -884,6 +1494,18 @@ export type usersUncheckedCreateWithoutIdempotency_recordsInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutIdempotency_recordsInput = {
@@ -907,6 +1529,12 @@ export type usersUpdateWithoutIdempotency_recordsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -922,6 +1550,18 @@ export type usersUpdateWithoutIdempotency_recordsInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutIdempotency_recordsInput = {
@@ -929,6 +1569,12 @@ export type usersUncheckedUpdateWithoutIdempotency_recordsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -944,6 +1590,18 @@ export type usersUncheckedUpdateWithoutIdempotency_recordsInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutWorkspace_membersInput = {
@@ -951,6 +1609,12 @@ export type usersCreateWithoutWorkspace_membersInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
@@ -966,6 +1630,18 @@ export type usersCreateWithoutWorkspace_membersInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutWorkspace_membersInput = {
@@ -973,6 +1649,12 @@ export type usersUncheckedCreateWithoutWorkspace_membersInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
@@ -988,6 +1670,18 @@ export type usersUncheckedCreateWithoutWorkspace_membersInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutWorkspace_membersInput = {
@@ -1011,6 +1705,12 @@ export type usersUpdateWithoutWorkspace_membersInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
@@ -1026,6 +1726,18 @@ export type usersUpdateWithoutWorkspace_membersInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutWorkspace_membersInput = {
@@ -1033,6 +1745,12 @@ export type usersUncheckedUpdateWithoutWorkspace_membersInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
@@ -1048,6 +1766,18 @@ export type usersUncheckedUpdateWithoutWorkspace_membersInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutRefresh_tokensInput = {
@@ -1055,6 +1785,12 @@ export type usersCreateWithoutRefresh_tokensInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -1070,6 +1806,18 @@ export type usersCreateWithoutRefresh_tokensInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutRefresh_tokensInput = {
@@ -1077,6 +1825,12 @@ export type usersUncheckedCreateWithoutRefresh_tokensInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -1092,6 +1846,18 @@ export type usersUncheckedCreateWithoutRefresh_tokensInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutRefresh_tokensInput = {
@@ -1115,6 +1881,12 @@ export type usersUpdateWithoutRefresh_tokensInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -1130,6 +1902,18 @@ export type usersUpdateWithoutRefresh_tokensInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutRefresh_tokensInput = {
@@ -1137,6 +1921,12 @@ export type usersUncheckedUpdateWithoutRefresh_tokensInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -1152,6 +1942,18 @@ export type usersUncheckedUpdateWithoutRefresh_tokensInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutInvitations_sentInput = {
@@ -1159,6 +1961,12 @@ export type usersCreateWithoutInvitations_sentInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -1174,6 +1982,18 @@ export type usersCreateWithoutInvitations_sentInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutInvitations_sentInput = {
@@ -1181,6 +2001,12 @@ export type usersUncheckedCreateWithoutInvitations_sentInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -1196,6 +2022,18 @@ export type usersUncheckedCreateWithoutInvitations_sentInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutInvitations_sentInput = {
@@ -1219,6 +2057,12 @@ export type usersUpdateWithoutInvitations_sentInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -1234,6 +2078,18 @@ export type usersUpdateWithoutInvitations_sentInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutInvitations_sentInput = {
@@ -1241,6 +2097,12 @@ export type usersUncheckedUpdateWithoutInvitations_sentInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -1256,6 +2118,18 @@ export type usersUncheckedUpdateWithoutInvitations_sentInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutExecution_history_snapshotsInput = {
@@ -1263,6 +2137,12 @@ export type usersCreateWithoutExecution_history_snapshotsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -1278,6 +2158,18 @@ export type usersCreateWithoutExecution_history_snapshotsInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutExecution_history_snapshotsInput = {
@@ -1285,6 +2177,12 @@ export type usersUncheckedCreateWithoutExecution_history_snapshotsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -1300,6 +2198,18 @@ export type usersUncheckedCreateWithoutExecution_history_snapshotsInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutExecution_history_snapshotsInput = {
@@ -1323,6 +2233,12 @@ export type usersUpdateWithoutExecution_history_snapshotsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -1338,6 +2254,18 @@ export type usersUpdateWithoutExecution_history_snapshotsInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutExecution_history_snapshotsInput = {
@@ -1345,6 +2273,12 @@ export type usersUncheckedUpdateWithoutExecution_history_snapshotsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -1360,6 +2294,18 @@ export type usersUncheckedUpdateWithoutExecution_history_snapshotsInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutExecution_scenariosInput = {
@@ -1367,6 +2313,12 @@ export type usersCreateWithoutExecution_scenariosInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -1382,6 +2334,18 @@ export type usersCreateWithoutExecution_scenariosInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutExecution_scenariosInput = {
@@ -1389,6 +2353,12 @@ export type usersUncheckedCreateWithoutExecution_scenariosInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -1404,6 +2374,18 @@ export type usersUncheckedCreateWithoutExecution_scenariosInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutExecution_scenariosInput = {
@@ -1427,6 +2409,12 @@ export type usersUpdateWithoutExecution_scenariosInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -1442,6 +2430,18 @@ export type usersUpdateWithoutExecution_scenariosInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutExecution_scenariosInput = {
@@ -1449,6 +2449,12 @@ export type usersUncheckedUpdateWithoutExecution_scenariosInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -1464,6 +2470,18 @@ export type usersUncheckedUpdateWithoutExecution_scenariosInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutRecovery_plans_createdInput = {
@@ -1471,6 +2489,12 @@ export type usersCreateWithoutRecovery_plans_createdInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -1486,6 +2510,18 @@ export type usersCreateWithoutRecovery_plans_createdInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutRecovery_plans_createdInput = {
@@ -1493,6 +2529,12 @@ export type usersUncheckedCreateWithoutRecovery_plans_createdInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -1508,6 +2550,18 @@ export type usersUncheckedCreateWithoutRecovery_plans_createdInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutRecovery_plans_createdInput = {
@@ -1520,6 +2574,12 @@ export type usersCreateWithoutRecovery_plans_decidedInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -1535,6 +2595,18 @@ export type usersCreateWithoutRecovery_plans_decidedInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutRecovery_plans_decidedInput = {
@@ -1542,6 +2614,12 @@ export type usersUncheckedCreateWithoutRecovery_plans_decidedInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -1557,6 +2635,18 @@ export type usersUncheckedCreateWithoutRecovery_plans_decidedInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutRecovery_plans_decidedInput = {
@@ -1580,6 +2670,12 @@ export type usersUpdateWithoutRecovery_plans_createdInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -1595,6 +2691,18 @@ export type usersUpdateWithoutRecovery_plans_createdInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutRecovery_plans_createdInput = {
@@ -1602,6 +2710,12 @@ export type usersUncheckedUpdateWithoutRecovery_plans_createdInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -1617,6 +2731,18 @@ export type usersUncheckedUpdateWithoutRecovery_plans_createdInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUpsertWithoutRecovery_plans_decidedInput = {
@@ -1635,6 +2761,12 @@ export type usersUpdateWithoutRecovery_plans_decidedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -1650,6 +2782,18 @@ export type usersUpdateWithoutRecovery_plans_decidedInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutRecovery_plans_decidedInput = {
@@ -1657,6 +2801,12 @@ export type usersUncheckedUpdateWithoutRecovery_plans_decidedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -1672,6 +2822,18 @@ export type usersUncheckedUpdateWithoutRecovery_plans_decidedInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutAgent_runsInput = {
@@ -1679,6 +2841,12 @@ export type usersCreateWithoutAgent_runsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -1694,6 +2862,18 @@ export type usersCreateWithoutAgent_runsInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutAgent_runsInput = {
@@ -1701,6 +2881,12 @@ export type usersUncheckedCreateWithoutAgent_runsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -1716,6 +2902,18 @@ export type usersUncheckedCreateWithoutAgent_runsInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutAgent_runsInput = {
@@ -1739,6 +2937,12 @@ export type usersUpdateWithoutAgent_runsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -1754,6 +2958,18 @@ export type usersUpdateWithoutAgent_runsInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutAgent_runsInput = {
@@ -1761,6 +2977,12 @@ export type usersUncheckedUpdateWithoutAgent_runsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -1776,6 +2998,18 @@ export type usersUncheckedUpdateWithoutAgent_runsInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutKnowledge_documentsInput = {
@@ -1783,6 +3017,12 @@ export type usersCreateWithoutKnowledge_documentsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -1798,6 +3038,18 @@ export type usersCreateWithoutKnowledge_documentsInput = {
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutKnowledge_documentsInput = {
@@ -1805,6 +3057,12 @@ export type usersUncheckedCreateWithoutKnowledge_documentsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -1820,6 +3078,18 @@ export type usersUncheckedCreateWithoutKnowledge_documentsInput = {
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutKnowledge_documentsInput = {
@@ -1843,6 +3113,12 @@ export type usersUpdateWithoutKnowledge_documentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -1858,6 +3134,18 @@ export type usersUpdateWithoutKnowledge_documentsInput = {
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutKnowledge_documentsInput = {
@@ -1865,6 +3153,12 @@ export type usersUncheckedUpdateWithoutKnowledge_documentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -1880,6 +3174,18 @@ export type usersUncheckedUpdateWithoutKnowledge_documentsInput = {
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutExternal_integrationsInput = {
@@ -1887,6 +3193,12 @@ export type usersCreateWithoutExternal_integrationsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -1902,6 +3214,18 @@ export type usersCreateWithoutExternal_integrationsInput = {
   knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutExternal_integrationsInput = {
@@ -1909,6 +3233,12 @@ export type usersUncheckedCreateWithoutExternal_integrationsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -1924,6 +3254,18 @@ export type usersUncheckedCreateWithoutExternal_integrationsInput = {
   knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutExternal_integrationsInput = {
@@ -1947,6 +3289,12 @@ export type usersUpdateWithoutExternal_integrationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -1962,6 +3310,18 @@ export type usersUpdateWithoutExternal_integrationsInput = {
   knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutExternal_integrationsInput = {
@@ -1969,6 +3329,12 @@ export type usersUncheckedUpdateWithoutExternal_integrationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -1984,6 +3350,18 @@ export type usersUncheckedUpdateWithoutExternal_integrationsInput = {
   knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutIntegration_oauth_statesInput = {
@@ -1991,6 +3369,12 @@ export type usersCreateWithoutIntegration_oauth_statesInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -2006,6 +3390,18 @@ export type usersCreateWithoutIntegration_oauth_statesInput = {
   knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutIntegration_oauth_statesInput = {
@@ -2013,6 +3409,12 @@ export type usersUncheckedCreateWithoutIntegration_oauth_statesInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -2028,6 +3430,18 @@ export type usersUncheckedCreateWithoutIntegration_oauth_statesInput = {
   knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutIntegration_oauth_statesInput = {
@@ -2051,6 +3465,12 @@ export type usersUpdateWithoutIntegration_oauth_statesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -2066,6 +3486,18 @@ export type usersUpdateWithoutIntegration_oauth_statesInput = {
   knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutIntegration_oauth_statesInput = {
@@ -2073,6 +3505,12 @@ export type usersUncheckedUpdateWithoutIntegration_oauth_statesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -2088,6 +3526,18 @@ export type usersUncheckedUpdateWithoutIntegration_oauth_statesInput = {
   knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 export type usersCreateWithoutIntegration_sync_jobsInput = {
@@ -2095,6 +3545,12 @@ export type usersCreateWithoutIntegration_sync_jobsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
@@ -2110,6 +3566,18 @@ export type usersCreateWithoutIntegration_sync_jobsInput = {
   knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
   external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
 }
 
 export type usersUncheckedCreateWithoutIntegration_sync_jobsInput = {
@@ -2117,6 +3585,12 @@ export type usersUncheckedCreateWithoutIntegration_sync_jobsInput = {
   email: string
   password_hash: string
   name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
   created_at?: Date | string
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
@@ -2132,6 +3606,18 @@ export type usersUncheckedCreateWithoutIntegration_sync_jobsInput = {
   knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
   external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
 }
 
 export type usersCreateOrConnectWithoutIntegration_sync_jobsInput = {
@@ -2155,6 +3641,12 @@ export type usersUpdateWithoutIntegration_sync_jobsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
@@ -2170,6 +3662,18 @@ export type usersUpdateWithoutIntegration_sync_jobsInput = {
   knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
   external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
 }
 
 export type usersUncheckedUpdateWithoutIntegration_sync_jobsInput = {
@@ -2177,6 +3681,12 @@ export type usersUncheckedUpdateWithoutIntegration_sync_jobsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
@@ -2192,6 +3702,2130 @@ export type usersUncheckedUpdateWithoutIntegration_sync_jobsInput = {
   knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
   external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_accountInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_accountInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_accountInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_accountInput, Prisma.usersUncheckedCreateWithoutGithub_accountInput>
+}
+
+export type usersUpsertWithoutGithub_accountInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_accountInput, Prisma.usersUncheckedUpdateWithoutGithub_accountInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_accountInput, Prisma.usersUncheckedCreateWithoutGithub_accountInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_accountInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_accountInput, Prisma.usersUncheckedUpdateWithoutGithub_accountInput>
+}
+
+export type usersUpdateWithoutGithub_accountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_accountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_oauth_statesInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_oauth_statesInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_oauth_statesInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_oauth_statesInput, Prisma.usersUncheckedCreateWithoutGithub_oauth_statesInput>
+}
+
+export type usersUpsertWithoutGithub_oauth_statesInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_oauth_statesInput, Prisma.usersUncheckedUpdateWithoutGithub_oauth_statesInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_oauth_statesInput, Prisma.usersUncheckedCreateWithoutGithub_oauth_statesInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_oauth_statesInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_oauth_statesInput, Prisma.usersUncheckedUpdateWithoutGithub_oauth_statesInput>
+}
+
+export type usersUpdateWithoutGithub_oauth_statesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_oauth_statesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_repositories_connectedInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_repositories_connectedInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_repositories_connectedInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_repositories_connectedInput, Prisma.usersUncheckedCreateWithoutGithub_repositories_connectedInput>
+}
+
+export type usersUpsertWithoutGithub_repositories_connectedInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_repositories_connectedInput, Prisma.usersUncheckedUpdateWithoutGithub_repositories_connectedInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_repositories_connectedInput, Prisma.usersUncheckedCreateWithoutGithub_repositories_connectedInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_repositories_connectedInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_repositories_connectedInput, Prisma.usersUncheckedUpdateWithoutGithub_repositories_connectedInput>
+}
+
+export type usersUpdateWithoutGithub_repositories_connectedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_repositories_connectedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_repository_membershipsInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_repository_membershipsInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_repository_membershipsInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_repository_membershipsInput, Prisma.usersUncheckedCreateWithoutGithub_repository_membershipsInput>
+}
+
+export type usersUpsertWithoutGithub_repository_membershipsInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_repository_membershipsInput, Prisma.usersUncheckedUpdateWithoutGithub_repository_membershipsInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_repository_membershipsInput, Prisma.usersUncheckedCreateWithoutGithub_repository_membershipsInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_repository_membershipsInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_repository_membershipsInput, Prisma.usersUncheckedUpdateWithoutGithub_repository_membershipsInput>
+}
+
+export type usersUpdateWithoutGithub_repository_membershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_repository_membershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_issue_claims_requestedInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_issue_claims_requestedInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_issue_claims_requestedInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_claims_requestedInput, Prisma.usersUncheckedCreateWithoutGithub_issue_claims_requestedInput>
+}
+
+export type usersCreateWithoutGithub_issue_claims_decidedInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_issue_claims_decidedInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_issue_claims_decidedInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_claims_decidedInput, Prisma.usersUncheckedCreateWithoutGithub_issue_claims_decidedInput>
+}
+
+export type usersUpsertWithoutGithub_issue_claims_requestedInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_issue_claims_requestedInput, Prisma.usersUncheckedUpdateWithoutGithub_issue_claims_requestedInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_claims_requestedInput, Prisma.usersUncheckedCreateWithoutGithub_issue_claims_requestedInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_issue_claims_requestedInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_issue_claims_requestedInput, Prisma.usersUncheckedUpdateWithoutGithub_issue_claims_requestedInput>
+}
+
+export type usersUpdateWithoutGithub_issue_claims_requestedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_issue_claims_requestedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUpsertWithoutGithub_issue_claims_decidedInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_issue_claims_decidedInput, Prisma.usersUncheckedUpdateWithoutGithub_issue_claims_decidedInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_claims_decidedInput, Prisma.usersUncheckedCreateWithoutGithub_issue_claims_decidedInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_issue_claims_decidedInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_issue_claims_decidedInput, Prisma.usersUncheckedUpdateWithoutGithub_issue_claims_decidedInput>
+}
+
+export type usersUpdateWithoutGithub_issue_claims_decidedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_issue_claims_decidedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_notificationsInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_notificationsInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_notificationsInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_notificationsInput, Prisma.usersUncheckedCreateWithoutGithub_notificationsInput>
+}
+
+export type usersUpsertWithoutGithub_notificationsInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_notificationsInput, Prisma.usersUncheckedUpdateWithoutGithub_notificationsInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_notificationsInput, Prisma.usersUncheckedCreateWithoutGithub_notificationsInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_notificationsInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_notificationsInput, Prisma.usersUncheckedUpdateWithoutGithub_notificationsInput>
+}
+
+export type usersUpdateWithoutGithub_notificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_notificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_repository_invite_codes_createdInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_repository_invite_codes_createdInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_repository_invite_codes_createdInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_repository_invite_codes_createdInput, Prisma.usersUncheckedCreateWithoutGithub_repository_invite_codes_createdInput>
+}
+
+export type usersUpsertWithoutGithub_repository_invite_codes_createdInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_repository_invite_codes_createdInput, Prisma.usersUncheckedUpdateWithoutGithub_repository_invite_codes_createdInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_repository_invite_codes_createdInput, Prisma.usersUncheckedCreateWithoutGithub_repository_invite_codes_createdInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_repository_invite_codes_createdInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_repository_invite_codes_createdInput, Prisma.usersUncheckedUpdateWithoutGithub_repository_invite_codes_createdInput>
+}
+
+export type usersUpdateWithoutGithub_repository_invite_codes_createdInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_repository_invite_codes_createdInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_contributorInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_contributorInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_contributorInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_contributorInput, Prisma.usersUncheckedCreateWithoutGithub_contributorInput>
+}
+
+export type usersUpsertWithoutGithub_contributorInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_contributorInput, Prisma.usersUncheckedUpdateWithoutGithub_contributorInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_contributorInput, Prisma.usersUncheckedCreateWithoutGithub_contributorInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_contributorInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_contributorInput, Prisma.usersUncheckedUpdateWithoutGithub_contributorInput>
+}
+
+export type usersUpdateWithoutGithub_contributorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_contributorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_contributor_profileInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_contributor_profileInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_contributor_profileInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_contributor_profileInput, Prisma.usersUncheckedCreateWithoutGithub_contributor_profileInput>
+}
+
+export type usersUpsertWithoutGithub_contributor_profileInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_contributor_profileInput, Prisma.usersUncheckedUpdateWithoutGithub_contributor_profileInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_contributor_profileInput, Prisma.usersUncheckedCreateWithoutGithub_contributor_profileInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_contributor_profileInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_contributor_profileInput, Prisma.usersUncheckedUpdateWithoutGithub_contributor_profileInput>
+}
+
+export type usersUpdateWithoutGithub_contributor_profileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_contributor_profileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_saved_issuesInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_saved_issuesInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_saved_issuesInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_saved_issuesInput, Prisma.usersUncheckedCreateWithoutGithub_saved_issuesInput>
+}
+
+export type usersUpsertWithoutGithub_saved_issuesInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_saved_issuesInput, Prisma.usersUncheckedUpdateWithoutGithub_saved_issuesInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_saved_issuesInput, Prisma.usersUncheckedCreateWithoutGithub_saved_issuesInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_saved_issuesInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_saved_issuesInput, Prisma.usersUncheckedUpdateWithoutGithub_saved_issuesInput>
+}
+
+export type usersUpdateWithoutGithub_saved_issuesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_saved_issuesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_issue_feedback?: Prisma.github_issue_feedbackUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutGithub_issue_feedbackInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutGithub_issue_feedbackInput = {
+  id?: string
+  email: string
+  password_hash: string
+  name: string
+  email_verified?: boolean
+  github_user_id?: bigint | number | null
+  github_username?: string | null
+  github_display_name?: string | null
+  github_avatar_url?: string | null
+  github_profile_url?: string | null
+  created_at?: Date | string
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  invitations_sent?: Prisma.invitationsUncheckedCreateNestedManyWithoutUsersInput
+  task_status_changes?: Prisma.task_status_historyUncheckedCreateNestedManyWithoutUsersInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedCreateNestedManyWithoutUsersInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedCreateNestedManyWithoutUsersInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedCreateNestedManyWithoutUsersInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutCreatorInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedCreateNestedManyWithoutDeciderInput
+  agent_runs?: Prisma.agent_runsUncheckedCreateNestedManyWithoutUsersInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedCreateNestedManyWithoutUsersInput
+  external_integrations?: Prisma.external_integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedCreateNestedManyWithoutRequesterInput
+  github_account?: Prisma.github_accountsUncheckedCreateNestedOneWithoutUsersInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedCreateNestedManyWithoutUsersInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedCreateNestedManyWithoutConnectorInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedCreateNestedManyWithoutUsersInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedCreateNestedManyWithoutCreatorInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutRequesterInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedCreateNestedManyWithoutDeciderInput
+  github_notifications?: Prisma.github_notificationsUncheckedCreateNestedManyWithoutUsersInput
+  github_contributor?: Prisma.github_contributorsUncheckedCreateNestedOneWithoutUsersInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedCreateNestedOneWithoutUsersInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutGithub_issue_feedbackInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_feedbackInput, Prisma.usersUncheckedCreateWithoutGithub_issue_feedbackInput>
+}
+
+export type usersUpsertWithoutGithub_issue_feedbackInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutGithub_issue_feedbackInput, Prisma.usersUncheckedUpdateWithoutGithub_issue_feedbackInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutGithub_issue_feedbackInput, Prisma.usersUncheckedCreateWithoutGithub_issue_feedbackInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutGithub_issue_feedbackInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutGithub_issue_feedbackInput, Prisma.usersUncheckedUpdateWithoutGithub_issue_feedbackInput>
+}
+
+export type usersUpdateWithoutGithub_issue_feedbackInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutGithub_issue_feedbackInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  github_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  github_username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_display_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_avatar_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  github_profile_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  invitations_sent?: Prisma.invitationsUncheckedUpdateManyWithoutUsersNestedInput
+  task_status_changes?: Prisma.task_status_historyUncheckedUpdateManyWithoutUsersNestedInput
+  idempotency_records?: Prisma.idempotency_recordsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_history_snapshots?: Prisma.execution_history_snapshotsUncheckedUpdateManyWithoutUsersNestedInput
+  execution_scenarios?: Prisma.execution_scenariosUncheckedUpdateManyWithoutUsersNestedInput
+  recovery_plans_created?: Prisma.recovery_plansUncheckedUpdateManyWithoutCreatorNestedInput
+  recovery_plans_decided?: Prisma.recovery_plansUncheckedUpdateManyWithoutDeciderNestedInput
+  agent_runs?: Prisma.agent_runsUncheckedUpdateManyWithoutUsersNestedInput
+  knowledge_documents?: Prisma.knowledge_documentsUncheckedUpdateManyWithoutUsersNestedInput
+  external_integrations?: Prisma.external_integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_oauth_states?: Prisma.integration_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  integration_sync_jobs?: Prisma.integration_sync_jobsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_account?: Prisma.github_accountsUncheckedUpdateOneWithoutUsersNestedInput
+  github_oauth_states?: Prisma.github_oauth_statesUncheckedUpdateManyWithoutUsersNestedInput
+  github_repositories_connected?: Prisma.github_repositoriesUncheckedUpdateManyWithoutConnectorNestedInput
+  github_repository_memberships?: Prisma.github_repository_membersUncheckedUpdateManyWithoutUsersNestedInput
+  github_repository_invite_codes_created?: Prisma.github_repository_invite_codesUncheckedUpdateManyWithoutCreatorNestedInput
+  github_issue_claims_requested?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutRequesterNestedInput
+  github_issue_claims_decided?: Prisma.github_issue_claimsUncheckedUpdateManyWithoutDeciderNestedInput
+  github_notifications?: Prisma.github_notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  github_contributor?: Prisma.github_contributorsUncheckedUpdateOneWithoutUsersNestedInput
+  github_contributor_profile?: Prisma.github_user_contributor_profilesUncheckedUpdateOneWithoutUsersNestedInput
+  github_saved_issues?: Prisma.github_saved_issuesUncheckedUpdateManyWithoutUsersNestedInput
 }
 
 
@@ -2215,6 +5849,15 @@ export type UsersCountOutputType = {
   external_integrations: number
   integration_oauth_states: number
   integration_sync_jobs: number
+  github_oauth_states: number
+  github_repositories_connected: number
+  github_repository_memberships: number
+  github_repository_invite_codes_created: number
+  github_issue_claims_requested: number
+  github_issue_claims_decided: number
+  github_notifications: number
+  github_saved_issues: number
+  github_issue_feedback: number
 }
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2233,6 +5876,15 @@ export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   external_integrations?: boolean | UsersCountOutputTypeCountExternal_integrationsArgs
   integration_oauth_states?: boolean | UsersCountOutputTypeCountIntegration_oauth_statesArgs
   integration_sync_jobs?: boolean | UsersCountOutputTypeCountIntegration_sync_jobsArgs
+  github_oauth_states?: boolean | UsersCountOutputTypeCountGithub_oauth_statesArgs
+  github_repositories_connected?: boolean | UsersCountOutputTypeCountGithub_repositories_connectedArgs
+  github_repository_memberships?: boolean | UsersCountOutputTypeCountGithub_repository_membershipsArgs
+  github_repository_invite_codes_created?: boolean | UsersCountOutputTypeCountGithub_repository_invite_codes_createdArgs
+  github_issue_claims_requested?: boolean | UsersCountOutputTypeCountGithub_issue_claims_requestedArgs
+  github_issue_claims_decided?: boolean | UsersCountOutputTypeCountGithub_issue_claims_decidedArgs
+  github_notifications?: boolean | UsersCountOutputTypeCountGithub_notificationsArgs
+  github_saved_issues?: boolean | UsersCountOutputTypeCountGithub_saved_issuesArgs
+  github_issue_feedback?: boolean | UsersCountOutputTypeCountGithub_issue_feedbackArgs
 }
 
 /**
@@ -2350,12 +6002,81 @@ export type UsersCountOutputTypeCountIntegration_sync_jobsArgs<ExtArgs extends r
   where?: Prisma.integration_sync_jobsWhereInput
 }
 
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountGithub_oauth_statesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_oauth_statesWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountGithub_repositories_connectedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_repositoriesWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountGithub_repository_membershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_repository_membersWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountGithub_repository_invite_codes_createdArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_repository_invite_codesWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountGithub_issue_claims_requestedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_issue_claimsWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountGithub_issue_claims_decidedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_issue_claimsWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountGithub_notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_notificationsWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountGithub_saved_issuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_saved_issuesWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountGithub_issue_feedbackArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.github_issue_feedbackWhereInput
+}
+
 
 export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   email?: boolean
   password_hash?: boolean
   name?: boolean
+  email_verified?: boolean
+  github_user_id?: boolean
+  github_username?: boolean
+  github_display_name?: boolean
+  github_avatar_url?: boolean
+  github_profile_url?: boolean
   created_at?: boolean
   tasks?: boolean | Prisma.users$tasksArgs<ExtArgs>
   workspace_members?: boolean | Prisma.users$workspace_membersArgs<ExtArgs>
@@ -2372,6 +6093,18 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   external_integrations?: boolean | Prisma.users$external_integrationsArgs<ExtArgs>
   integration_oauth_states?: boolean | Prisma.users$integration_oauth_statesArgs<ExtArgs>
   integration_sync_jobs?: boolean | Prisma.users$integration_sync_jobsArgs<ExtArgs>
+  github_account?: boolean | Prisma.users$github_accountArgs<ExtArgs>
+  github_oauth_states?: boolean | Prisma.users$github_oauth_statesArgs<ExtArgs>
+  github_repositories_connected?: boolean | Prisma.users$github_repositories_connectedArgs<ExtArgs>
+  github_repository_memberships?: boolean | Prisma.users$github_repository_membershipsArgs<ExtArgs>
+  github_repository_invite_codes_created?: boolean | Prisma.users$github_repository_invite_codes_createdArgs<ExtArgs>
+  github_issue_claims_requested?: boolean | Prisma.users$github_issue_claims_requestedArgs<ExtArgs>
+  github_issue_claims_decided?: boolean | Prisma.users$github_issue_claims_decidedArgs<ExtArgs>
+  github_notifications?: boolean | Prisma.users$github_notificationsArgs<ExtArgs>
+  github_contributor?: boolean | Prisma.users$github_contributorArgs<ExtArgs>
+  github_contributor_profile?: boolean | Prisma.users$github_contributor_profileArgs<ExtArgs>
+  github_saved_issues?: boolean | Prisma.users$github_saved_issuesArgs<ExtArgs>
+  github_issue_feedback?: boolean | Prisma.users$github_issue_feedbackArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["users"]>
 
@@ -2380,6 +6113,12 @@ export type usersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   email?: boolean
   password_hash?: boolean
   name?: boolean
+  email_verified?: boolean
+  github_user_id?: boolean
+  github_username?: boolean
+  github_display_name?: boolean
+  github_avatar_url?: boolean
+  github_profile_url?: boolean
   created_at?: boolean
 }, ExtArgs["result"]["users"]>
 
@@ -2388,6 +6127,12 @@ export type usersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   email?: boolean
   password_hash?: boolean
   name?: boolean
+  email_verified?: boolean
+  github_user_id?: boolean
+  github_username?: boolean
+  github_display_name?: boolean
+  github_avatar_url?: boolean
+  github_profile_url?: boolean
   created_at?: boolean
 }, ExtArgs["result"]["users"]>
 
@@ -2396,10 +6141,16 @@ export type usersSelectScalar = {
   email?: boolean
   password_hash?: boolean
   name?: boolean
+  email_verified?: boolean
+  github_user_id?: boolean
+  github_username?: boolean
+  github_display_name?: boolean
+  github_avatar_url?: boolean
+  github_profile_url?: boolean
   created_at?: boolean
 }
 
-export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password_hash" | "name" | "created_at", ExtArgs["result"]["users"]>
+export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password_hash" | "name" | "email_verified" | "github_user_id" | "github_username" | "github_display_name" | "github_avatar_url" | "github_profile_url" | "created_at", ExtArgs["result"]["users"]>
 export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | Prisma.users$tasksArgs<ExtArgs>
   workspace_members?: boolean | Prisma.users$workspace_membersArgs<ExtArgs>
@@ -2416,6 +6167,18 @@ export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   external_integrations?: boolean | Prisma.users$external_integrationsArgs<ExtArgs>
   integration_oauth_states?: boolean | Prisma.users$integration_oauth_statesArgs<ExtArgs>
   integration_sync_jobs?: boolean | Prisma.users$integration_sync_jobsArgs<ExtArgs>
+  github_account?: boolean | Prisma.users$github_accountArgs<ExtArgs>
+  github_oauth_states?: boolean | Prisma.users$github_oauth_statesArgs<ExtArgs>
+  github_repositories_connected?: boolean | Prisma.users$github_repositories_connectedArgs<ExtArgs>
+  github_repository_memberships?: boolean | Prisma.users$github_repository_membershipsArgs<ExtArgs>
+  github_repository_invite_codes_created?: boolean | Prisma.users$github_repository_invite_codes_createdArgs<ExtArgs>
+  github_issue_claims_requested?: boolean | Prisma.users$github_issue_claims_requestedArgs<ExtArgs>
+  github_issue_claims_decided?: boolean | Prisma.users$github_issue_claims_decidedArgs<ExtArgs>
+  github_notifications?: boolean | Prisma.users$github_notificationsArgs<ExtArgs>
+  github_contributor?: boolean | Prisma.users$github_contributorArgs<ExtArgs>
+  github_contributor_profile?: boolean | Prisma.users$github_contributor_profileArgs<ExtArgs>
+  github_saved_issues?: boolean | Prisma.users$github_saved_issuesArgs<ExtArgs>
+  github_issue_feedback?: boolean | Prisma.users$github_issue_feedbackArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type usersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2439,12 +6202,30 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     external_integrations: Prisma.$external_integrationsPayload<ExtArgs>[]
     integration_oauth_states: Prisma.$integration_oauth_statesPayload<ExtArgs>[]
     integration_sync_jobs: Prisma.$integration_sync_jobsPayload<ExtArgs>[]
+    github_account: Prisma.$github_accountsPayload<ExtArgs> | null
+    github_oauth_states: Prisma.$github_oauth_statesPayload<ExtArgs>[]
+    github_repositories_connected: Prisma.$github_repositoriesPayload<ExtArgs>[]
+    github_repository_memberships: Prisma.$github_repository_membersPayload<ExtArgs>[]
+    github_repository_invite_codes_created: Prisma.$github_repository_invite_codesPayload<ExtArgs>[]
+    github_issue_claims_requested: Prisma.$github_issue_claimsPayload<ExtArgs>[]
+    github_issue_claims_decided: Prisma.$github_issue_claimsPayload<ExtArgs>[]
+    github_notifications: Prisma.$github_notificationsPayload<ExtArgs>[]
+    github_contributor: Prisma.$github_contributorsPayload<ExtArgs> | null
+    github_contributor_profile: Prisma.$github_user_contributor_profilesPayload<ExtArgs> | null
+    github_saved_issues: Prisma.$github_saved_issuesPayload<ExtArgs>[]
+    github_issue_feedback: Prisma.$github_issue_feedbackPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     email: string
     password_hash: string
     name: string
+    email_verified: boolean
+    github_user_id: bigint | null
+    github_username: string | null
+    github_display_name: string | null
+    github_avatar_url: string | null
+    github_profile_url: string | null
     created_at: Date
   }, ExtArgs["result"]["users"]>
   composites: {}
@@ -2855,6 +6636,18 @@ export interface Prisma__usersClient<T, Null = never, ExtArgs extends runtime.Ty
   external_integrations<T extends Prisma.users$external_integrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$external_integrationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$external_integrationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   integration_oauth_states<T extends Prisma.users$integration_oauth_statesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$integration_oauth_statesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$integration_oauth_statesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   integration_sync_jobs<T extends Prisma.users$integration_sync_jobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$integration_sync_jobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$integration_sync_jobsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_account<T extends Prisma.users$github_accountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_accountArgs<ExtArgs>>): Prisma.Prisma__github_accountsClient<runtime.Types.Result.GetResult<Prisma.$github_accountsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  github_oauth_states<T extends Prisma.users$github_oauth_statesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_oauth_statesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_oauth_statesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_repositories_connected<T extends Prisma.users$github_repositories_connectedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_repositories_connectedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_repositoriesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_repository_memberships<T extends Prisma.users$github_repository_membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_repository_membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_repository_membersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_repository_invite_codes_created<T extends Prisma.users$github_repository_invite_codes_createdArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_repository_invite_codes_createdArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_repository_invite_codesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_issue_claims_requested<T extends Prisma.users$github_issue_claims_requestedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_issue_claims_requestedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_issue_claimsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_issue_claims_decided<T extends Prisma.users$github_issue_claims_decidedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_issue_claims_decidedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_issue_claimsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_notifications<T extends Prisma.users$github_notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_notificationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_contributor<T extends Prisma.users$github_contributorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_contributorArgs<ExtArgs>>): Prisma.Prisma__github_contributorsClient<runtime.Types.Result.GetResult<Prisma.$github_contributorsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  github_contributor_profile<T extends Prisma.users$github_contributor_profileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_contributor_profileArgs<ExtArgs>>): Prisma.Prisma__github_user_contributor_profilesClient<runtime.Types.Result.GetResult<Prisma.$github_user_contributor_profilesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  github_saved_issues<T extends Prisma.users$github_saved_issuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_saved_issuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_saved_issuesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  github_issue_feedback<T extends Prisma.users$github_issue_feedbackArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$github_issue_feedbackArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$github_issue_feedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2888,6 +6681,12 @@ export interface usersFieldRefs {
   readonly email: Prisma.FieldRef<"users", 'String'>
   readonly password_hash: Prisma.FieldRef<"users", 'String'>
   readonly name: Prisma.FieldRef<"users", 'String'>
+  readonly email_verified: Prisma.FieldRef<"users", 'Boolean'>
+  readonly github_user_id: Prisma.FieldRef<"users", 'BigInt'>
+  readonly github_username: Prisma.FieldRef<"users", 'String'>
+  readonly github_display_name: Prisma.FieldRef<"users", 'String'>
+  readonly github_avatar_url: Prisma.FieldRef<"users", 'String'>
+  readonly github_profile_url: Prisma.FieldRef<"users", 'String'>
   readonly created_at: Prisma.FieldRef<"users", 'DateTime'>
 }
     
@@ -3639,6 +7438,279 @@ export type users$integration_sync_jobsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.Integration_sync_jobsScalarFieldEnum | Prisma.Integration_sync_jobsScalarFieldEnum[]
+}
+
+/**
+ * users.github_account
+ */
+export type users$github_accountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_accounts
+   */
+  select?: Prisma.github_accountsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_accounts
+   */
+  omit?: Prisma.github_accountsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_accountsInclude<ExtArgs> | null
+  where?: Prisma.github_accountsWhereInput
+}
+
+/**
+ * users.github_oauth_states
+ */
+export type users$github_oauth_statesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_oauth_states
+   */
+  select?: Prisma.github_oauth_statesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_oauth_states
+   */
+  omit?: Prisma.github_oauth_statesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_oauth_statesInclude<ExtArgs> | null
+  where?: Prisma.github_oauth_statesWhereInput
+  orderBy?: Prisma.github_oauth_statesOrderByWithRelationInput | Prisma.github_oauth_statesOrderByWithRelationInput[]
+  cursor?: Prisma.github_oauth_statesWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_oauth_statesScalarFieldEnum | Prisma.Github_oauth_statesScalarFieldEnum[]
+}
+
+/**
+ * users.github_repositories_connected
+ */
+export type users$github_repositories_connectedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_repositories
+   */
+  select?: Prisma.github_repositoriesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_repositories
+   */
+  omit?: Prisma.github_repositoriesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_repositoriesInclude<ExtArgs> | null
+  where?: Prisma.github_repositoriesWhereInput
+  orderBy?: Prisma.github_repositoriesOrderByWithRelationInput | Prisma.github_repositoriesOrderByWithRelationInput[]
+  cursor?: Prisma.github_repositoriesWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_repositoriesScalarFieldEnum | Prisma.Github_repositoriesScalarFieldEnum[]
+}
+
+/**
+ * users.github_repository_memberships
+ */
+export type users$github_repository_membershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_repository_members
+   */
+  select?: Prisma.github_repository_membersSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_repository_members
+   */
+  omit?: Prisma.github_repository_membersOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_repository_membersInclude<ExtArgs> | null
+  where?: Prisma.github_repository_membersWhereInput
+  orderBy?: Prisma.github_repository_membersOrderByWithRelationInput | Prisma.github_repository_membersOrderByWithRelationInput[]
+  cursor?: Prisma.github_repository_membersWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_repository_membersScalarFieldEnum | Prisma.Github_repository_membersScalarFieldEnum[]
+}
+
+/**
+ * users.github_repository_invite_codes_created
+ */
+export type users$github_repository_invite_codes_createdArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_repository_invite_codes
+   */
+  select?: Prisma.github_repository_invite_codesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_repository_invite_codes
+   */
+  omit?: Prisma.github_repository_invite_codesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_repository_invite_codesInclude<ExtArgs> | null
+  where?: Prisma.github_repository_invite_codesWhereInput
+  orderBy?: Prisma.github_repository_invite_codesOrderByWithRelationInput | Prisma.github_repository_invite_codesOrderByWithRelationInput[]
+  cursor?: Prisma.github_repository_invite_codesWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_repository_invite_codesScalarFieldEnum | Prisma.Github_repository_invite_codesScalarFieldEnum[]
+}
+
+/**
+ * users.github_issue_claims_requested
+ */
+export type users$github_issue_claims_requestedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_issue_claims
+   */
+  select?: Prisma.github_issue_claimsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_issue_claims
+   */
+  omit?: Prisma.github_issue_claimsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_issue_claimsInclude<ExtArgs> | null
+  where?: Prisma.github_issue_claimsWhereInput
+  orderBy?: Prisma.github_issue_claimsOrderByWithRelationInput | Prisma.github_issue_claimsOrderByWithRelationInput[]
+  cursor?: Prisma.github_issue_claimsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_issue_claimsScalarFieldEnum | Prisma.Github_issue_claimsScalarFieldEnum[]
+}
+
+/**
+ * users.github_issue_claims_decided
+ */
+export type users$github_issue_claims_decidedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_issue_claims
+   */
+  select?: Prisma.github_issue_claimsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_issue_claims
+   */
+  omit?: Prisma.github_issue_claimsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_issue_claimsInclude<ExtArgs> | null
+  where?: Prisma.github_issue_claimsWhereInput
+  orderBy?: Prisma.github_issue_claimsOrderByWithRelationInput | Prisma.github_issue_claimsOrderByWithRelationInput[]
+  cursor?: Prisma.github_issue_claimsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_issue_claimsScalarFieldEnum | Prisma.Github_issue_claimsScalarFieldEnum[]
+}
+
+/**
+ * users.github_notifications
+ */
+export type users$github_notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_notifications
+   */
+  select?: Prisma.github_notificationsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_notifications
+   */
+  omit?: Prisma.github_notificationsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_notificationsInclude<ExtArgs> | null
+  where?: Prisma.github_notificationsWhereInput
+  orderBy?: Prisma.github_notificationsOrderByWithRelationInput | Prisma.github_notificationsOrderByWithRelationInput[]
+  cursor?: Prisma.github_notificationsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_notificationsScalarFieldEnum | Prisma.Github_notificationsScalarFieldEnum[]
+}
+
+/**
+ * users.github_contributor
+ */
+export type users$github_contributorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_contributors
+   */
+  select?: Prisma.github_contributorsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_contributors
+   */
+  omit?: Prisma.github_contributorsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_contributorsInclude<ExtArgs> | null
+  where?: Prisma.github_contributorsWhereInput
+}
+
+/**
+ * users.github_contributor_profile
+ */
+export type users$github_contributor_profileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_user_contributor_profiles
+   */
+  select?: Prisma.github_user_contributor_profilesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_user_contributor_profiles
+   */
+  omit?: Prisma.github_user_contributor_profilesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_user_contributor_profilesInclude<ExtArgs> | null
+  where?: Prisma.github_user_contributor_profilesWhereInput
+}
+
+/**
+ * users.github_saved_issues
+ */
+export type users$github_saved_issuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_saved_issues
+   */
+  select?: Prisma.github_saved_issuesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_saved_issues
+   */
+  omit?: Prisma.github_saved_issuesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_saved_issuesInclude<ExtArgs> | null
+  where?: Prisma.github_saved_issuesWhereInput
+  orderBy?: Prisma.github_saved_issuesOrderByWithRelationInput | Prisma.github_saved_issuesOrderByWithRelationInput[]
+  cursor?: Prisma.github_saved_issuesWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_saved_issuesScalarFieldEnum | Prisma.Github_saved_issuesScalarFieldEnum[]
+}
+
+/**
+ * users.github_issue_feedback
+ */
+export type users$github_issue_feedbackArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the github_issue_feedback
+   */
+  select?: Prisma.github_issue_feedbackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the github_issue_feedback
+   */
+  omit?: Prisma.github_issue_feedbackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.github_issue_feedbackInclude<ExtArgs> | null
+  where?: Prisma.github_issue_feedbackWhereInput
+  orderBy?: Prisma.github_issue_feedbackOrderByWithRelationInput | Prisma.github_issue_feedbackOrderByWithRelationInput[]
+  cursor?: Prisma.github_issue_feedbackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Github_issue_feedbackScalarFieldEnum | Prisma.Github_issue_feedbackScalarFieldEnum[]
 }
 
 /**

@@ -25,7 +25,7 @@ export function classifyGithubEvidence(eventType: string, action: string | null,
   if (eventType === "pull_request_review" && metadata.state === "changes_requested") return { type: "REVIEW_CHANGES_REQUESTED", status: "AT_RISK", explanation: "A review requested changes on the linked pull request." };
   if ((eventType === "check_run" || eventType === "workflow_run") && metadata.conclusion === "success") return { type: "CI_PASSED", status: "PARTIALLY_COMPLETE", explanation: "A linked continuous integration run completed successfully." };
   if ((eventType === "check_run" || eventType === "workflow_run") && ["failure", "cancelled", "timed_out", "action_required"].includes(String(metadata.conclusion))) return { type: "CI_FAILED", status: "AT_RISK", explanation: "A linked continuous integration run did not succeed." };
-  if (eventType === "issues" && action === "closed") return { type: "ISSUE_CLOSED", status: "PARTIALLY_COMPLETE", explanation: "The linked GitHub issue was closed." };
+  if (eventType === "issues" && action === "closed") return { type: "ISSUE_CLOSED", status: "PARTIALLY_COMPLETE", explanation: "The linked repository task was closed." };
   if (eventType === "deployment_status" && metadata.state === "success") return { type: "DEPLOY_SUCCEEDED", status: "COMPLETE", explanation: "A linked deployment completed successfully." };
   if (eventType === "deployment_status" && ["failure", "error"].includes(String(metadata.state))) return { type: "DEPLOY_FAILED", status: "AT_RISK", explanation: "A linked deployment failed." };
   return null;

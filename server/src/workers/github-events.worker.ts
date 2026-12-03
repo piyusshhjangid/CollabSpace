@@ -5,6 +5,7 @@ import { prisma } from "../db/prisma.js";
 import { redisUrl } from "../lib/redis.js";
 import { GITHUB_EVENTS_QUEUE } from "../queues/github-events.js";
 import { classifyGithubEvidence, reconcileWorkspaceTruth, reconcileTaskTruth } from "../services/execution-truth.service.js";
+import { syncGithubWebhookNative } from "../services/github-webhook-sync.service.js";
 
 type Obj = Record<string, unknown>;
 const obj = (value: unknown): Obj => value && typeof value === "object" && !Array.isArray(value) ? value as Obj : {};
@@ -15,12 +16,18 @@ async function processDelivery(deliveryId: string) {
   const delivery = await prisma.github_webhook_deliveries.findUnique({ where: { delivery_id: deliveryId } });
   if (!delivery || delivery.status === "PROCESSED" || delivery.status === "IGNORED") return;
   const integration = await prisma.github_integrations.findFirst({ where: { repository: delivery.repository, enabled: true } });
-  if (!integration) {
+  const payload = obj(delivery.payload);
+  const native = await syncGithubWebhookNative(delivery, payload);
+  if (!integration && !native) {
     await prisma.github_webhook_deliveries.update({ where: { delivery_id: deliveryId }, data: { status: "IGNORED", processed_at: new Date(), payload: {} } });
     return;
   }
 
-  const payload = obj(delivery.payload);
+  if (!integration) {
+    await prisma.github_webhook_deliveries.update({ where: { delivery_id: deliveryId }, data: { status: "PROCESSED", processed_at: new Date(), error_code: null, payload: {} } });
+    return native;
+  }
+
   const sender = obj(payload.sender);
   const pull = obj(payload.pull_request);
   const review = obj(payload.review);
@@ -60,7 +67,7 @@ async function processDelivery(deliveryId: string) {
     }
   }
   await prisma.github_webhook_deliveries.update({ where: { delivery_id: deliveryId }, data: { status: "PROCESSED", processed_at: new Date(), error_code: null, payload: {} } });
-  return { workspaceId: integration.workspace_id };
+  return { workspaceId: native?.workspaceId ?? integration.workspace_id, repositoryId: native?.repositoryId };
 }
 
 const redis = redisUrl();

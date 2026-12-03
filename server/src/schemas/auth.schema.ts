@@ -20,3 +20,9 @@ export const RefreshTokenSchema = z.object({
 });
 
 export type RefreshTokenBody = z.infer<typeof RefreshTokenSchema>;
+
+export const GithubOAuthStartSchema = z.object({
+  intent: z.enum(["LOGIN", "LINK"]),
+});
+
+export type GithubOAuthStartBody = z.infer<typeof GithubOAuthStartSchema>;
