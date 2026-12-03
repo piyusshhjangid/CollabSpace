@@ -169,7 +169,7 @@ CREATE INDEX "idx_knowledge_chunks_search" ON "knowledge_chunks" USING GIN ("sea
 DO $$ BEGIN
   CREATE EXTENSION IF NOT EXISTS vector;
   ALTER TABLE "knowledge_chunks" ADD COLUMN "embedding_vector" vector(768);
-EXCEPTION WHEN undefined_file OR insufficient_privilege THEN
+EXCEPTION WHEN undefined_file OR insufficient_privilege OR feature_not_supported THEN
   RAISE NOTICE 'pgvector is unavailable; CollabSpace will use scoped full-text retrieval.';
 END $$;
 
