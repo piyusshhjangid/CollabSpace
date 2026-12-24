@@ -8,6 +8,7 @@ Closes #
 
 ## Verification
 
+- [ ] I selected `develop` as the pull request base and linked the related issue above.
 - [ ] I ran the relevant checks and listed the results below.
 - [ ] I updated documentation or configuration instructions if needed.
 - [ ] I reviewed workspace authorization and tenant isolation for server-side changes.

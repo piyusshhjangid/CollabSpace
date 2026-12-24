@@ -13,11 +13,12 @@ Thanks for considering a contribution. This guide explains how to find work, run
 
 You need Git, Node.js with npm, and PostgreSQL. Redis is used for background jobs and some realtime/cache features; the local Compose file can start Redis when your contribution needs it.
 
-Clone the repository:
+Fork CollabSpace on GitHub and clone your fork. Replace `YOUR-GITHUB-USERNAME` with your GitHub username.
 
 ~~~bash
-git clone https://github.com/piyusshhjangid/CollabSpace.git
+git clone https://github.com/YOUR-GITHUB-USERNAME/CollabSpace.git
 cd CollabSpace
+git remote add upstream https://github.com/piyusshhjangid/CollabSpace.git
 ~~~
 
 Set up the server in one terminal:
@@ -52,7 +53,13 @@ For work involving Redis or the notification worker, start Redis from the reposi
 
 ## Make and verify a change
 
-- Create a focused branch from main. Use a prefix such as feat/, fix/, docs/, or test/.
+Create a focused branch from the upstream `develop` branch. Use a prefix such as `feat/`, `fix/`, `docs/`, or `test/`.
+
+~~~bash
+git fetch upstream develop
+git switch -c docs/my-change upstream/develop
+~~~
+
 - Keep the change limited to one issue when possible. Include the issue number in the pull request description.
 - Preserve workspace isolation and permission checks on every server-side resource path. Do not trust a workspace or user ID supplied by the client as authorization.
 - If a change affects API input, database structure, or user-visible behavior, update the relevant validation, migration, documentation, and UI together.
@@ -75,6 +82,7 @@ If a check cannot run because a local service or credential is unavailable, say 
 
 ## Open a pull request
 
+- Push your branch to your fork and select `piyusshhjangid/CollabSpace:develop` as the PR base. Maintainers promote reviewed changes from `develop` to `main` for releases.
 - Explain the user problem and the change.
 - Link the related issue with “Closes #123” when the pull request completes it.
 - Include relevant test results and screenshots for user-interface changes.
