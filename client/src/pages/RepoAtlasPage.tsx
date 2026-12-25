@@ -42,10 +42,10 @@ export default function RepoAtlasPage() {
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(Date.now);
   const handledRateErrors = useRef(new WeakSet<Error>());
-  const queryKey = useMemo(() => isPublic ? ["repo-atlas-public", owner, repoParam] : ["repo-atlas", workspaceId, repositoryId], [isPublic, owner, repoParam, workspaceId, repositoryId]);
+  const queryKey = useMemo(() => isPublic ? ["repo-atlas-public", owner, repoParam, branch || "default"] : ["repo-atlas", workspaceId, repositoryId], [isPublic, owner, repoParam, branch, workspaceId, repositoryId]);
   const query = useQuery({
     queryKey,
-    queryFn: () => isPublic ? getPublicRepoAtlas(owner, repoParam) : getRepoAtlas(workspaceId, repositoryId),
+    queryFn: () => isPublic ? getPublicRepoAtlas(owner, repoParam, branch || undefined) : getRepoAtlas(workspaceId, repositoryId),
     enabled: isPublic || Boolean(workspaceId && repositoryId),
     retry: (count, error) => !(error instanceof ApiError && error.status === 429) && count < 2,
     refetchOnReconnect: false,
@@ -53,7 +53,7 @@ export default function RepoAtlasPage() {
       ? false : active(q.state.data?.job?.status) ? 10_000 : false,
   });
   const generate = useMutation({
-    mutationFn: () => isPublic ? generatePublicRepoAtlas(owner, repoParam) : generateRepoAtlas(workspaceId, repositoryId),
+    mutationFn: () => isPublic ? generatePublicRepoAtlas(owner, repoParam, branch || undefined) : generateRepoAtlas(workspaceId, repositoryId),
     onSuccess: ({ job }) => {
       queryClient.setQueryData<RepoAtlasResponse>(queryKey, (previous) => previous ? { ...previous, job } : previous);
     },

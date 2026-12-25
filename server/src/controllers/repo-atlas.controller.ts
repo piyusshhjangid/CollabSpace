@@ -32,13 +32,15 @@ export async function getRepoAtlasJobStatus(req: Request, res: Response) {
 }
 
 export async function getPublicRepoAtlas(req: Request, res: Response) {
-  res.json(await getPublicArchitecture(routeParam(req, "owner"), routeParam(req, "name")));
+  const branch = typeof req.query.branch === "string" ? req.query.branch : undefined;
+  res.json(await getPublicArchitecture(routeParam(req, "owner"), routeParam(req, "name"), branch));
 }
 
 export async function postPublicRepoAtlas(req: Request, res: Response) {
   const userId = req.user?.id ?? null;
-  const rateLimitKey = userId ?? req.ip ?? "anonymous";
-  res.status(202).json(await requestPublicArchitecture(userId, routeParam(req, "owner"), routeParam(req, "name"), rateLimitKey));
+  const rateLimitKey = userId ? `user:${userId}` : `ip:${req.ip || "anonymous"}`;
+  const branch = typeof req.body?.branch === "string" ? req.body.branch : typeof req.query.branch === "string" ? req.query.branch : undefined;
+  res.status(202).json(await requestPublicArchitecture(userId, routeParam(req, "owner"), routeParam(req, "name"), rateLimitKey, branch));
 }
 
 export async function getPublicIssue(req: Request, res: Response) {

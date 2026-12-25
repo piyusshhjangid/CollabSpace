@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Code2, Loader2, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import { LogoWordmark } from "../Logo";
 
 interface GithubOAuthGateProps {
   title: string;
@@ -41,10 +42,10 @@ export default function GithubOAuthGate({ title, description, children }: Github
   return (
     <div className="mx-auto max-w-xl py-10">
       <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300">
-          <Code2 className="h-6 w-6" />
+        <div className="mx-auto flex justify-center">
+          <LogoWordmark size="md" />
         </div>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{title}</h1>
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{title}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{description}</p>
 
         {error && (

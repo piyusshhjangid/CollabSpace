@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Code2, FileCode2, ListChecks, Network, Search } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { parseGithubInput, targetToAppPath } from "../lib/repoRoute";
+import { LogoWordmark } from "../components/Logo";
 
 const EXAMPLES = [
   { label: "facebook/react", owner: "facebook", repo: "react", note: "UI library & reconciler" },
@@ -43,12 +44,17 @@ export default function HomePage() {
     <div className="mx-auto max-w-5xl space-y-10 py-6 sm:py-12">
       {/* Hero */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-10">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-600 dark:text-violet-400">
-          GitCollab · Understand code. Find opportunities. Contribute better.
-        </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-          Understand any codebase. Discover where to contribute.
-        </h1>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <LogoWordmark size="lg" />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-600 dark:text-violet-400">
+              GitCollab · Understand code. Find opportunities. Contribute better.
+            </p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+              Understand any codebase. Discover where to contribute.
+            </h1>
+          </div>
+        </div>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300 sm:text-base">
           Explore public GitHub repository Architecture and Context without signing in—or connect GitHub for personalized Issues and Profile recommendations.
         </p>
