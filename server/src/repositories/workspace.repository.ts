@@ -74,6 +74,47 @@ export async function findWorkspaceMembership(
   });
 }
 
+
+export async function findWorkspaceMembers(workspaceId: string) {
+  const memberships = await prisma.workspace_members.findMany({
+    where: {
+      workspace_id: workspaceId,
+    },
+    select: {
+      user_id: true,
+      role: true,
+      created_at: true,
+      users: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+    orderBy: {
+      created_at: "asc",
+    },
+  });
+
+  return memberships.map((membership) => {
+    const role = normalizeRole(membership.role);
+
+    if (!role) {
+      throw new Error(`Invalid workspace role: ${membership.role}`);
+    }
+
+    return {
+      userId: membership.users.id,
+      name: membership.users.name,
+      email: membership.users.email,
+      role,
+      joinedAt: membership.created_at,
+    };
+  });
+}
+
+
 export async function getWorkspaceOverviewCounts(workspaceId: string) {
   const [taskCount, completedTaskCount, projectCount, memberCount] = await Promise.all([
     prisma.tasks.count({ where: { workspace_id: workspaceId } }),

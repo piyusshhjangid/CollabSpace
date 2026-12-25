@@ -8,6 +8,7 @@ import {
   removeWorkspaceMember,
   deleteWorkspace,
   updateWorkspace,
+  getWorkspaceMembers,
 } from "../controllers/workspace.controller.js";
 
 import { requireAuth } from "../middleware/requireAuth.js";
@@ -69,6 +70,13 @@ router.delete(
   workspaceContext,
   requirePermission("DELETE_WORKSPACE"),
   deleteWorkspace,
+);
+
+router.get(
+  "/:workspaceId/members",
+  requireAuth,
+  workspaceContext,
+  getWorkspaceMembers,
 );
 
 export default router;

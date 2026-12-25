@@ -8,6 +8,7 @@ import {
   deleteWorkspaceService,
   updateWorkspaceService,
   getWorkspaceOverviewService,
+  getWorkspaceMembersService,
 } from "../services/workspace.service.js";
 
 import {
@@ -63,6 +64,27 @@ export const createWorkspace: RequestHandler<
   };
 
   res.status(201).json(response);
+};
+
+export const getWorkspaceMembers: RequestHandler = async (
+  req,
+  res,
+) => {
+  if (!req.workspace) {
+    throw badRequest("Workspace context is required");
+  }
+
+  const members = await getWorkspaceMembersService(
+    req.workspace.id,
+  );
+
+  const response: ApiResponse<typeof members> = {
+    success: true,
+    message: "Workspace members fetched successfully",
+    data: members,
+  };
+
+  res.json(response);
 };
 
 export const updateWorkspace: RequestHandler<{ workspaceId: string }, any, UpdateWorkspaceBody> = async (req, res) => {

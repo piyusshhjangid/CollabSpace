@@ -2,6 +2,7 @@ import {
   createWorkspaceWithOwner,
   findWorkspacesByUser,
   findWorkspaceMembership,
+  findWorkspaceMembers,
   removeWorkspaceMember,
   deleteWorkspace,
   updateWorkspace,
@@ -52,6 +53,12 @@ export async function createWorkspaceService(
     createdAt: result.workspace.created_at,
     role,
   };
+}
+
+export async function getWorkspaceMembersService(
+  workspaceId: string,
+) {
+  return findWorkspaceMembers(workspaceId);
 }
 
 export async function getUserWorkspacesService(
@@ -110,7 +117,7 @@ export async function removeWorkspaceMemberService(
     metadata: {},
   });
 
-return {
+  return {
     workspaceId,
     userId: targetUserId,
   };
