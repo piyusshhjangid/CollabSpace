@@ -23,6 +23,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDarkMode, onToggleTheme }) => {
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  const notificationsButtonRef = useRef<HTMLButtonElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
 
@@ -55,6 +56,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDarkMode, onToggleTheme }) => {
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        if (notificationsOpen) notificationsButtonRef.current?.focus();
         setNotificationsOpen(false);
         setAccountOpen(false);
         setMobileNavOpen(false);
@@ -66,7 +68,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDarkMode, onToggleTheme }) => {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [notificationsOpen]);
 
   const handleLogout = async () => {
     setAccountOpen(false);
@@ -138,6 +140,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDarkMode, onToggleTheme }) => {
         <div className="flex shrink-0 items-center gap-2">
           <div ref={notificationsRef} className="relative">
             <button
+              ref={notificationsButtonRef}
               type="button"
               onClick={() => {
                 setAccountOpen(false);
