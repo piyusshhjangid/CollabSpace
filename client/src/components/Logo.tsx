@@ -16,22 +16,18 @@ export const LogoIcon: React.FC<{ size?: "sm" | "md" | "lg"; className?: string 
   size = "md",
   className = "",
 }) => {
-  const containerSizes = {
-    sm: "h-9 w-9 rounded-xl",
-    md: "h-10 w-10 rounded-xl",
-    lg: "h-14 w-14 rounded-2xl",
+  const sizes = {
+    sm: "h-8 w-8",
+    md: "h-9 w-9",
+    lg: "h-12 w-12",
   };
 
   return (
-    <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-[#07081a] p-1 shadow-sm ring-1 ring-white/10 transition-transform duration-200 group-hover:scale-105 ${containerSizes[size]} ${className}`}
-    >
-      <img
-        src="/brand/gitcollab-symbol.png"
-        alt="GitCollab"
-        className="h-full w-full object-contain"
-      />
-    </div>
+    <img
+      src="/brand/gitcollab-symbol.png"
+      alt="GitCollab"
+      className={`shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 ${sizes[size]} ${className}`}
+    />
   );
 };
 
@@ -40,21 +36,17 @@ export const LogoWordmark: React.FC<{ size?: "sm" | "md" | "lg"; className?: str
   className = "",
 }) => {
   const sizes = {
-    sm: "h-10 w-10 rounded-xl",
-    md: "h-16 w-16 rounded-2xl",
-    lg: "h-24 w-24 rounded-3xl",
+    sm: "h-6 w-auto",
+    md: "h-8 w-auto",
+    lg: "h-11 w-auto",
   };
 
   return (
-    <div
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-[#07081a] p-1.5 shadow-md ring-1 ring-white/10 ${sizes[size]} ${className}`}
-    >
-      <img
-        src="/brand/gitcollab-logo.png"
-        alt="GitCollab"
-        className="h-full w-full object-contain"
-      />
-    </div>
+    <img
+      src="/brand/gitcollab-logo.png"
+      alt="GitCollab"
+      className={`shrink-0 object-contain ${sizes[size]} ${className}`}
+    />
   );
 };
 
@@ -62,18 +54,10 @@ export const Logo: React.FC<LogoProps> = ({
   size = "md",
   variant = "symbol",
   showText = true,
-  showSubtitle = false,
-  subtitle = "Understand code",
   asLink = false,
   to = "/",
   className = "",
 }) => {
-  const textSizes = {
-    sm: "text-[15px]",
-    md: "text-base",
-    lg: "text-2xl",
-  };
-
   const content =
     variant === "wordmark" ? (
       <LogoWordmark size={size} className={className} />
@@ -81,18 +65,9 @@ export const Logo: React.FC<LogoProps> = ({
       <div className={`group flex items-center gap-2.5 ${className}`}>
         <LogoIcon size={size} />
         {showText && (
-          <div className="min-w-0">
-            <span
-              className={`block font-bold tracking-tight text-slate-900 dark:text-white ${textSizes[size]}`}
-            >
-              GitCollab
-            </span>
-            {showSubtitle && subtitle && (
-              <span className="block text-[10px] font-semibold tracking-wider uppercase text-violet-600 dark:text-violet-400">
-                {subtitle}
-              </span>
-            )}
-          </div>
+          <span className="text-[16px] font-bold tracking-tight text-[#17152B]">
+            GitCollab
+          </span>
         )}
       </div>
     );
