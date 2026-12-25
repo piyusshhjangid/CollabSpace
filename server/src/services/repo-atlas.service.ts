@@ -47,10 +47,10 @@ export async function getPublicArchitecture(owner: string, name: string) {
   return { repository: { owner, name, fullName: `${owner}/${name}`, defaultBranch: null }, snapshot: snapshotView(snapshot), job: job ? jobView(job) : null };
 }
 
-export async function requestPublicArchitecture(userId: string, owner: string, name: string) {
+export async function requestPublicArchitecture(userId: string | null, owner: string, name: string, rateLimitKey = userId ?? "anonymous") {
   assertPublicRepositoryName(owner, name);
   let result;
-  try { result = await createPublicJobUnderLimit({ userId, owner, name, since: new Date(Date.now() - 60 * 60 * 1000), limit: 5 }); }
+  try { result = await createPublicJobUnderLimit({ userId, rateLimitKey, owner, name, since: new Date(Date.now() - 60 * 60 * 1000), limit: 5 }); }
   catch (error) { if (isUniqueConflict(error)) { const current = await activePublicJob(owner, name); if (current) return { job: jobView(current), reused: true }; } throw error; }
   if (result.rateLimited) throw new AppError("Public repository map limit reached. Try again in an hour.", 429);
   if (!result.job) throw serviceUnavailable("Could not create the architecture analysis job.");
@@ -61,6 +61,133 @@ export async function requestPublicArchitecture(userId: string, owner: string, n
     throw serviceUnavailable("Architecture map queue is unavailable. Start Redis and the RepoAtlas worker, then retry.");
   }
   return { job: jobView(job), reused: false };
+}
+
+export function matchIssueToSnapshot(
+  issue: { title: string; body: string | null; labels: Array<{ name: string }> },
+  graph: unknown,
+) {
+  if (!graph || typeof graph !== "object" || Array.isArray(graph)) return [];
+  const nodes = (graph as { nodes?: Array<{ id: string; label: string; description?: string; filePaths?: string[] }> }).nodes;
+  if (!Array.isArray(nodes) || !nodes.length) return [];
+
+  const text = `${issue.title} ${issue.body ?? ""} ${issue.labels.map((l) => l.name).join(" ")}`.toLowerCase();
+  const terms = [...new Set(text.split(/[^a-z0-9_./-]+/).filter((t) => t.length >= 3))];
+  if (!terms.length) return [];
+
+  return nodes
+    .map((node) => {
+      const labelLower = (node.label || "").toLowerCase();
+      const paths = Array.isArray(node.filePaths) ? node.filePaths : [];
+      const matchedTerms = terms.filter(
+        (term) => labelLower.includes(term) || paths.some((p) => p.toLowerCase().includes(term)),
+      );
+      const relevantFiles = paths.filter((p) =>
+        terms.some((term) => p.toLowerCase().includes(term)),
+      );
+      return {
+        moduleId: node.id,
+        label: node.label,
+        description: node.description ?? "",
+        matchedTerms: matchedTerms.slice(0, 6),
+        relevantFiles: (relevantFiles.length ? relevantFiles : paths).slice(0, 6),
+        score: matchedTerms.length,
+      };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+}
+
+export async function getPublicIssueContext(owner: string, name: string, issueNumber: number) {
+  assertPublicRepositoryName(owner, name);
+  if (!Number.isSafeInteger(issueNumber) || issueNumber < 1) {
+    throw badRequest("Issue number must be a positive integer.");
+  }
+
+  const fallbackToken = process.env.GITHUB_FALLBACK_TOKEN || process.env.GITHUB_TOKEN || null;
+  const headers: Record<string, string> = {
+    accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "GitCollab-Context",
+    ...(fallbackToken ? { authorization: `Bearer ${fallbackToken}` } : {}),
+  };
+
+  const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
+  const [repoRes, issueRes] = await Promise.all([
+    fetch(base, { headers }),
+    fetch(`${base}/issues/${issueNumber}`, { headers }),
+  ]);
+
+  if (repoRes.status === 404 || issueRes.status === 404) {
+    throw notFound("Public repository or issue not found on GitHub.");
+  }
+  if (!repoRes.ok || !issueRes.ok) {
+    throw serviceUnavailable(`GitHub request failed (${!repoRes.ok ? repoRes.status : issueRes.status}).`);
+  }
+
+  const repoData = (await repoRes.json()) as {
+    private?: boolean;
+    full_name?: string;
+    html_url?: string;
+    description?: string | null;
+    language?: string | null;
+    default_branch?: string;
+  };
+  if (repoData.private) {
+    throw notFound("Public repository or issue not found on GitHub.");
+  }
+
+  const issueData = (await issueRes.json()) as {
+    number: number;
+    title: string;
+    body: string | null;
+    state: string;
+    html_url: string;
+    labels?: Array<{ name: string; color?: string }>;
+    user?: { login: string; avatar_url?: string };
+    created_at: string;
+    updated_at: string;
+    comments?: number;
+  };
+
+  const snapshot = await latestPublicSnapshot(owner, name);
+  const labels = (issueData.labels ?? []).map((l) => ({ name: l.name, color: l.color ?? null }));
+  const suggestedModules = snapshot
+    ? matchIssueToSnapshot({ title: issueData.title, body: issueData.body, labels }, snapshot.graph)
+    : [];
+
+  return {
+    repository: {
+      owner,
+      name,
+      fullName: repoData.full_name ?? `${owner}/${name}`,
+      htmlUrl: repoData.html_url ?? `https://github.com/${owner}/${name}`,
+      description: repoData.description ?? null,
+      language: repoData.language ?? null,
+      defaultBranch: repoData.default_branch ?? null,
+    },
+    issue: {
+      number: issueData.number,
+      title: issueData.title,
+      body: issueData.body ?? null,
+      state: issueData.state,
+      htmlUrl: issueData.html_url,
+      labels,
+      author: issueData.user ? { login: issueData.user.login, avatarUrl: issueData.user.avatar_url ?? null } : null,
+      commentsCount: issueData.comments ?? 0,
+      createdAt: issueData.created_at,
+      updatedAt: issueData.updated_at,
+    },
+    architecture: {
+      hasSnapshot: Boolean(snapshot),
+      commitSha: snapshot?.commit_sha ?? null,
+      overview: snapshot?.graph && typeof snapshot.graph === "object" && "overview" in snapshot.graph
+        ? String((snapshot.graph as { overview?: unknown }).overview ?? "")
+        : null,
+      suggestedModules,
+    },
+  };
 }
 
 export async function scheduleRepoAtlasFromPush(repositoryId: string) {

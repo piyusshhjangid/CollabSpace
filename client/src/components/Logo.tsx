@@ -98,7 +98,7 @@ export const Logo: React.FC<LogoProps> = ({
   size = "md",
   showText = true,
   showSubtitle = true,
-  subtitle = "Control Plane",
+  subtitle = "Understand code",
   asLink = false,
   to = "/",
   className = "",
@@ -115,12 +115,12 @@ export const Logo: React.FC<LogoProps> = ({
       {showText && (
         <div className="min-w-0">
           <span
-            className={`block font-bold tracking-tight text-slate-900 transition-colors group-hover:text-violet-950 ${textSizes[size]}`}
+            className={`block font-bold tracking-tight text-slate-900 dark:text-white transition-colors group-hover:text-violet-950 dark:group-hover:text-violet-200 ${textSizes[size]}`}
           >
-            CollabSpace
+            GitCollab
           </span>
           {showSubtitle && subtitle && (
-            <span className="block text-[10px] font-semibold tracking-wider uppercase text-violet-600/90 transition-colors">
+            <span className="block text-[10px] font-semibold tracking-wider uppercase text-violet-600/90 dark:text-violet-400 transition-colors">
               {subtitle}
             </span>
           )}
@@ -134,7 +134,7 @@ export const Logo: React.FC<LogoProps> = ({
       <Link
         to={to}
         className="inline-flex items-center rounded-2xl p-1.5 transition-all duration-200 hover:bg-slate-50/80 active:scale-[0.98]"
-        aria-label="CollabSpace home"
+        aria-label="GitCollab home"
       >
         {content}
       </Link>

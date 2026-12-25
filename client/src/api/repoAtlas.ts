@@ -26,3 +26,45 @@ export type RepoAtlasCodeLink = { id?: string; module_id: string; file_path: str
 export const getTaskCodeLinks = (workspaceId: string, repositoryId: string, issueNumber: number) => apiFetch<{ links: RepoAtlasCodeLink[] }>(`/api/workspaces/${encodeURIComponent(workspaceId)}/github/repositories/${encodeURIComponent(repositoryId)}/issues/${issueNumber}/code-links`).then((result) => result.links);
 export const saveTaskCodeLinks = (workspaceId: string, repositoryId: string, issueNumber: number, links: Array<{ moduleId: string; filePath: string }>) => apiFetch<{ links: RepoAtlasCodeLink[] }>(`/api/workspaces/${encodeURIComponent(workspaceId)}/github/repositories/${encodeURIComponent(repositoryId)}/issues/${issueNumber}/code-links`, { method: "PUT", body: JSON.stringify({ links }) }).then((result) => result.links);
 export const exportRepositoryContext = (workspaceId: string, repositoryId: string, paths: string[]) => apiFetch<{ repository: string; commit: string; totalBytes: number; files: Array<{ path: string; content: string }> }>(`/api/workspaces/${encodeURIComponent(workspaceId)}/github/repositories/${encodeURIComponent(repositoryId)}/architecture/export`, { method: "POST", body: JSON.stringify({ paths }) });
+
+export type PublicIssueContextResponse = {
+  repository: {
+    owner: string;
+    name: string;
+    fullName: string;
+    htmlUrl: string;
+    description: string | null;
+    language: string | null;
+    defaultBranch: string | null;
+  };
+  issue: {
+    number: number;
+    title: string;
+    body: string | null;
+    state: string;
+    htmlUrl: string;
+    labels: Array<{ name: string; color: string | null }>;
+    author: { login: string; avatarUrl: string | null } | null;
+    commentsCount: number;
+    createdAt: string;
+    updatedAt: string;
+  };
+  architecture: {
+    hasSnapshot: boolean;
+    commitSha: string | null;
+    overview: string | null;
+    suggestedModules: Array<{
+      moduleId: string;
+      label: string;
+      description: string;
+      matchedTerms: string[];
+      relevantFiles: string[];
+      score: number;
+    }>;
+  };
+};
+
+export const getPublicIssueContext = (owner: string, name: string, issueNumber: number) =>
+  apiFetch<PublicIssueContextResponse>(
+    `/api/github/public/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/issues/${issueNumber}`,
+  );

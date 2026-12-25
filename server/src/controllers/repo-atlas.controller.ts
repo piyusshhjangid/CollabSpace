@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { routeParam } from "../lib/routeParam.js";
 import { badRequest } from "../lib/AppError.js";
-import { exportRepositoryContext, getConnectedArchitecture, getPublicArchitecture, getRepoAtlasJob, getTaskCodeLinks, requestConnectedArchitecture, requestPublicArchitecture, setTaskCodeLinks } from "../services/repo-atlas.service.js";
+import { exportRepositoryContext, getConnectedArchitecture, getPublicArchitecture, getPublicIssueContext, getRepoAtlasJob, getTaskCodeLinks, requestConnectedArchitecture, requestPublicArchitecture, setTaskCodeLinks } from "../services/repo-atlas.service.js";
 
 export async function getConnectedRepoAtlas(req: Request, res: Response) {
   res.json(await getConnectedArchitecture(req.workspace!.id, req.user!.id, routeParam(req, "repositoryId")));
@@ -36,5 +36,13 @@ export async function getPublicRepoAtlas(req: Request, res: Response) {
 }
 
 export async function postPublicRepoAtlas(req: Request, res: Response) {
-  res.status(202).json(await requestPublicArchitecture(req.user!.id, routeParam(req, "owner"), routeParam(req, "name")));
+  const userId = req.user?.id ?? null;
+  const rateLimitKey = userId ?? req.ip ?? "anonymous";
+  res.status(202).json(await requestPublicArchitecture(userId, routeParam(req, "owner"), routeParam(req, "name"), rateLimitKey));
+}
+
+export async function getPublicIssue(req: Request, res: Response) {
+  const number = Number(routeParam(req, "issueNumber"));
+  if (!Number.isSafeInteger(number) || number < 1) throw badRequest("Issue number must be a positive integer.");
+  res.json(await getPublicIssueContext(routeParam(req, "owner"), routeParam(req, "name"), number));
 }
