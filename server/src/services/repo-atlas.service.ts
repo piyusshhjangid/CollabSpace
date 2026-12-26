@@ -2,7 +2,7 @@ import { AppError, notFound, serviceUnavailable, badRequest, forbidden } from ".
 import { prisma } from "../db/prisma.js";
 import { decryptIntegrationCredentials } from "../lib/integration-crypto.js";
 import { getRepoAtlasQueue } from "../queues/repo-atlas.queue.js";
-import { activeConnectedJob, activePublicJob, createConnectedJob, createPublicJobUnderLimit, findAccessibleRepository, latestConnectedJob, latestConnectedSnapshot, latestPublicJob, latestPublicSnapshot, requestConnectedJobRerun, snapshotForCommit } from "../repositories/repo-atlas.repository.js";
+import { activeConnectedJob, activePublicJob, createConnectedJob, createPublicJobUnderLimit, expireStaleConnectedJobs, expireStalePublicJobs, findAccessibleRepository, latestConnectedJob, latestConnectedSnapshot, latestPublicJob, latestPublicSnapshot, requestConnectedJobRerun, snapshotForCommit } from "../repositories/repo-atlas.repository.js";
 
 const slug = /^[A-Za-z0-9_.-]{1,100}$/;
 const branchRe = /^[A-Za-z0-9_./-]{1,200}$/;
@@ -24,15 +24,35 @@ export function normalizeBranchName(branch?: string | null): string | null {
   return trimmed;
 }
 
+const DEFAULT_ENQUEUE_TIMEOUT_MS = 5_000;
+const QUEUE_UNAVAILABLE_MESSAGE = "Architecture map queue is unavailable. Start Redis and the RepoAtlas worker, then retry.";
+
+function getEnqueueTimeoutMs() {
+  const raw = Number(process.env.REPO_ATLAS_ENQUEUE_TIMEOUT_MS);
+  return Number.isFinite(raw) && raw >= 500 ? raw : DEFAULT_ENQUEUE_TIMEOUT_MS;
+}
+
 async function enqueue(job: { id: string; owner_login: string; repository_name: string; requested_by: string | null; repository_id: string | null; workspace_id: string | null }, branch?: string | null) {
   const queue = getRepoAtlasQueue();
-  if (!queue) throw serviceUnavailable("RepoAtlas requires REDIS_URL and a running RepoAtlas worker.");
-  await queue.add("analyze", { jobId: job.id, owner: job.owner_login, name: job.repository_name, branch: branch ?? null, userId: job.requested_by, repositoryId: job.repository_id, workspaceId: job.workspace_id }, { jobId: job.id, attempts: 3, backoff: { type: "exponential", delay: 3000 }, removeOnComplete: { age: 86400, count: 1000 }, removeOnFail: { age: 7 * 86400, count: 1000 } });
+  if (!queue) throw serviceUnavailable(QUEUE_UNAVAILABLE_MESSAGE);
+  const timeoutMs = getEnqueueTimeoutMs();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      queue.add("analyze", { jobId: job.id, owner: job.owner_login, name: job.repository_name, branch: branch ?? null, userId: job.requested_by, repositoryId: job.repository_id, workspaceId: job.workspace_id }, { jobId: job.id, attempts: 3, backoff: { type: "exponential", delay: 3000 }, removeOnComplete: { age: 86400, count: 1000 }, removeOnFail: { age: 7 * 86400, count: 1000 } }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`QUEUE_ENQUEUE_TIMEOUT_${timeoutMs}MS`)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export async function getConnectedArchitecture(workspaceId: string, userId: string, repositoryId: string) {
   const repository = await findAccessibleRepository(workspaceId, userId, repositoryId);
   if (!repository) throw notFound("Repository not found or you have not joined it.");
+  await expireStaleConnectedJobs(repositoryId);
   const [snapshot, job] = await Promise.all([latestConnectedSnapshot(repositoryId), latestConnectedJob(repositoryId)]);
   return { repository: { id: repository.id, fullName: repository.full_name, defaultBranch: repository.default_branch }, snapshot: snapshotView(snapshot), job: job ? jobView(job) : null };
 }
@@ -80,6 +100,7 @@ export async function getPublicArchitecture(owner: string, name: string, rawBran
   assertPublicRepositoryName(owner, name);
   const branch = normalizeBranchName(rawBranch);
   if (branch) {
+    await expireStalePublicJobs(owner, name, branch);
     const [resolved, activeJob, latestJob] = await Promise.all([
       resolvePublicBranchCommit(owner, name, branch),
       activePublicJob(owner, name, branch),
@@ -95,6 +116,7 @@ export async function getPublicArchitecture(owner: string, name: string, rawBran
       job: job ? jobView(job) : null,
     };
   }
+  await expireStalePublicJobs(owner, name, branch);
   const [snapshot, job] = await Promise.all([latestPublicSnapshot(owner, name), latestPublicJob(owner, name)]);
   return { repository: { owner, name, fullName: `${owner}/${name}`, defaultBranch: null }, snapshot: snapshotView(snapshot), job: job ? jobView(job) : null };
 }

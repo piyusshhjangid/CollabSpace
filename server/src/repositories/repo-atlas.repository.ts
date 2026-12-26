@@ -24,7 +24,37 @@ export async function latestConnectedJob(repositoryId: string) {
   return prisma.repo_atlas_jobs.findFirst({ where: { repository_id: repositoryId }, orderBy: { created_at: "desc" } });
 }
 
+const DEFAULT_STALE_QUEUED_JOB_MS = 5 * 60 * 1000;
+const STALE_QUEUED_MESSAGE = "Architecture map worker did not pick up this job in time. Ensure Redis and the RepoAtlas worker are running, then retry.";
+
+export function getStaleQueuedJobMs() {
+  const raw = Number(process.env.REPO_ATLAS_STALE_QUEUED_MS);
+  return Number.isFinite(raw) && raw >= 60_000 ? raw : DEFAULT_STALE_QUEUED_JOB_MS;
+}
+
+function staleQueuedCutoff() {
+  return new Date(Date.now() - getStaleQueuedJobMs());
+}
+
+export async function expireStaleConnectedJobs(repositoryId: string) {
+  await prisma.repo_atlas_jobs.updateMany({
+    where: { repository_id: repositoryId, status: "QUEUED", created_at: { lt: staleQueuedCutoff() } },
+    data: { status: "FAILED", stage: "WORKER_UNAVAILABLE", active_key: null, error_message: STALE_QUEUED_MESSAGE, finished_at: new Date() },
+  });
+}
+
+export async function expireStalePublicJobs(owner: string, name: string, branch?: string | null) {
+  const where = branch
+    ? { active_key: publicActiveKey(owner, name, branch), status: "QUEUED", created_at: { lt: staleQueuedCutoff() } }
+    : { repository_id: null, owner_login: { equals: owner, mode: "insensitive" as const }, repository_name: { equals: name, mode: "insensitive" as const }, status: "QUEUED", created_at: { lt: staleQueuedCutoff() } };
+  await prisma.repo_atlas_jobs.updateMany({
+    where,
+    data: { status: "FAILED", stage: "WORKER_UNAVAILABLE", active_key: null, error_message: STALE_QUEUED_MESSAGE, finished_at: new Date() },
+  });
+}
+
 export async function activeConnectedJob(repositoryId: string) {
+  await expireStaleConnectedJobs(repositoryId);
   return prisma.repo_atlas_jobs.findFirst({ where: { repository_id: repositoryId, status: { in: ["QUEUED", "RUNNING"] } }, orderBy: { created_at: "desc" } });
 }
 
@@ -38,6 +68,7 @@ function publicActiveKey(owner: string, name: string, branch?: string | null) {
 }
 
 export async function activePublicJob(owner: string, name: string, branch?: string | null) {
+  await expireStalePublicJobs(owner, name, branch);
   return prisma.repo_atlas_jobs.findFirst({
     where: {
       active_key: publicActiveKey(owner, name, branch),
@@ -58,6 +89,10 @@ export async function createPublicJobUnderLimit(input: { userId: string | null; 
     if (!input.userId) {
       await tx.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_advisory_xact_lock(hashtextextended('public-repo-atlas:global', 0)) IS NULL AS locked`;
     }
+    await tx.repo_atlas_jobs.updateMany({
+      where: { active_key: activeKey, status: "QUEUED", created_at: { lt: staleQueuedCutoff() } },
+      data: { status: "FAILED", stage: "WORKER_UNAVAILABLE", active_key: null, error_message: STALE_QUEUED_MESSAGE, finished_at: new Date() },
+    });
     const activeJob = await tx.repo_atlas_jobs.findFirst({
       where: { active_key: activeKey, status: { in: ["QUEUED", "RUNNING"] } },
       orderBy: { created_at: "desc" },
