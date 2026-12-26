@@ -12,6 +12,7 @@ export type PermissionAction =
   | "REMOVE_MEMBER"
   | "MANAGE_OUTCOMES"
   | "MANAGE_DEPENDENCIES"
+  | "MANAGE_MEMBER_ROLES"
   | "CONNECT_GITHUB_REPOSITORY"
   | "CREATE_GITHUB_ISSUE"
   | "COMMENT_GITHUB_ISSUE"
@@ -99,6 +100,13 @@ export const permissionMatrix: Record<
     VIEWER: false,
   },
 
+  MANAGE_MEMBER_ROLES: {
+    OWNER: true,
+    ADMIN: true,
+    MEMBER: false,
+    VIEWER: false,
+  },
+
   CONNECT_GITHUB_REPOSITORY: {
     OWNER: true,
     ADMIN: true,
@@ -135,9 +143,6 @@ export const permissionMatrix: Record<
   },
 };
 
-export function hasPermission(
-  role: Role,
-  action: PermissionAction,
-): boolean {
+export function hasPermission(role: Role, action: PermissionAction): boolean {
   return permissionMatrix[action][role] ?? false;
 }

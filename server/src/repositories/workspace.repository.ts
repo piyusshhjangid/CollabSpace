@@ -1,4 +1,5 @@
 import { prisma } from "../db/prisma.js";
+import type { Prisma } from "../generated/client.js";
 import { normalizeRole } from "../types/role.js";
 
 export async function findWorkspacesByUser(userId: string) {
@@ -135,5 +136,24 @@ export async function deleteWorkspace(workspaceId: string) {
         id: workspaceId,
       },
     });
+  });
+}
+
+export async function updateWorkspaceMemberRole(
+  workspaceId: string,
+  userId: string,
+  role: string,
+  client: Prisma.TransactionClient = prisma,
+) {
+  return client.workspace_members.update({
+    where: {
+      user_id_workspace_id: {
+        user_id: userId,
+        workspace_id: workspaceId,
+      },
+    },
+    data: {
+      role,
+    },
   });
 }
