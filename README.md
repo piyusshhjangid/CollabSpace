@@ -127,7 +127,7 @@ npx prisma migrate deploy
 npm run dev
 ```
 
-The API listens on port `5000` by default. Check `http://localhost:5000/health/ready` to confirm database readiness.
+The API listens on port `5000` by default. Check `http://localhost:5000/health/ready` to confirm dependency readiness. PostgreSQL is required. Redis is reported as skipped when REDIS_URL is unset or blank. If configured Redis or PostgreSQL is unavailable, the endpoint returns HTTP 503 without exposing connection details.
 
 ### 3. Start the client
 
