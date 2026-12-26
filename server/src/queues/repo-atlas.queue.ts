@@ -10,7 +10,7 @@ export function getRepoAtlasQueue() {
   const url = redisUrl();
   if (!url) return null;
   if (!queue) {
-    connection = new Redis(url, { maxRetriesPerRequest: null, lazyConnect: true });
+    connection = new Redis(url, { maxRetriesPerRequest: null, lazyConnect: true, connectTimeout: 5_000 });
     queue = new Queue(REPO_ATLAS_QUEUE, { connection });
   }
   return queue;

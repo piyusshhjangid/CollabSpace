@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
+import * as repoAtlasQueue from "../src/queues/repo-atlas.queue.js";
 import { prisma } from "./setup.js";
 import { addMember, createUser, createWorkspace, issueAccessToken } from "./factories.js";
 
@@ -73,5 +74,108 @@ describe("RepoAtlas API access boundaries", () => {
     await prisma.github_repository_members.create({ data: { repository_id: fixture.repository.id, user_id: fixture.member.id, role: "CONTRIBUTOR" } });
     const privateExport = await request(app).post(`${base}/architecture/export`).set("Authorization", `Bearer ${fixture.memberToken}`).send({ paths: ["server/src/index.ts"] });
     expect(privateExport.status).toBe(403);
+  });
+
+  it("returns 503 and marks job FAILED with QUEUE_UNAVAILABLE when Redis queue is unavailable", async () => {
+    const fixture = await repositoryFixture();
+    const queueSpy = vi.spyOn(repoAtlasQueue, "getRepoAtlasQueue").mockReturnValue(null);
+    try {
+      const response = await request(app)
+        .post(`/api/workspaces/${fixture.workspace.id}/github/repositories/${fixture.repository.id}/architecture/generate`)
+        .set("Authorization", `Bearer ${fixture.maintainerToken}`);
+      expect(response.status).toBe(503);
+      expect(response.body.error || response.body.message).toMatch(/queue is unavailable/i);
+
+      const job = await prisma.repo_atlas_jobs.findFirst({ where: { repository_id: fixture.repository.id }, orderBy: { created_at: "desc" } });
+      expect(job).not.toBeNull();
+      expect(job?.status).toBe("FAILED");
+      expect(job?.stage).toBe("QUEUE_UNAVAILABLE");
+      expect(job?.active_key).toBeNull();
+      expect(job?.finished_at).not.toBeNull();
+    } finally {
+      queueSpy.mockRestore();
+    }
+  });
+
+  it("returns 503 and clears active_key when queue enqueue rejects", async () => {
+    const fixture = await repositoryFixture();
+    const fakeQueue = { add: vi.fn().mockRejectedValue(new Error("ECONNREFUSED redis")) } as unknown as ReturnType<typeof repoAtlasQueue.getRepoAtlasQueue>;
+    const queueSpy = vi.spyOn(repoAtlasQueue, "getRepoAtlasQueue").mockReturnValue(fakeQueue);
+    try {
+      const response = await request(app)
+        .post(`/api/workspaces/${fixture.workspace.id}/github/repositories/${fixture.repository.id}/architecture/generate`)
+        .set("Authorization", `Bearer ${fixture.maintainerToken}`);
+      expect(response.status).toBe(503);
+      expect(response.body.error || response.body.message).toMatch(/queue is unavailable/i);
+
+      const job = await prisma.repo_atlas_jobs.findFirst({ where: { repository_id: fixture.repository.id }, orderBy: { created_at: "desc" } });
+      expect(job?.status).toBe("FAILED");
+      expect(job?.stage).toBe("QUEUE_UNAVAILABLE");
+      expect(job?.active_key).toBeNull();
+      expect(job?.error_message).toContain("ECONNREFUSED redis");
+      expect(job?.finished_at).not.toBeNull();
+    } finally {
+      queueSpy.mockRestore();
+    }
+  });
+
+  it("expires stale QUEUED jobs so they are not returned or reused as active", async () => {
+    const fixture = await repositoryFixture();
+    const staleDate = new Date(Date.now() - 10 * 60 * 1000);
+    const staleJob = await prisma.repo_atlas_jobs.create({
+      data: {
+        repository_id: fixture.repository.id,
+        workspace_id: fixture.workspace.id,
+        requested_by: fixture.maintainer.id,
+        owner_login: fixture.repository.owner_login,
+        repository_name: fixture.repository.name,
+        active_key: `connected:${fixture.repository.id}`,
+        status: "QUEUED",
+        stage: "QUEUED",
+        created_at: staleDate,
+      },
+    });
+
+    const getRes = await request(app)
+      .get(`/api/workspaces/${fixture.workspace.id}/github/repositories/${fixture.repository.id}/architecture`)
+      .set("Authorization", `Bearer ${fixture.maintainerToken}`);
+    expect(getRes.status).toBe(200);
+    expect(getRes.body.job.id).toBe(staleJob.id);
+    expect(getRes.body.job.status).toBe("FAILED");
+    expect(getRes.body.job.stage).toBe("WORKER_UNAVAILABLE");
+    expect(getRes.body.job.finished_at).not.toBeNull();
+
+    const refreshed = await prisma.repo_atlas_jobs.findUnique({ where: { id: staleJob.id } });
+    expect(refreshed?.active_key).toBeNull();
+  });
+
+  it("allows retrying after a failed job when the queue becomes available", async () => {
+    const fixture = await repositoryFixture();
+    await prisma.repo_atlas_jobs.create({
+      data: {
+        repository_id: fixture.repository.id,
+        workspace_id: fixture.workspace.id,
+        requested_by: fixture.maintainer.id,
+        owner_login: fixture.repository.owner_login,
+        repository_name: fixture.repository.name,
+        status: "FAILED",
+        stage: "FAILED",
+        error_message: "Temporary worker failure",
+        finished_at: new Date(),
+      },
+    });
+
+    const fakeQueue = { add: vi.fn().mockResolvedValue({ id: "retry-job" }) } as unknown as ReturnType<typeof repoAtlasQueue.getRepoAtlasQueue>;
+    const queueSpy = vi.spyOn(repoAtlasQueue, "getRepoAtlasQueue").mockReturnValue(fakeQueue);
+    try {
+      const response = await request(app)
+        .post(`/api/workspaces/${fixture.workspace.id}/github/repositories/${fixture.repository.id}/architecture/generate`)
+        .set("Authorization", `Bearer ${fixture.maintainerToken}`);
+      expect(response.status).toBe(202);
+      expect(response.body.reused).toBe(false);
+      expect(response.body.job.status).toBe("QUEUED");
+    } finally {
+      queueSpy.mockRestore();
+    }
   });
 });

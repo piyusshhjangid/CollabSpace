@@ -10,6 +10,16 @@ import ContextExportPanel from "../components/repo-atlas/ContextExportPanel";
 
 const active = (status?: string | null) => status === "QUEUED" || status === "RUNNING";
 
+function failedJobMessage(job: { stage?: string | null; error_message?: string | null }) {
+  if (job.stage === "QUEUE_UNAVAILABLE") {
+    return "Architecture map queue is unavailable. Start Redis and the RepoAtlas worker, then retry.";
+  }
+  if (job.stage === "WORKER_UNAVAILABLE") {
+    return job.error_message || "Architecture map worker did not pick up this job in time. Ensure Redis and the RepoAtlas worker are running, then retry.";
+  }
+  return "Map generation failed. " + (job.error_message || "Try again when the RepoAtlas worker is running.");
+}
+
 function mermaidSource(graph: RepoAtlasGraph) {
   const diagram = graph.diagram;
   if (!diagram) return "flowchart TD";
@@ -149,7 +159,12 @@ export default function RepoAtlasPage() {
     </header>
     {generate.error instanceof Error && <p role="alert" className="atlas-notice">{generate.error.message}</p>}
     {query.isError && <div role="alert" className="atlas-notice">{query.error instanceof Error ? query.error.message : "Map updates could not be loaded."} <button className="underline" disabled={waitSeconds > 0} onClick={() => void query.refetch()}>{waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Retry updates"}</button></div>}
-    {job?.status === "FAILED" && <p role="alert" className="atlas-notice">Map generation failed. {job.error_message || "Try again when the RepoAtlas worker is running."}</p>}
+    {job?.status === "FAILED" && <div role="alert" className="atlas-notice flex flex-wrap items-center justify-between gap-3">
+      <span>{failedJobMessage(job)}</span>
+      <button className="atlas-action" disabled={generate.isPending || active(job.status) || waitSeconds > 0} onClick={() => generate.mutate()}>
+        {generate.isPending ? <Loader2 size={15} className="animate-spin"/> : <RefreshCw size={15}/>} {waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Retry"}
+      </button>
+    </div>}
     {message && <div role="status" className="atlas-notice flex items-center justify-between gap-3">{message}<button onClick={() => setMessage("")} aria-label="Dismiss message"><X size={15}/></button></div>}
     {graph && graph.schemaVersion < 6 && <div className="atlas-notice flex flex-wrap items-center justify-between gap-3">
       <span>This map uses an older snapshot. Regenerate it for detailed connection labels.</span>
