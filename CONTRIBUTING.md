@@ -77,7 +77,7 @@ If a check cannot run because a local service or credential is unavailable, say 
 
 ## Open a pull request
 
-- Open contributor pull requests against `develop`; do not target `main`. Maintainers promote reviewed changes from `develop` to `main) through the release process.
+- Open contributor pull requests against `develop`; do not target `main`. Maintainers promote reviewed changes from `develop` to `main` through the release process.
 - Explain the user problem and the change.
 - Link the issue assigned to you with “Closes #123” when the pull request completes it.
 - Include relevant test results and screenshots for user-interface changes.
