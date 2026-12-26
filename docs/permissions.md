@@ -179,6 +179,11 @@ tests/security/rbac.test.ts
 tests/security/rbac-escalation.test.ts
 tests/security/tenant.test.ts
 tests/security/tokens.test.ts
+tests/security/github-isolation.test.ts
+tests/security/discovery-isolation.test.ts
+tests/security/discovery-detail-isolation.test.ts
+tests/security/ai-isolation.test.ts
+tests/security/realtime-isolation.test.ts
 ```
 
 The matrix should be updated before introducing a new protected action rather than adding arbitrary role checks directly inside route handlers.

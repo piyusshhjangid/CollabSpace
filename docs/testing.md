@@ -58,6 +58,8 @@ The suite clears only `collabspace_test` before each test. It checks that:
 - a workspace member cannot discover or open a repository they have not joined;
 - a contributor cannot approve their own task claim;
 - notifications are private to their recipient and can be marked read;
+- GitHub, RepoAtlas, and AI routes answer a request for another workspace's resource exactly as they answer one for a resource that does not exist;
+- Socket.IO connections cannot join, or receive events from, a workspace the user does not belong to;
 - duplicate GitHub delivery IDs create one activity record, and older GitHub task events cannot overwrite newer state;
 - existing tenant, RBAC, token, onboarding, audit, graph, and task validation tests remain protected.
 

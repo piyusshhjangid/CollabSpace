@@ -87,6 +87,29 @@ The test suite specifically attempts to use:
 
 Cross-tenant requests must never result in a successful resource operation.
 
+## GitHub, RepoAtlas, AI and realtime coverage
+
+| Test file in `tests/security/` | Covers |
+| --- | --- |
+| `github-isolation.test.ts` | Every workspace-scoped GitHub and RepoAtlas route, maintainer and admin boundaries, and mixed parent and child IDs |
+| `discovery-isolation.test.ts` | Discovery, saved issues, notifications, contributor codes and public RepoAtlas maps |
+| `discovery-detail-isolation.test.ts` | The repository connection shown in public issue detail |
+| `ai-isolation.test.ts` | AI analysis, proposals, decisions and cited evidence |
+| `realtime-isolation.test.ts` | Socket.IO sign-in, workspace joins, heartbeats, leaves and event delivery |
+
+For workspace-scoped GitHub, RepoAtlas and AI routes, each cross-tenant request
+is sent twice: once with a real ID from the other tenant and once with a random
+ID. Both must return the same status and body, so a response cannot reveal that
+the resource exists. A rejected request must also change none of the recorded
+rows and make no call to GitHub or the AI provider. Every route has a matching
+request that succeeds, so a wrong URL cannot pass as a rejection.
+
+When you add a route to one of these routers, add it to the route table in the
+matching test file.
+
+The realtime tests replace Redis presence with a stand-in, so they do not cover
+presence storage. None of these tests needs Redis or network access.
+
 Expected failure statuses are:
 
 `400`, `401`, `403`, or `404`
