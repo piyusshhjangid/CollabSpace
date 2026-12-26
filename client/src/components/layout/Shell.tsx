@@ -245,7 +245,7 @@ export default function Shell({ children }: ShellProps) {
       <div className="flex h-screen overflow-hidden">
         <SideBar />
 
-        <div className="flex flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           <TopBar
             isDarkMode={isDarkMode}
             onToggleTheme={toggleTheme}
