@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Code2, Loader2, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { LogoWordmark } from "../Logo";
+import { PixelWindow } from "../layout/PixelPage";
 
 interface GithubOAuthGateProps {
   title: string;
@@ -16,7 +17,7 @@ export default function GithubOAuthGate({ title, description, children }: Github
 
   if (isInitializing) {
     return (
-      <div className="mx-auto flex max-w-xl flex-col items-center justify-center py-20 text-center">
+      <div className="gc-product-loading mx-auto flex max-w-xl flex-col items-center justify-center py-20 text-center">
         <Loader2 className="h-7 w-7 animate-spin text-[#C2410C]" />
         <p className="mt-3 text-sm text-[#6E6254]">Checking GitHub session…</p>
       </div>
@@ -40,16 +41,16 @@ export default function GithubOAuthGate({ title, description, children }: Github
   };
 
   return (
-    <div className="mx-auto max-w-xl py-10">
-      <section className="rounded-2xl border border-[#F1DFBD] bg-white p-8 text-center shadow-sm shadow-[#21180F]/[0.03]">
-        <div className="mx-auto flex justify-center">
+    <div className="gc-oauth-gate mx-auto max-w-3xl py-5">
+      <PixelWindow title="GITHUB CONNECTION" className="text-center">
+        <div className="mx-auto flex justify-center pt-7">
           <LogoWordmark size="md" />
         </div>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-[#21180F]">{title}</h1>
-        <p className="mt-2 text-sm leading-6 text-[#6E6254]">{description}</p>
+        <h2 className="mx-auto mt-4 max-w-xl text-2xl font-bold tracking-tight text-[#17213F]">{title}</h2>
+        <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-[#626b80]">{description}</p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+          <div role="alert" className="mx-auto mt-4 max-w-xl border-2 border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-700">
             {error}
           </div>
         )}
@@ -58,17 +59,17 @@ export default function GithubOAuthGate({ title, description, children }: Github
           type="button"
           onClick={() => void handleConnect()}
           disabled={connecting}
-          className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#C2410C] to-[#F2B600] px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-[#C2410C]/20 transition hover:-translate-y-0.5 hover:shadow-md disabled:opacity-50"
+          className="gc-button gc-button-orange mt-6 mb-7 inline-flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {connecting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Code2 className="h-4 w-4" />}
           <span>Continue with GitHub</span>
         </button>
 
-        <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-[#6E6254]">
+        <p className="mx-auto mb-7 inline-flex items-center gap-1.5 text-xs text-[#626b80]">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
           Public Architecture &amp; Context work without signing in.
         </p>
-      </section>
+      </PixelWindow>
     </div>
   );
 }

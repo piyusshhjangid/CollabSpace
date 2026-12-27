@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { ArrowRight, Compass, Loader2, LogOut, Menu, Network, Star, User, X } from "lucide-react";
+import { NavLink, useLocation } from "react-router-dom";
+import { Loader2, LogOut, Menu, Star, User, X } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { NavItems } from "../../types/navigation";
 import { MascotLogo } from "../Logo";
@@ -17,13 +17,8 @@ const GitHubMark = ({ className }: { className: string }) => (
   </svg>
 );
 
-const primaryNavItems = [
-  { label: "Explore", path: "/", icon: Compass, end: true },
-  { label: "Architecture", path: "/#architecture", icon: Network, end: true },
-  ...NavItems.filter((item) => item.path !== "/").map((item) => ({ ...item, end: false })),
-];
-
 const TopBar: React.FC<TopBarProps> = () => {
+  const { pathname } = useLocation();
   const { user, isAuthenticated, loginWithGithub, connectGithub, logout } = useAuth();
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -98,10 +93,8 @@ const TopBar: React.FC<TopBarProps> = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 shrink-0 bg-[#FFE0CB]/95 px-3 pt-2 backdrop-blur-sm sm:px-5 sm:pt-3">
-      <div className="relative mx-auto flex min-h-[62px] max-w-[1240px] items-center justify-between gap-3 rounded-t-[16px] border-2 border-b-0 border-[#17213F] bg-[#FFF8F0] px-3 shadow-[4px_0_0_#DFA5F5] sm:gap-4 sm:px-5">
-        <div className="absolute left-1/2 top-2 z-10 hidden h-1.5 w-[min(240px,24vw)] -translate-x-1/2 bg-[#9652D6] sm:block" aria-hidden="true" />
-
+    <header className="sticky top-0 z-40 shrink-0 bg-[#FFE0CB]/95 px-3 backdrop-blur-sm sm:px-5">
+      <div className="relative mx-auto flex min-h-[66px] max-w-[1240px] items-center justify-between gap-3 rounded-b-[12px] border-2 border-[#17213F] bg-[#FFF8F0] px-3 shadow-[3px_3px_0_#17213F] sm:gap-4 sm:px-5">
         <div className="flex shrink-0 items-center gap-2.5">
           <button
             type="button"
@@ -124,24 +117,27 @@ const TopBar: React.FC<TopBarProps> = () => {
 
         {/* 4-item navigation */}
         <nav aria-label="Main navigation" className="hidden min-w-0 items-center gap-1 lg:flex">
-          {primaryNavItems.map((item) => {
+          {NavItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
                 key={item.path}
-                end={item.end}
+                end
                 to={item.path}
                 className={({ isActive }) =>
-                  `inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-medium transition-all ${
-                    isActive
-                      ? "bg-[#F7EAFB] font-semibold text-[#734291] ring-1 ring-[#9652D6]/30"
-                      : "text-[#52607E] hover:bg-[#FFF2E7] hover:text-[#17213F]"
-                  }`
+                  {
+                    const active = isActive || (item.path === "/architecture" && /^\/[^/]+\/[^/]+(?:\/tree\/.*)?$/.test(pathname)) || (item.path === "/context" && /^\/[^/]+\/[^/]+\/issues\/\d+$/.test(pathname));
+                    return `inline-flex shrink-0 items-center gap-2 rounded-sm px-3.5 py-2 text-[13px] font-medium transition-all ${
+                      active
+                        ? "bg-[#FFE0CB] font-semibold text-[#A84412] ring-1 ring-[#E9B28B]"
+                        : "text-[#52607E] hover:bg-[#FFF2E7] hover:text-[#17213F]"
+                    }`;
+                  }
                 }
               >
-                {({ isActive }) => (
+                {() => (
                   <>
-                    <Icon size={15} strokeWidth={isActive ? 2.25 : 1.9} />
+                    <Icon size={15} strokeWidth={2} />
                     <span>{item.label}</span>
                   </>
                 )}
@@ -164,9 +160,6 @@ const TopBar: React.FC<TopBarProps> = () => {
             <Star className="h-3.5 w-3.5 fill-[#FF9B16] text-[#17213F]" aria-hidden="true" />
             <span aria-live="polite">{starCount === null ? "…" : starCount.toLocaleString()}</span>
           </a>
-          <Link to="/#repository-search" className="hidden h-9 items-center gap-1.5 border-2 border-[#17213F] bg-[#FF9B16] px-3 text-xs font-bold text-[#17213F] shadow-[2px_2px_0_#17213F] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none xl:inline-flex">
-            Get started <ArrowRight size={14} />
-          </Link>
           {isAuthenticated ? (
             <div ref={accountRef} className="relative">
               <button
@@ -234,18 +227,18 @@ const TopBar: React.FC<TopBarProps> = () => {
           className="mx-auto max-w-[1240px] rounded-b-xl border-2 border-t-0 border-[#17213F] bg-[#FFF8F0] px-4 py-3 shadow-[4px_4px_0_#DFA5F5] lg:hidden"
         >
           <div className="grid grid-cols-2 gap-1.5">
-            {primaryNavItems.map((item) => {
+            {NavItems.map((item) => {
               const Icon = item.icon;
               return (
                 <NavLink
                   key={item.path}
-                  end={item.end}
+                  end
                   to={item.path}
                   onClick={() => setMobileNavOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium transition-colors ${
-                      isActive
-                        ? "bg-[#F7EAFB] font-semibold text-[#734291]"
+                    `flex items-center gap-2 rounded-sm px-3 py-2.5 text-xs font-medium transition-colors ${
+                      isActive || (item.path === "/architecture" && /^\/[^/]+\/[^/]+(?:\/tree\/.*)?$/.test(pathname)) || (item.path === "/context" && /^\/[^/]+\/[^/]+\/issues\/\d+$/.test(pathname))
+                        ? "bg-[#FFE0CB] font-semibold text-[#A84412]"
                         : "text-[#52607E] hover:bg-[#FFF2E7] hover:text-[#17213F]"
                     }`
                   }

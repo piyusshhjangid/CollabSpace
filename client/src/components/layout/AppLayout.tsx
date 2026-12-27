@@ -39,7 +39,7 @@ export default function AppLayout({ children }: { children?: ReactNode }) {
               </a>
             </div>
             <nav className="gc-footer-links" aria-label="Footer navigation">
-              <div><b>EXPLORE</b><Link to="/">Explore repositories</Link><Link to="/#architecture">Architecture</Link><Link to="/context">Context</Link></div>
+              <div><b>EXPLORE</b><Link to="/">Explore repositories</Link><Link to="/architecture">Architecture</Link><Link to="/context">Context</Link></div>
               <div><b>CONTRIBUTE</b><Link to="/issues">Issues</Link><Link to="/profile">Profile</Link></div>
               <div><b>PROJECT</b><a href="https://github.com/piyusshhjangid/CollabSpace" target="_blank" rel="noreferrer"><GitHubMark /> GitHub repository</a><a href="https://github.com/piyusshhjangid/CollabSpace/tree/main/docs" target="_blank" rel="noreferrer">Documentation <ExternalLink size={12} /></a></div>
             </nav>
