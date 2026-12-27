@@ -3,6 +3,7 @@ import { Prisma } from "../generated/client.js";
 import { analyzeRepository } from "../lib/repo-atlas/analyzer.js";
 import { readRepositoryArchive } from "../lib/repo-atlas/archive.js";
 import { enhanceArchitecture } from "../lib/repo-atlas/enhance.js";
+import { fetchGithubRepositoryArchive } from "../lib/repo-atlas/github-archive.js";
 import { isReusableAiEnhancedSnapshot, completedArchitectureStage } from "../lib/repo-atlas/cache.js";
 import { GeminiApiError } from "./gemini.service.js";
 import { getGithubAccessToken } from "./github-oauth.service.js";
@@ -79,8 +80,7 @@ async function resolveRepository(job: DurableRepoAtlasJob) {
 async function analyzeFiles(job: DurableRepoAtlasJob, checkpoint: Checkpoint) {
   if (!checkpoint.commitSha) throw new Error("ARCHITECTURE_CHECKPOINT_MISSING_COMMIT");
   const token = await tokenFor(job);
-  const path = `/repos/${encodeURIComponent(job.owner_login)}/${encodeURIComponent(job.repository_name)}/tarball/${encodeURIComponent(checkpoint.commitSha)}`;
-  const archive = await githubRequest(path, token, 20_000);
+  const archive = await fetchGithubRepositoryArchive({ owner: job.owner_login, repository: job.repository_name, commitSha: checkpoint.commitSha, ...(token ? { token } : {}), timeoutMs: 20_000 });
   const size = Number(archive.headers.get("content-length") || "0");
   if (Number.isFinite(size) && size > 25 * 1024 * 1024) throw new Error("Repository archive exceeds the 25 MB download limit.");
   if (!archive.body) throw new Error("GitHub returned an empty repository archive.");
