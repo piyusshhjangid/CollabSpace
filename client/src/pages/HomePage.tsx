@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowDownRight, ArrowRight, Braces, Check, Code2, Compass, FileCode2,
-  FolderTree, GitBranch, ListChecks, Network, Rocket, Search, Sparkles,
+  ArrowDownRight, ArrowRight, Braces, Check, Code2, FileCode2,
+  FolderTree, GitBranch, ListChecks, Network, Search, Sparkles,
   UserRound,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
@@ -53,7 +53,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="gc-universe mx-auto max-w-[1240px] pb-20 pt-3 sm:pt-7">
+    <div className="gc-universe mx-auto max-w-[1240px] pb-12 pt-3 sm:pt-7">
       <section className="gc-hero gc-window relative overflow-hidden" aria-labelledby="hero-title">
         <div className="gc-window-bar" aria-hidden="true"><i /><i /><i /><span>GITCOLLAB.EXE — REPOSITORY EXPLORER</span><span className="gc-window-branch">● ● ●</span></div>
         <div className="gc-hero-grid">
@@ -106,26 +106,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="architecture" className="gc-feature-story gc-story-architecture" aria-labelledby="architecture-title">
-        <div className="gc-story-copy"><p className="gc-kicker">01 / REPOSITORY PLANET</p><h2 id="architecture-title" className="gc-heading">See the bigger picture.</h2><p>Explore repository structures and see how different parts of a codebase fit together.</p><Link to="/architecture" className="gc-button gc-button-navy">Explore Architecture <ArrowRight size={16} /></Link></div>
-        <div className="gc-story-visual gc-architecture-visual" aria-hidden="true"><div className="gc-arch-window"><div className="gc-art-title"><i /><i /><i /><b>repository.map</b></div><div className="gc-map-root"><FolderTree size={25} /></div><div className="gc-map-branch gc-map-left"><span /><span /><span /></div><div className="gc-map-branch gc-map-right"><span /><span /><span /></div><div className="gc-map-node gc-node-a">src</div><div className="gc-map-node gc-node-b">app</div><div className="gc-map-node gc-node-c">docs</div><div className="gc-map-node gc-node-d">tests</div><div className="gc-map-node gc-node-e">lib</div><div className="gc-map-node gc-node-f">routes</div></div><div className="gc-story-star">✦</div></div>
-      </section>
-
-      <section className="gc-feature-story gc-story-context" aria-labelledby="context-title">
-        <div className="gc-story-visual gc-context-visual" aria-hidden="true"><div className="gc-context-screen"><div className="gc-art-title"><i /><i /><i /><b>issue-context.md</b></div><div className="gc-context-lines"><span /><span /><span /><span /><span /></div><div className="gc-context-braces">&lt; / &gt;</div><div className="gc-context-file"><FileCode2 size={16} /> relevant files</div></div><span className="gc-context-spark">✧</span></div>
-        <div className="gc-story-copy"><p className="gc-kicker">02 / CODE OBSERVATORY</p><h2 id="context-title" className="gc-heading">Code is more than text.</h2><p>Understand public GitHub issues alongside repository context, relevant modules, and starting-point files.</p><Link to="/context" className="gc-button gc-button-navy">Explore Context <ArrowRight size={16} /></Link></div>
-      </section>
-
-      <section className="gc-opportunity-row">
-        <article className="gc-opportunity-card gc-opportunity-issues"><div className="gc-opportunity-icon"><ListChecks size={25} /></div><p className="gc-kicker">03 / OPPORTUNITY STATION</p><h2 className="gc-heading">Your next contribution starts here.</h2><p>Discover potential open-source contribution opportunities through GitHub issues.</p><Link to="/issues" className="gc-button gc-button-orange">Explore Issues <ArrowRight size={16} /></Link><Rocket className="gc-opportunity-decoration" size={62} aria-hidden="true" /></article>
-        <article className="gc-opportunity-card gc-opportunity-profile"><div className="gc-opportunity-icon"><UserRound size={25} /></div><p className="gc-kicker">04 / DEVELOPER IDENTITY</p><h2 className="gc-heading">Understand your developer journey.</h2><p>Explore your developer strengths and contribution-related insights.</p><Link to="/profile" className="gc-button gc-button-navy">Explore Profile <ArrowRight size={16} /></Link><Compass className="gc-opportunity-decoration" size={62} aria-hidden="true" /></article>
-      </section>
-
-      <section className="gc-how" aria-labelledby="how-title"><div className="gc-section-heading"><div><p className="gc-kicker">A FOUR-STEP ADVENTURE</p><h2 id="how-title" className="gc-heading">Find your way in.</h2></div><p>Start with a repository. Follow the trail from understanding to contribution.</p></div><div className="gc-steps">
-        {[{ icon: Search, title: "Explore", text: "Find a public repository." }, { icon: FolderTree, title: "Understand", text: "See its structure and context." }, { icon: ListChecks, title: "Discover", text: "Browse potential issues." }, { icon: Braces, title: "Contribute", text: "Build and learn in open source." }].map(({ icon: Icon, title, text }, index) => <article className="gc-step" key={title}><span className="gc-step-icon"><Icon size={21} /></span><span className="gc-step-count">STEP 0{index + 1}</span><h3>{title}</h3><p>{text}</p>{index < 3 && <span className="gc-step-path" aria-hidden="true">········›</span>}</article>)}
-      </div></section>
-
-      <section className="gc-final-cta"><div className="gc-cta-copy"><p className="gc-kicker">YOUR NEXT QUEST AWAITS</p><h2 className="gc-display">READY TO EXPLORE<br />THE CODE <span>UNIVERSE?</span></h2><p>Start exploring repositories, discover opportunities and become part of open source.</p><div className="mt-6 flex flex-wrap gap-3"><Link to="/architecture" className="gc-button gc-button-orange">Explore Architecture <ArrowRight size={16} /></Link>{!isAuthenticated && <button onClick={() => void handleConnect()} disabled={connecting} type="button" className="gc-button gc-button-light"><Code2 size={16} />{connecting ? "Connecting…" : "Sign in with GitHub"}</button>}</div>{authError && <p role="alert" className="mt-3 text-sm text-rose-700">{authError}</p>}</div><div className="gc-cta-mascot"><span className="gc-cta-star gc-cta-star-a">✦</span><span className="gc-cta-star gc-cta-star-b">✧</span><div><img src="/brand/gitcollab-mascot.png" alt="GitCollab cat mascot waving hello" /></div><span className="gc-cta-orbit" /></div></section>
     </div>
   );
 }

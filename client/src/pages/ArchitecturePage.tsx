@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, FolderTree, GitBranch, Network, Search, Workflow } from "lucide-react";
+import { ArrowRight, GitBranch, Search } from "lucide-react";
 import { PixelPage, PixelWindow } from "../components/layout/PixelPage";
 import { parseGithubInput, targetToAppPath } from "../lib/repoRoute";
 
@@ -54,26 +54,6 @@ export default function ArchitecturePage() {
         </div>
       </PixelWindow>
 
-      <section className="gc-architecture-workspace" aria-labelledby="architecture-workspace-title">
-        <div className="gc-workspace-heading">
-          <div><p className="gc-kicker">YOUR WORKSPACE</p><h2 id="architecture-workspace-title">Choose a repository to begin.</h2></div>
-          <span className="gc-public-badge"><i />PUBLIC REPOSITORIES</span>
-        </div>
-        <div className="gc-architecture-empty">
-          <div className="gc-architecture-empty-art" aria-hidden="true"><div><Network size={32} /><span /><span /><span /><span /></div></div>
-          <div className="gc-architecture-empty-copy">
-            <p className="gc-kicker">NO REPOSITORY SELECTED</p>
-            <h3>Your map will appear here.</h3>
-            <p>Enter a repository above to open its real architecture view. Generated maps use repository source files and include a commit reference so you can verify the result.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="gc-architecture-capabilities" aria-label="What the architecture view contains">
-        <article><span><FolderTree size={19} /></span><h3>File structure</h3><p>Explore mapped source files and repository entry points.</p></article>
-        <article><span><Workflow size={19} /></span><h3>Connections</h3><p>Inspect relationships and the source evidence behind them.</p></article>
-        <article><span><GitBranch size={19} /></span><h3>Commit context</h3><p>Review the commit used for a snapshot and export the diagram.</p></article>
-      </section>
     </PixelPage>
   );
 }
