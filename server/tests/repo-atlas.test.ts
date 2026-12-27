@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
 import { prisma } from "./setup.js";
@@ -46,11 +46,16 @@ describe("RepoAtlas API access boundaries", () => {
 
   it("serves only a stored public snapshot from the public route", async () => {
     const fixture = await repositoryFixture();
+    const githubFetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ private: false, default_branch: "main" }), { status: 200, headers: { "content-type": "application/json" } }));
     const graph = { schemaVersion: 2, overview: "Fixture map", nodes: [], edges: [], externalDependencies: [], warnings: [], stats: { filesAnalyzed: 0, filesSkipped: 0, importCount: 0, truncated: false } };
-    await prisma.repo_atlas_snapshots.create({ data: { owner_login: "public-owner", repository_name: "sample", commit_sha: "a".repeat(40), graph, warnings: [] } });
-    const response = await request(app).get("/api/github/public/public-owner/sample/architecture").set("Authorization", `Bearer ${fixture.maintainerToken}`);
-    expect(response.status).toBe(200);
-    expect(response.body.snapshot.graph.overview).toBe("Fixture map");
+    try {
+      await prisma.repo_atlas_snapshots.create({ data: { owner_login: "public-owner", repository_name: "sample", branch_name: "main", commit_sha: "a".repeat(40), graph, warnings: [] } });
+      const response = await request(app).get("/api/github/public/public-owner/sample/architecture").set("Authorization", `Bearer ${fixture.maintainerToken}`);
+      expect(response.status).toBe(200);
+      expect(response.body.snapshot.graph.overview).toBe("Fixture map");
+    } finally {
+      githubFetch.mockRestore();
+    }
   });
 
   it("rejects malformed public repository names", async () => {
@@ -75,3 +80,4 @@ describe("RepoAtlas API access boundaries", () => {
     expect(privateExport.status).toBe(403);
   });
 });
+
