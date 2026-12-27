@@ -13,6 +13,17 @@ function apiKey() {
   return value;
 }
 
+function transportError(error: unknown) {
+  const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+  const cause = error && typeof error === "object" && "cause" in error ? error.cause : undefined;
+  const causeName = cause instanceof Error ? cause.name : undefined;
+  const rawCode = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined;
+  const causeCode = typeof rawCode === "string" && /^[A-Z0-9_]+$/.test(rawCode) ? rawCode : undefined;
+  // Log only transport classification fields. Never log the request, headers, or API key.
+  console.warn("Gemini transport request failed", { kind: timedOut ? "timeout" : "unreachable", causeName, causeCode });
+  return new GeminiApiError(timedOut ? "Gemini request timed out." : "Gemini provider was unreachable.", undefined, true);
+}
+
 export function geminiModel() {
   apiKey();
   const model = process.env.GEMINI_MODEL?.trim();
@@ -46,7 +57,7 @@ async function post(model: string, method: string, body: unknown, timeoutMs: num
     } catch (error) {
       if (error instanceof GeminiApiError) throw error;
       if (attempt + 1 < attempts) continue;
-      throw new GeminiApiError("Gemini request timed out or the provider was unreachable.", undefined, true);
+      throw transportError(error);
     }
   }
   throw new GeminiApiError("Gemini request failed.", undefined, true);

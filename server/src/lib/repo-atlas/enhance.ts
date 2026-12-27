@@ -37,7 +37,7 @@ export async function enhanceArchitecture(graph: ArchitectureGraph, evidence: { 
   let raw: string;
   try {
     // PostgreSQL job leases own Architecture retries; issue one provider request per bounded processing step.
-    raw = await generateGeminiContent({ prompt: `Return only a JSON object matching the requested schema.\n${prompt}`, temperature: 0.1, maxOutputTokens: 1800, timeoutMs: 12_000, maxAttempts: 1 });
+    raw = await generateGeminiContent({ prompt: `Return only a JSON object matching the requested schema.\n${prompt}`, temperature: 0.1, maxOutputTokens: 1800, timeoutMs: 25_000, maxAttempts: 1 });
   } catch (error) { throw error instanceof GeminiApiError ? error : new GeminiApiError("Gemini Architecture is temporarily unavailable.", undefined, true); }
 
   try {

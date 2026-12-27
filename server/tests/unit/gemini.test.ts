@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { embedGeminiContents, generateGeminiContent, GeminiApiError } from "../../src/services/gemini.service.js";
 import { embedKnowledgeTexts, knowledgeEmbeddingsEnabled } from "../../src/lib/knowledge-embeddings.js";
 
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe("central Gemini API service", () => {
   it("routes every active AI feature through the centralized service", async () => {
@@ -66,6 +66,36 @@ describe("central Gemini API service", () => {
     vi.stubGlobal("fetch", fetchMock);
     await expect(generateGeminiContent({ prompt: "x", temperature: 0, maxOutputTokens: 10 })).rejects.toThrow("timed out");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps Architecture provider requests bounded to one 25-second attempt and logs only safe transport details", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "secret-must-not-be-logged"); vi.stubEnv("GEMINI_MODEL", "gemini-test-flash");
+    const fetchMock = vi.fn(async () => { throw new DOMException("timed out", "TimeoutError"); });
+    vi.stubGlobal("fetch", fetchMock);
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+
+    await expect(generateGeminiContent({ prompt: "architecture", temperature: 0, maxOutputTokens: 1800, timeoutMs: 25_000, maxAttempts: 1 }))
+      .rejects.toMatchObject({ message: "Gemini request timed out.", retryable: true });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(timeout).toHaveBeenCalledWith(25_000);
+    expect(warning).toHaveBeenCalledWith("Gemini transport request failed", { kind: "timeout", causeName: undefined, causeCode: undefined });
+    expect(JSON.stringify(warning.mock.calls)).not.toContain("secret-must-not-be-logged");
+  });
+
+  it("distinguishes provider connection failures and logs only the safe socket error code", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "secret-must-not-be-logged"); vi.stubEnv("GEMINI_MODEL", "gemini-test-flash");
+    const cause = Object.assign(new Error("sensitive transport detail"), { code: "ENOTFOUND" });
+    vi.stubGlobal("fetch", vi.fn(async () => { throw Object.assign(new TypeError("fetch failed"), { cause }); }));
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(generateGeminiContent({ prompt: "architecture", temperature: 0, maxOutputTokens: 1800, maxAttempts: 1 }))
+      .rejects.toMatchObject({ message: "Gemini provider was unreachable.", retryable: true });
+
+    expect(warning).toHaveBeenCalledWith("Gemini transport request failed", { kind: "unreachable", causeName: "Error", causeCode: "ENOTFOUND" });
+    expect(JSON.stringify(warning.mock.calls)).not.toContain("secret-must-not-be-logged");
+    expect(JSON.stringify(warning.mock.calls)).not.toContain("sensitive transport detail");
   });
 
   it("rejects malformed generation responses", async () => {
