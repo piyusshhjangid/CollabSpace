@@ -31,6 +31,33 @@ describe("PostgreSQL-backed Architecture jobs", () => {
     expect(await claimRepoAtlasStep(job.id, "runner-c")).toBeNull();
   });
 
+  it("keeps a retried Gemini step on the AI stage", async () => {
+    const job = await durableJob({
+      status: "QUEUED",
+      stage: "AI_RETRYING",
+      commit_sha: "a".repeat(40),
+      checkpoint: { phase: "ENHANCE", commitSha: "a".repeat(40), graph, evidence: { manifests: [] } },
+      attempt_count: 1,
+      retry_limit: 4,
+    });
+    const claim = await claimRepoAtlasStep(job.id, "api-runner");
+    expect(claim?.stage).toBe("ENHANCING_AI");
+    expect(claim?.attempt_count).toBe(2);
+  });
+
+  it("honors a Gemini 503 Retry-After while keeping the AI checkpoint queued", async () => {
+    const job = await durableJob({ status: "RUNNING", stage: "ENHANCING_AI", commit_sha: "b".repeat(40), checkpoint: { phase: "ENHANCE", commitSha: "b".repeat(40), graph, evidence: { manifests: [] } }, retry_limit: 4 });
+    const claim = await claimRepoAtlasStep(job.id, "api-runner");
+    expect(claim).not.toBeNull();
+    const before = Date.now();
+    expect(await failRepoAtlasStep(claim!, new Error("Gemini request failed (HTTP 503)."), true, 45_000)).toBe(true);
+    const stored = await prisma.repo_atlas_jobs.findUniqueOrThrow({ where: { id: job.id } });
+    expect(stored.status).toBe("QUEUED");
+    expect(stored.stage).toBe("AI_RETRYING");
+    expect(stored.next_retry_at?.getTime()).toBeGreaterThanOrEqual(before + 45_000);
+    expect(stored.checkpoint).toMatchObject({ phase: "ENHANCE", commitSha: "b".repeat(40) });
+  });
+
   it("adopts a queued legacy job in place and prevents the Redis worker from claiming it afterward", async () => {
     const job = await durableJob({ processing_mode: "LEGACY_REDIS", stage: "QUEUED" });
     const claim = await claimRepoAtlasStep(job.id, "api-runner");
@@ -87,6 +114,7 @@ describe("PostgreSQL-backed Architecture jobs", () => {
     const input = { userId: null, rateLimitKey: `ip:${randomUUID()}`, owner: "durable-test-owner", name: `repo-${randomUUID().slice(0, 8)}`, branch: "main", idempotencyKey: requestKey, since: new Date(Date.now() - 60_000), limit: 5 };
     const first = await createPublicJobUnderLimit(input);
     expect(first.job).not.toBeNull();
+    expect(first.job?.retry_limit).toBe(4);
     await prisma.repo_atlas_jobs.update({ where: { id: first.job!.id }, data: { status: "COMPLETED", active_key: null, finished_at: new Date() } });
     const duplicate = await createPublicJobUnderLimit(input);
     expect(duplicate.job?.id).toBe(first.job?.id);

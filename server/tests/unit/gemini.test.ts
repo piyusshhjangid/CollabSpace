@@ -44,6 +44,13 @@ describe("central Gemini API service", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("preserves the provider Retry-After hint for a transient HTTP 503", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-key"); vi.stubEnv("GEMINI_MODEL", "gemini-test-flash");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("overloaded", { status: 503, headers: { "retry-after": "45" } })));
+    await expect(generateGeminiContent({ prompt: "x", temperature: 0, maxOutputTokens: 10, maxAttempts: 1 }))
+      .rejects.toMatchObject({ status: 503, retryable: true, retryAfterMs: 45_000 });
+  });
+
   it("retries one transient server error, then reports the provider failure", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key"); vi.stubEnv("GEMINI_MODEL", "gemini-test-flash");
     const fetchMock = vi.fn(async () => new Response("unavailable", { status: 503 }));

@@ -24,6 +24,15 @@ function transportError(error: unknown) {
   return new GeminiApiError(timedOut ? "Gemini request timed out." : "Gemini provider was unreachable.", undefined, true);
 }
 
+function retryAfterMs(response: Response) {
+  const value = response.headers.get("retry-after");
+  if (!value) return 0;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds > 0) return seconds * 1000;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? Math.max(0, timestamp - Date.now()) : 0;
+}
+
 export function geminiModel() {
   apiKey();
   const model = process.env.GEMINI_MODEL?.trim();
@@ -44,13 +53,12 @@ async function post(model: string, method: string, body: unknown, timeoutMs: num
         redirect: "error",
       });
       if (response.status === 429) {
-        const seconds = Number(response.headers.get("retry-after"));
-        throw new GeminiApiError("Gemini quota or rate limit was reached (HTTP 429).", 429, true, seconds > 0 ? seconds * 1000 : 0);
+        throw new GeminiApiError("Gemini quota or rate limit was reached (HTTP 429).", 429, true, retryAfterMs(response));
       }
       if (!response.ok) {
         const retryable = response.status === 408 || response.status >= 500;
         if (retryable && attempt + 1 < attempts) continue;
-        throw new GeminiApiError(`Gemini request failed (HTTP ${response.status}).`, response.status, retryable);
+        throw new GeminiApiError(`Gemini request failed (HTTP ${response.status}).`, response.status, retryable, retryAfterMs(response));
       }
       try { return await response.json() as unknown; }
       catch { throw new GeminiApiError("Gemini returned malformed JSON."); }

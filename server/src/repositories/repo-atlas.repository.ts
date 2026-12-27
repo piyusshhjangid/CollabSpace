@@ -2,6 +2,7 @@ import { prisma } from "../db/prisma.js";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "../generated/client.js";
 import type { ArchitectureGraph } from "../lib/repo-atlas/types.js";
+import { repoAtlasRetryDelayMs } from "../lib/repo-atlas/retry-policy.js";
 
 export type DurableRepoAtlasJob = {
   id: string;
@@ -69,7 +70,7 @@ export async function activePublicJob(owner: string, name: string, branch?: stri
 }
 
 export async function createConnectedJob(input: { repositoryId: string; workspaceId: string; userId: string; owner: string; name: string; branch?: string | null; geminiConsent: boolean; idempotencyKey?: string | null }) {
-  return prisma.repo_atlas_jobs.create({ data: { active_key: `connected:${input.repositoryId}`, processing_mode: "POSTGRES", repository_id: input.repositoryId, workspace_id: input.workspaceId, requested_by: input.userId, owner_login: input.owner, repository_name: input.name, branch_name: input.branch ?? null, gemini_consent: input.geminiConsent, idempotency_key: input.idempotencyKey ?? null } });
+  return prisma.repo_atlas_jobs.create({ data: { active_key: `connected:${input.repositoryId}`, processing_mode: "POSTGRES", repository_id: input.repositoryId, workspace_id: input.workspaceId, requested_by: input.userId, owner_login: input.owner, repository_name: input.name, branch_name: input.branch ?? null, gemini_consent: input.geminiConsent, idempotency_key: input.idempotencyKey ?? null, retry_limit: 4 } });
 }
 
 export async function createPublicJobUnderLimit(input: { userId: string | null; rateLimitKey: string; owner: string; name: string; branch?: string | null; idempotencyKey?: string | null; since: Date; limit: number }) {
@@ -95,7 +96,7 @@ export async function createPublicJobUnderLimit(input: { userId: string | null; 
       const globalRecentCount = await tx.repo_atlas_jobs.count({ where: { repository_id: null, requested_by: null, created_at: { gte: input.since } } });
       if (globalRecentCount >= input.limit * 6) return { job: null, reused: false, rateLimited: true };
     }
-    const job = await tx.repo_atlas_jobs.create({ data: { active_key: activeKey, processing_mode: "POSTGRES", branch_name: input.branch ?? null, idempotency_key: input.idempotencyKey ?? null, gemini_consent: true, requested_by: input.userId, owner_login: input.owner, repository_name: input.name } });
+    const job = await tx.repo_atlas_jobs.create({ data: { active_key: activeKey, processing_mode: "POSTGRES", branch_name: input.branch ?? null, idempotency_key: input.idempotencyKey ?? null, gemini_consent: true, requested_by: input.userId, owner_login: input.owner, repository_name: input.name, retry_limit: 4 } });
     return { job, reused: false, rateLimited: false };
   });
 }
@@ -123,8 +124,8 @@ export async function claimRepoAtlasStep(jobId: string, owner: string): Promise<
       FOR UPDATE SKIP LOCKED`;
     const job = rows[0];
     if (!job) return null;
-    if (job.attempt_count >= job.retry_limit && job.stage !== "ENHANCING_AI") {
-      await tx.repo_atlas_jobs.updateMany({ where: { id: job.id, status: "RUNNING" }, data: { status: "FAILED", stage: "FAILED", error_message: "Processing lease expired after the retry limit.", active_key: null, finished_at: new Date(), lease_owner: null, lease_token: null, lease_expires_at: null } });
+    if (job.attempt_count >= job.retry_limit && !["ENHANCING_AI", "AI_RETRYING"].includes(job.stage)) {
+      await tx.repo_atlas_jobs.updateMany({ where: { id: job.id, status: job.status }, data: { status: "FAILED", stage: "FAILED", error_message: "Processing lease expired after the retry limit.", active_key: null, finished_at: new Date(), lease_owner: null, lease_token: null, lease_expires_at: null } });
       return null;
     }
 
@@ -138,7 +139,7 @@ export async function claimRepoAtlasStep(jobId: string, owner: string): Promise<
 
     const token = randomUUID();
     const claimed = await tx.$queryRaw<Array<DurableRepoAtlasJob>>`UPDATE "repo_atlas_jobs"
-      SET "processing_mode" = 'POSTGRES', "status" = 'RUNNING', "stage" = CASE WHEN "stage" IN ('AI_RETRYING', 'QUEUED', 'FETCHING_REPOSITORY') THEN 'FETCHING_REPOSITORY' ELSE "stage" END,
+      SET "processing_mode" = 'POSTGRES', "status" = 'RUNNING', "stage" = CASE WHEN "stage" = 'AI_RETRYING' THEN 'ENHANCING_AI' WHEN "stage" IN ('QUEUED', 'FETCHING_REPOSITORY') THEN 'FETCHING_REPOSITORY' ELSE "stage" END,
           "lease_owner" = ${owner}, "lease_token" = ${token}::uuid,
           "lease_expires_at" = now() + interval '60 seconds',
           "attempt_count" = CASE WHEN "attempt_count" >= "retry_limit" THEN "attempt_count" ELSE "attempt_count" + 1 END,
@@ -180,11 +181,12 @@ export async function saveRepoAtlasStep(job: DurableRepoAtlasJob, data: { stage:
 
 export async function failRepoAtlasStep(job: DurableRepoAtlasJob, error: unknown, retryable: boolean, retryAfterMs = 0) {
   const message = error instanceof Error ? error.message.slice(0, 500) : "ARCHITECTURE_STEP_FAILED";
+  const aiEnhancement = job.stage === "ENHANCING_AI" || job.stage === "AI_RETRYING";
   const exhausted = !retryable || job.attempt_count >= job.retry_limit;
-  const backoff = Math.max(retryAfterMs, Math.min(60_000, 1_000 * 2 ** Math.max(0, job.attempt_count - 1)));
+  const backoff = repoAtlasRetryDelayMs(job.stage, job.attempt_count, retryAfterMs);
   const updated = await prisma.repo_atlas_jobs.updateMany({
     where: { id: job.id, lease_token: job.lease_token, status: "RUNNING", lease_expires_at: { gt: new Date() } },
-    data: { status: exhausted ? "FAILED" : "QUEUED", stage: exhausted ? (job.stage === "ENHANCING_AI" ? "AI_FAILED" : "FAILED") : (job.stage === "ENHANCING_AI" ? "AI_RETRYING" : "RETRYING"), error_message: exhausted ? message : null, ...(exhausted ? { active_key: null, checkpoint: Prisma.DbNull } : {}), finished_at: exhausted ? new Date() : null, next_retry_at: exhausted ? null : new Date(Date.now() + backoff), lease_owner: null, lease_token: null, lease_expires_at: null },
+    data: { status: exhausted ? "FAILED" : "QUEUED", stage: exhausted ? (aiEnhancement ? "AI_FAILED" : "FAILED") : (aiEnhancement ? "AI_RETRYING" : "RETRYING"), error_message: exhausted ? message : null, ...(exhausted ? { active_key: null, checkpoint: Prisma.DbNull } : {}), finished_at: exhausted ? new Date() : null, next_retry_at: exhausted ? null : new Date(Date.now() + backoff), lease_owner: null, lease_token: null, lease_expires_at: null },
   });
   return updated.count === 1;
 }
@@ -210,7 +212,7 @@ export async function completeDurableRepoAtlasStep(job: DurableRepoAtlasJob, inp
   });
   if (result.rerun && job.repository_id && job.workspace_id && job.requested_by) {
     try {
-      await prisma.repo_atlas_jobs.create({ data: { active_key: `connected:${job.repository_id}`, processing_mode: "POSTGRES", repository_id: job.repository_id, workspace_id: job.workspace_id, requested_by: job.requested_by, owner_login: job.owner_login, repository_name: job.repository_name, gemini_consent: false } });
+      await prisma.repo_atlas_jobs.create({ data: { active_key: `connected:${job.repository_id}`, processing_mode: "POSTGRES", repository_id: job.repository_id, workspace_id: job.workspace_id, requested_by: job.requested_by, owner_login: job.owner_login, repository_name: job.repository_name, gemini_consent: false, retry_limit: 4 } });
     } catch (error) {
       if (!(error && typeof error === "object" && "code" in error && error.code === "P2002")) throw error;
     }
