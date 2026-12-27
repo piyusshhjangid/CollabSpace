@@ -83,7 +83,7 @@ export default function RepoAtlasPage() {
   const processingMode = job?.processing_mode;
   const pollingStopped = pollingStoppedForJob === jobId;
   useEffect(() => {
-    if (!jobId || !jobIsActive || processingMode === "LEGACY_REDIS") return;
+    if (!jobId || !jobIsActive) return;
     let cancelled = false;
     let attempt = 0;
     const startedAt = Date.now();
@@ -201,10 +201,8 @@ export default function RepoAtlasPage() {
       </label>
       {!geminiConsent && <p className="mt-2">Without this choice, Architecture uses local static analysis and sends no private repository content to Gemini.</p>}
     </div>}
-    <p className="atlas-notice">Free-tier processing has cold starts and quota limits. Each run is bounded to a 25 MB archive, 250 source files, and 40 KB per file; processing resumes in short requests.</p>
-    {job?.processing_mode === "LEGACY_REDIS" && active(job.status) && <p role="status" className="atlas-notice">This job was queued before PostgreSQL processing was enabled. It remains preserved for the legacy worker and will not be duplicated.</p>}
     {job?.status === "FAILED" && <p role="alert" className="atlas-notice">{job.stage === "AI_FAILED" ? "AI enhancement failed after retries. A static fallback may still be available below." : "Architecture analysis failed."} {job.error_message || "Try again later."}</p>}
-    {active(job?.status) && job?.processing_mode !== "LEGACY_REDIS" && <p role="status" className="atlas-notice">{job?.stage === "ENHANCING_AI" || job?.stage === "AI_RETRYING" ? "Applying Gemini enhancement in a bounded step…" : "Preparing the static architecture in a bounded step…"}</p>}
+    {active(job?.status) && <p role="status" className="atlas-notice">{job?.processing_mode === "LEGACY_REDIS" ? "Resuming this saved job with the current processor…" : job?.stage === "ENHANCING_AI" || job?.stage === "AI_RETRYING" ? "Applying Gemini enhancement in a bounded step…" : "Preparing the static architecture in a bounded step…"}</p>}
     {pollingStopped && active(job?.status) && <p role="status" className="atlas-notice">Automatic processing paused after five minutes. Your job is saved and can resume safely. <button className="underline" onClick={() => { setPollingStoppedForJob(null); setResumePolling((value) => value + 1); }}>Resume processing</button></p>}
     {snapshot && snapshot.analysis_mode === "AI_ENHANCED" && <p role="status" className="atlas-notice">AI-enhanced Architecture is ready.</p>}
     {snapshot && snapshot.analysis_mode === "STATIC_FALLBACK" && <p role="status" className="atlas-notice">Static fallback Architecture is ready; Gemini enhancement was unavailable. This result is not AI-enhanced.</p>}

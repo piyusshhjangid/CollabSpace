@@ -14,6 +14,7 @@ export type DurableRepoAtlasJob = {
   commit_sha: string | null;
   stage: string;
   status: string;
+  processing_mode: string;
   gemini_consent: boolean;
   checkpoint: unknown;
   attempt_count: number;
@@ -103,14 +104,21 @@ export async function claimRepoAtlasStep(jobId: string, owner: string): Promise<
   return prisma.$transaction(async (tx) => {
     const rows = await tx.$queryRaw<Array<{
       id: string; repository_id: string | null; workspace_id: string | null; requested_by: string | null;
-      owner_login: string; repository_name: string; branch_name: string | null; commit_sha: string | null;
+      owner_login: string; repository_name: string; branch_name: string | null; commit_sha: string | null; processing_mode: string;
       stage: string; status: string; gemini_consent: boolean; checkpoint: unknown; attempt_count: number;
       retry_limit: number; next_retry_at: Date | null;
     }>>`SELECT "id", "repository_id", "workspace_id", "requested_by", "owner_login", "repository_name",
-      "branch_name", "commit_sha", "stage", "status", "gemini_consent", "checkpoint", "attempt_count",
+      "branch_name", "commit_sha", "processing_mode", "stage", "status", "gemini_consent", "checkpoint", "attempt_count",
       "retry_limit", "next_retry_at" FROM "repo_atlas_jobs"
-      WHERE "id" = ${jobId}::uuid AND "processing_mode" = 'POSTGRES'
-        AND ("status" = 'QUEUED' OR ("status" = 'RUNNING' AND "lease_expires_at" <= now()))
+      WHERE "id" = ${jobId}::uuid
+        AND (
+          ("processing_mode" = 'POSTGRES' AND ("status" = 'QUEUED' OR ("status" = 'RUNNING' AND "lease_expires_at" <= now())))
+          OR ("processing_mode" = 'LEGACY_REDIS' AND "status" = 'QUEUED')
+          OR ("processing_mode" = 'LEGACY_REDIS' AND "status" = 'RUNNING' AND (
+            ("lease_owner" = 'repo-atlas-redis-worker' AND "lease_expires_at" <= now())
+            OR ("lease_owner" IS NULL AND "lease_expires_at" IS NULL AND "updated_at" <= now() - interval '5 minutes')
+          ))
+        )
         AND ("next_retry_at" IS NULL OR "next_retry_at" <= now())
       FOR UPDATE SKIP LOCKED`;
     const job = rows[0];
@@ -130,17 +138,25 @@ export async function claimRepoAtlasStep(jobId: string, owner: string): Promise<
 
     const token = randomUUID();
     const claimed = await tx.$queryRaw<Array<DurableRepoAtlasJob>>`UPDATE "repo_atlas_jobs"
-      SET "status" = 'RUNNING', "stage" = CASE WHEN "stage" = 'AI_RETRYING' THEN 'ENHANCING_AI' ELSE "stage" END,
+      SET "processing_mode" = 'POSTGRES', "status" = 'RUNNING', "stage" = CASE WHEN "stage" IN ('AI_RETRYING', 'QUEUED', 'FETCHING_REPOSITORY') THEN 'FETCHING_REPOSITORY' ELSE "stage" END,
           "lease_owner" = ${owner}, "lease_token" = ${token}::uuid,
           "lease_expires_at" = now() + interval '60 seconds',
           "attempt_count" = CASE WHEN "attempt_count" >= "retry_limit" THEN "attempt_count" ELSE "attempt_count" + 1 END,
           "updated_at" = now()
       WHERE "id" = ${job.id}::uuid
       RETURNING "id", "repository_id", "workspace_id", "requested_by", "owner_login", "repository_name",
-        "branch_name", "commit_sha", "stage", "status", "gemini_consent", "checkpoint", "attempt_count",
+        "branch_name", "commit_sha", "processing_mode", "stage", "status", "gemini_consent", "checkpoint", "attempt_count",
         "retry_limit", "lease_token"`;
     return claimed[0] ?? null;
   });
+}
+
+export async function claimLegacyRepoAtlasJobForWorker(jobId: string) {
+  const claimed = await prisma.$executeRaw`UPDATE "repo_atlas_jobs"
+    SET "status" = 'RUNNING', "stage" = 'FETCHING_REPOSITORY', "lease_owner" = 'repo-atlas-redis-worker',
+        "lease_expires_at" = now() + interval '2 minutes', "updated_at" = now()
+    WHERE "id" = ${jobId}::uuid AND "processing_mode" = 'LEGACY_REDIS' AND "status" = 'QUEUED'`;
+  return Number(claimed) === 1;
 }
 
 export async function recoverExpiredRepoAtlasLease(jobId: string) {
@@ -203,7 +219,15 @@ export async function completeDurableRepoAtlasStep(job: DurableRepoAtlasJob, inp
 }
 
 export async function updateJob(jobId: string, data: { status?: string; stage?: string; active_key?: string | null; commit_sha?: string | null; error_message?: string | null; snapshot_id?: string | null; finished_at?: Date | null }) {
-  return prisma.repo_atlas_jobs.update({ where: { id: jobId }, data });
+  return prisma.$transaction(async (tx) => {
+    const terminalOrQueued = data.status === "QUEUED" || data.status === "FAILED";
+    const updated = await tx.repo_atlas_jobs.update({ where: { id: jobId }, data: { ...data, ...(terminalOrQueued ? { lease_owner: null, lease_token: null, lease_expires_at: null } : {}) } });
+    if (!terminalOrQueued && (data.status === "RUNNING" || data.stage)) {
+      await tx.$executeRaw`UPDATE "repo_atlas_jobs" SET "lease_expires_at" = now() + interval '2 minutes', "updated_at" = now()
+        WHERE "id" = ${jobId}::uuid AND "processing_mode" = 'LEGACY_REDIS' AND "status" = 'RUNNING'`;
+    }
+    return updated;
+  });
 }
 
 export async function requestConnectedJobRerun(jobId: string) {

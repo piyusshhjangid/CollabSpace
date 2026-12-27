@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { prisma } from "./setup.js";
-import { claimRepoAtlasStep, completeDurableRepoAtlasStep, createPublicJobUnderLimit, failRepoAtlasStep, saveRepoAtlasStep } from "../src/repositories/repo-atlas.repository.js";
+import { claimLegacyRepoAtlasJobForWorker, claimRepoAtlasStep, completeDurableRepoAtlasStep, createPublicJobUnderLimit, failRepoAtlasStep, saveRepoAtlasStep } from "../src/repositories/repo-atlas.repository.js";
 import { advanceRepoAtlasJob } from "../src/services/repo-atlas-durable.service.js";
 
 const graph = {
@@ -29,6 +29,35 @@ describe("PostgreSQL-backed Architecture jobs", () => {
     const claims = await Promise.all([claimRepoAtlasStep(job.id, "runner-a"), claimRepoAtlasStep(job.id, "runner-b")]);
     expect(claims.filter(Boolean)).toHaveLength(1);
     expect(await claimRepoAtlasStep(job.id, "runner-c")).toBeNull();
+  });
+
+  it("adopts a queued legacy job in place and prevents the Redis worker from claiming it afterward", async () => {
+    const job = await durableJob({ processing_mode: "LEGACY_REDIS", stage: "QUEUED" });
+    const claim = await claimRepoAtlasStep(job.id, "api-runner");
+    expect(claim?.id).toBe(job.id);
+    expect(claim?.processing_mode).toBe("POSTGRES");
+    expect(claim?.status).toBe("RUNNING");
+    expect(await claimLegacyRepoAtlasJobForWorker(job.id)).toBe(false);
+  });
+
+  it("lets an already claimed Redis worker keep ownership while it is active", async () => {
+    const job = await durableJob({ processing_mode: "LEGACY_REDIS", stage: "QUEUED" });
+    expect(await claimLegacyRepoAtlasJobForWorker(job.id)).toBe(true);
+    const stored = await prisma.repo_atlas_jobs.findUniqueOrThrow({ where: { id: job.id } });
+    expect(stored.processing_mode).toBe("LEGACY_REDIS");
+    expect(stored.lease_expires_at?.getTime()).toBeGreaterThan(Date.now());
+    const state = await prisma.$queryRaw<Array<{ db_now: Date; lease_expires_at: Date | null; expired: boolean; mode: string; status: string }>>`SELECT now() AS db_now, "lease_expires_at", "lease_expires_at" <= now() AS expired, "processing_mode" AS mode, "status" FROM "repo_atlas_jobs" WHERE "id" = ${job.id}::uuid`;
+    expect(state[0]?.expired).toBe(false);
+    expect(await claimRepoAtlasStep(job.id, "api-runner")).toBeNull();
+    expect(stored.status).toBe("RUNNING");
+  });
+
+  it("recovers an abandoned legacy running job after its lease expires", async () => {
+    const job = await durableJob({ processing_mode: "LEGACY_REDIS", status: "RUNNING", stage: "ANALYZING_FILES", lease_owner: "repo-atlas-redis-worker", lease_expires_at: new Date(Date.now() - 1000) });
+    const claim = await claimRepoAtlasStep(job.id, "api-runner");
+    expect(claim?.id).toBe(job.id);
+    expect(claim?.processing_mode).toBe("POSTGRES");
+    expect(claim?.lease_token).toBeTruthy();
   });
 
   it("preserves a checkpoint across steps and rejects a stale owner token", async () => {

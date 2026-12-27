@@ -127,7 +127,6 @@ export async function advanceRepoAtlasJob(jobId: string, access: { workspaceId?:
     : { id: jobId, workspace_id: access.workspaceId!, repository_id: { not: null }, repositories: { members: { some: { user_id: access.userId! } } } };
   const current = await prisma.repo_atlas_jobs.findFirst({ where, include: { snapshot: true } });
   if (!current) return null;
-  if (current.processing_mode !== "POSTGRES") return { job: jobView({ ...current, stage: "LEGACY_REDIS_PENDING" }), snapshot: current.snapshot };
   if (["COMPLETED", "FAILED"].includes(current.status)) return { job: jobView(current), snapshot: current.snapshot };
   if (current.next_retry_at && current.next_retry_at.getTime() > Date.now()) return { job: jobView(current), snapshot: current.snapshot };
 

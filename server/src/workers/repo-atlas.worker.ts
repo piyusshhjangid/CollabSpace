@@ -8,7 +8,7 @@ import { enhanceArchitecture } from "../lib/repo-atlas/enhance.js";
 import { bullMqRedisOptions, observeBullMqRedis, redisUrl } from "../lib/redis.js";
 import { idempotentShutdown } from "../lib/idempotent-shutdown.js";
 import { REPO_ATLAS_QUEUE } from "../queues/repo-atlas.queue.js";
-import { completeJob, createSnapshot, snapshotForCommit, updateJob } from "../repositories/repo-atlas.repository.js";
+import { claimLegacyRepoAtlasJobForWorker, completeJob, createSnapshot, snapshotForCommit, updateJob } from "../repositories/repo-atlas.repository.js";
 import { scheduleRepoAtlasFromPush } from "../services/repo-atlas.service.js";
 import { getGithubAccessToken } from "../services/github-oauth.service.js";
 import { completedArchitectureStage, isReusableAiEnhancedSnapshot } from "../lib/repo-atlas/cache.js";
@@ -48,9 +48,12 @@ async function getToken(userId: string | null, isPublic: boolean) {
 }
 
 async function processArchitecture(job: JobPayload, queueJob: Job<JobPayload>) {
+  if (!await claimLegacyRepoAtlasJobForWorker(job.jobId)) {
+    console.info("Skipped legacy RepoAtlas queue item because PostgreSQL processing owns the job", { jobId: job.jobId });
+    return;
+  }
   const userId = job.userId;
   const token = await getToken(userId, !job.repositoryId);
-  await updateJob(job.jobId, { status: "RUNNING", stage: "FETCHING_REPOSITORY" });
   await queueJob.updateProgress({ stage: "FETCHING_REPOSITORY" });
   const repoPath = `/repos/${encodeURIComponent(job.owner)}/${encodeURIComponent(job.name)}`;
   const metadata = await (await request(repoPath, token)).json() as { private?: boolean; default_branch?: string; full_name?: string; owner?: { login?: string } };
