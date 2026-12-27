@@ -46,7 +46,7 @@ describe("PostgreSQL-backed Architecture jobs", () => {
   });
 
   it("honors a Gemini 503 Retry-After while keeping the AI checkpoint queued", async () => {
-    const job = await durableJob({ status: "RUNNING", stage: "ENHANCING_AI", commit_sha: "b".repeat(40), checkpoint: { phase: "ENHANCE", commitSha: "b".repeat(40), graph, evidence: { manifests: [] } }, retry_limit: 4 });
+    const job = await durableJob({ status: "QUEUED", stage: "ENHANCING_AI", commit_sha: "b".repeat(40), checkpoint: { phase: "ENHANCE", commitSha: "b".repeat(40), graph, evidence: { manifests: [] } }, retry_limit: 4 });
     const claim = await claimRepoAtlasStep(job.id, "api-runner");
     expect(claim).not.toBeNull();
     const before = Date.now();
