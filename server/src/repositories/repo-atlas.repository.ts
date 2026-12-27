@@ -34,8 +34,8 @@ export async function latestConnectedSnapshot(repositoryId: string) {
   return prisma.repo_atlas_snapshots.findFirst({ where: { repository_id: repositoryId }, orderBy: { created_at: "desc" } });
 }
 
-export async function latestPublicSnapshot(owner: string, name: string) {
-  return prisma.repo_atlas_snapshots.findFirst({ where: { repository_id: null, owner_login: { equals: owner, mode: "insensitive" }, repository_name: { equals: name, mode: "insensitive" } }, orderBy: { created_at: "desc" } });
+export async function latestPublicSnapshot(owner: string, name: string, branch?: string | null) {
+  return prisma.repo_atlas_snapshots.findFirst({ where: { repository_id: null, owner_login: { equals: owner, mode: "insensitive" }, repository_name: { equals: name, mode: "insensitive" }, ...(branch ? { branch_name: branch } : {}) }, orderBy: { created_at: "desc" } });
 }
 
 export async function snapshotForCommit(input: { repositoryId: string | null; owner: string; name: string; commitSha: string }) {
@@ -73,7 +73,7 @@ export async function createConnectedJob(input: { repositoryId: string; workspac
   return prisma.repo_atlas_jobs.create({ data: { active_key: `connected:${input.repositoryId}`, processing_mode: "POSTGRES", repository_id: input.repositoryId, workspace_id: input.workspaceId, requested_by: input.userId, owner_login: input.owner, repository_name: input.name, branch_name: input.branch ?? null, gemini_consent: input.geminiConsent, idempotency_key: input.idempotencyKey ?? null, retry_limit: 4 } });
 }
 
-export async function createPublicJobUnderLimit(input: { userId: string | null; rateLimitKey: string; owner: string; name: string; branch?: string | null; idempotencyKey?: string | null; since: Date; limit: number }) {
+export async function createPublicJobUnderLimit(input: { userId: string | null; rateLimitKey: string; owner: string; name: string; branch?: string | null; idempotencyKey?: string | null; geminiConsent: boolean; since: Date; limit: number }) {
   const activeKey = publicActiveKey(input.owner, input.name, input.branch);
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_advisory_xact_lock(hashtextextended(${input.rateLimitKey}, 0)) IS NULL AS locked`;
@@ -96,7 +96,7 @@ export async function createPublicJobUnderLimit(input: { userId: string | null; 
       const globalRecentCount = await tx.repo_atlas_jobs.count({ where: { repository_id: null, requested_by: null, created_at: { gte: input.since } } });
       if (globalRecentCount >= input.limit * 6) return { job: null, reused: false, rateLimited: true };
     }
-    const job = await tx.repo_atlas_jobs.create({ data: { active_key: activeKey, processing_mode: "POSTGRES", branch_name: input.branch ?? null, idempotency_key: input.idempotencyKey ?? null, gemini_consent: true, requested_by: input.userId, owner_login: input.owner, repository_name: input.name, retry_limit: 4 } });
+    const job = await tx.repo_atlas_jobs.create({ data: { active_key: activeKey, processing_mode: "POSTGRES", branch_name: input.branch ?? null, idempotency_key: input.idempotencyKey ?? null, gemini_consent: input.geminiConsent, requested_by: input.userId, owner_login: input.owner, repository_name: input.name, retry_limit: 4 } });
     return { job, reused: false, rateLimited: false };
   });
 }
@@ -171,12 +171,27 @@ export async function recoverExpiredRepoAtlasLease(jobId: string) {
   });
 }
 
-export async function saveRepoAtlasStep(job: DurableRepoAtlasJob, data: { stage: string; checkpoint: unknown; commitSha?: string | null; branchName?: string | null }) {
-  const updated = await prisma.repo_atlas_jobs.updateMany({
-    where: { id: job.id, lease_token: job.lease_token, status: "RUNNING", lease_expires_at: { gt: new Date() } },
-    data: { status: "QUEUED", stage: data.stage, checkpoint: data.checkpoint as never, ...(data.commitSha ? { commit_sha: data.commitSha } : {}), ...(data.branchName ? { branch_name: data.branchName } : {}), attempt_count: 0, next_retry_at: null, lease_owner: null, lease_token: null, lease_expires_at: null },
+export async function saveRepoAtlasStep(job: DurableRepoAtlasJob, data: { stage: string; checkpoint: unknown; commitSha?: string | null; branchName?: string | null; fallbackSnapshot?: ArchitectureGraph }) {
+  await prisma.$transaction(async (tx) => {
+    let snapshotId: string | undefined;
+    if (data.fallbackSnapshot && data.commitSha) {
+      if (!job.repository_id) await tx.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_advisory_xact_lock(hashtextextended(${`repo-atlas-snapshot:${job.owner_login.toLowerCase()}/${job.repository_name.toLowerCase()}:${data.commitSha}`}, 0)) IS NULL AS locked`;
+      const existing = job.repository_id
+        ? await tx.repo_atlas_snapshots.findUnique({ where: { repository_id_commit_sha: { repository_id: job.repository_id, commit_sha: data.commitSha } } })
+        : await tx.repo_atlas_snapshots.findFirst({ where: { repository_id: null, owner_login: { equals: job.owner_login, mode: "insensitive" }, repository_name: { equals: job.repository_name, mode: "insensitive" }, branch_name: data.branchName ?? null, commit_sha: data.commitSha } });
+      const snapshot = existing?.analysis_mode === "AI_ENHANCED"
+        ? existing
+        : existing
+          ? await tx.repo_atlas_snapshots.update({ where: { id: existing.id }, data: { branch_name: data.branchName ?? null, graph: data.fallbackSnapshot as never, warnings: data.fallbackSnapshot.warnings, analysis_mode: "STATIC", created_at: new Date() } })
+          : await tx.repo_atlas_snapshots.create({ data: { repository_id: job.repository_id, workspace_id: job.workspace_id, owner_login: job.owner_login, repository_name: job.repository_name, branch_name: data.branchName ?? null, commit_sha: data.commitSha, graph: data.fallbackSnapshot as never, warnings: data.fallbackSnapshot.warnings, analysis_mode: "STATIC" } });
+      snapshotId = snapshot.id;
+    }
+    const updated = await tx.repo_atlas_jobs.updateMany({
+      where: { id: job.id, lease_token: job.lease_token, status: "RUNNING", lease_expires_at: { gt: new Date() } },
+      data: { status: "QUEUED", stage: data.stage, checkpoint: data.checkpoint as never, ...(data.commitSha ? { commit_sha: data.commitSha } : {}), ...(data.branchName ? { branch_name: data.branchName } : {}), ...(snapshotId ? { snapshot_id: snapshotId } : {}), attempt_count: 0, next_retry_at: null, lease_owner: null, lease_token: null, lease_expires_at: null },
+    });
+    if (updated.count !== 1) throw new Error("ARCHITECTURE_LEASE_LOST");
   });
-  if (updated.count !== 1) throw new Error("ARCHITECTURE_LEASE_LOST");
 }
 
 export async function failRepoAtlasStep(job: DurableRepoAtlasJob, error: unknown, retryable: boolean, retryAfterMs = 0) {
@@ -193,7 +208,7 @@ export async function failRepoAtlasStep(job: DurableRepoAtlasJob, error: unknown
 
 export async function completeDurableRepoAtlasStep(job: DurableRepoAtlasJob, input: { graph: ArchitectureGraph; analysisMode: string; stage: string; commitSha?: string; failed?: boolean; errorMessage?: string | null }) {
   const result = await prisma.$transaction(async (tx) => {
-    const owned = await tx.$queryRaw<Array<{ id: string; rerun_requested: boolean }>>`SELECT "id", "rerun_requested" FROM "repo_atlas_jobs"
+    const owned = await tx.$queryRaw<Array<{ id: string }>>`SELECT "id" FROM "repo_atlas_jobs"
       WHERE "id" = ${job.id}::uuid AND "lease_token" = ${job.lease_token}::uuid
         AND "status" = 'RUNNING' AND "lease_expires_at" > now() FOR UPDATE`;
     if (!owned.length) throw new Error("ARCHITECTURE_LEASE_LOST");
@@ -202,22 +217,15 @@ export async function completeDurableRepoAtlasStep(job: DurableRepoAtlasJob, inp
     if (!job.repository_id) await tx.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_advisory_xact_lock(hashtextextended(${`repo-atlas-snapshot:${job.owner_login.toLowerCase()}/${job.repository_name.toLowerCase()}:${commitSha}`}, 0)) IS NULL AS locked`;
     const existing = job.repository_id
       ? await tx.repo_atlas_snapshots.findUnique({ where: { repository_id_commit_sha: { repository_id: job.repository_id, commit_sha: commitSha } } })
-      : await tx.repo_atlas_snapshots.findFirst({ where: { repository_id: null, owner_login: { equals: job.owner_login, mode: "insensitive" }, repository_name: { equals: job.repository_name, mode: "insensitive" }, commit_sha: commitSha } });
+      : await tx.repo_atlas_snapshots.findFirst({ where: { repository_id: null, owner_login: { equals: job.owner_login, mode: "insensitive" }, repository_name: { equals: job.repository_name, mode: "insensitive" }, branch_name: job.branch_name, commit_sha: commitSha } });
     const snapshot = existing
-      ? await tx.repo_atlas_snapshots.update({ where: { id: existing.id }, data: { graph: input.graph as never, warnings: input.graph.warnings, analysis_mode: input.analysisMode, created_at: new Date() } })
-      : await tx.repo_atlas_snapshots.create({ data: { repository_id: job.repository_id, workspace_id: job.workspace_id, owner_login: job.owner_login, repository_name: job.repository_name, commit_sha: commitSha, graph: input.graph as never, warnings: input.graph.warnings, analysis_mode: input.analysisMode } });
+      ? await tx.repo_atlas_snapshots.update({ where: { id: existing.id }, data: { branch_name: job.branch_name, graph: input.graph as never, warnings: input.graph.warnings, analysis_mode: input.analysisMode, created_at: new Date() } })
+      : await tx.repo_atlas_snapshots.create({ data: { repository_id: job.repository_id, workspace_id: job.workspace_id, owner_login: job.owner_login, repository_name: job.repository_name, branch_name: job.branch_name, commit_sha: commitSha, graph: input.graph as never, warnings: input.graph.warnings, analysis_mode: input.analysisMode } });
     const updated = await tx.repo_atlas_jobs.updateMany({ where: { id: job.id, lease_token: job.lease_token, status: "RUNNING", lease_expires_at: { gt: new Date() } }, data: { status: input.failed ? "FAILED" : "COMPLETED", stage: input.stage, commit_sha: commitSha, snapshot_id: snapshot.id, error_message: input.errorMessage ?? null, active_key: null, finished_at: new Date(), checkpoint: Prisma.DbNull, lease_owner: null, lease_token: null, lease_expires_at: null, next_retry_at: null } });
     if (updated.count !== 1) throw new Error("ARCHITECTURE_LEASE_LOST");
-    return { snapshot, rerun: owned[0]?.rerun_requested === true };
+    return snapshot;
   });
-  if (result.rerun && job.repository_id && job.workspace_id && job.requested_by) {
-    try {
-      await prisma.repo_atlas_jobs.create({ data: { active_key: `connected:${job.repository_id}`, processing_mode: "POSTGRES", repository_id: job.repository_id, workspace_id: job.workspace_id, requested_by: job.requested_by, owner_login: job.owner_login, repository_name: job.repository_name, gemini_consent: false, retry_limit: 4 } });
-    } catch (error) {
-      if (!(error && typeof error === "object" && "code" in error && error.code === "P2002")) throw error;
-    }
-  }
-  return result.snapshot;
+  return result;
 }
 
 export async function updateJob(jobId: string, data: { status?: string; stage?: string; active_key?: string | null; commit_sha?: string | null; error_message?: string | null; snapshot_id?: string | null; finished_at?: Date | null }) {
@@ -232,24 +240,20 @@ export async function updateJob(jobId: string, data: { status?: string; stage?: 
   });
 }
 
-export async function requestConnectedJobRerun(jobId: string) {
-  await prisma.repo_atlas_jobs.updateMany({ where: { id: jobId, status: "RUNNING" }, data: { rerun_requested: true } });
-}
-
 export async function completeJob(jobId: string, data: { stage: string; commit_sha?: string; snapshot_id: string }) {
   const job = await prisma.repo_atlas_jobs.update({ where: { id: jobId }, data: { ...data, status: "COMPLETED", active_key: null, error_message: null, finished_at: new Date() } });
   return job.rerun_requested;
 }
 
-export async function createSnapshot(input: { repositoryId: string | null; workspaceId: string | null; owner: string; name: string; commitSha: string; graph: ArchitectureGraph; analysisMode?: string }) {
+export async function createSnapshot(input: { repositoryId: string | null; workspaceId: string | null; owner: string; name: string; commitSha: string; branchName?: string | null; graph: ArchitectureGraph; analysisMode?: string }) {
   if (input.repositoryId) {
     return prisma.repo_atlas_snapshots.upsert({
       where: { repository_id_commit_sha: { repository_id: input.repositoryId, commit_sha: input.commitSha } },
-      create: { repository_id: input.repositoryId, workspace_id: input.workspaceId, owner_login: input.owner, repository_name: input.name, commit_sha: input.commitSha, graph: input.graph, warnings: input.graph.warnings, analysis_mode: input.analysisMode ?? "STATIC" },
-      update: { graph: input.graph, warnings: input.graph.warnings, analysis_mode: input.analysisMode ?? "STATIC", created_at: new Date() },
+      create: { repository_id: input.repositoryId, workspace_id: input.workspaceId, owner_login: input.owner, repository_name: input.name, branch_name: input.branchName ?? null, commit_sha: input.commitSha, graph: input.graph, warnings: input.graph.warnings, analysis_mode: input.analysisMode ?? "STATIC" },
+      update: { branch_name: input.branchName ?? null, graph: input.graph, warnings: input.graph.warnings, analysis_mode: input.analysisMode ?? "STATIC", created_at: new Date() },
     });
   }
-  return prisma.repo_atlas_snapshots.create({ data: { owner_login: input.owner, repository_name: input.name, commit_sha: input.commitSha, graph: input.graph, warnings: input.graph.warnings, analysis_mode: input.analysisMode ?? "STATIC" } });
+  return prisma.repo_atlas_snapshots.create({ data: { owner_login: input.owner, repository_name: input.name, branch_name: input.branchName ?? null, commit_sha: input.commitSha, graph: input.graph, warnings: input.graph.warnings, analysis_mode: input.analysisMode ?? "STATIC" } });
 }
 
 export async function latestSnapshotForIssue(repositoryId: string) {

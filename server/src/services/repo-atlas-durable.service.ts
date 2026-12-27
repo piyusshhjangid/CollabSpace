@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "../generated/client.js";
+import { badRequest } from "../lib/AppError.js";
 import { analyzeRepository } from "../lib/repo-atlas/analyzer.js";
 import { readRepositoryArchive } from "../lib/repo-atlas/archive.js";
 import { enhanceArchitecture } from "../lib/repo-atlas/enhance.js";
@@ -58,7 +59,7 @@ function checkpointFor(job: DurableRepoAtlasJob): Checkpoint {
   return job.checkpoint as Checkpoint;
 }
 
-async function resolveRepository(job: DurableRepoAtlasJob) {
+async function resolveRepository(job: DurableRepoAtlasJob, previous: Checkpoint) {
   const token = await tokenFor(job);
   const base = `/repos/${encodeURIComponent(job.owner_login)}/${encodeURIComponent(job.repository_name)}`;
   const metadata = await (await githubRequest(base, token)).json() as { private?: boolean; default_branch?: string; owner?: { login?: string } };
@@ -70,11 +71,11 @@ async function resolveRepository(job: DurableRepoAtlasJob) {
   if (!commitSha) throw new Error("DEFAULT_BRANCH_COMMIT_NOT_FOUND");
   const owner = metadata.owner?.login ?? job.owner_login;
   const cached = await snapshotForCommit({ repositoryId: job.repository_id, owner, name: job.repository_name, commitSha });
-  if (cached && isReusableAiEnhancedSnapshot(cached)) {
+  if (job.gemini_consent && cached && isReusableAiEnhancedSnapshot(cached)) {
     await completeDurableRepoAtlasStep(job, { graph: cached.graph as never, analysisMode: "AI_ENHANCED", stage: "READY_AI_ENHANCED_CACHE", commitSha });
     return;
   }
-  await saveRepoAtlasStep(job, { stage: "ANALYZING_FILES", checkpoint: { phase: "ANALYZE", commitSha }, commitSha, branchName: branch });
+  await saveRepoAtlasStep(job, { stage: "ANALYZING_FILES", checkpoint: { ...previous, phase: "ANALYZE", commitSha }, commitSha, branchName: branch });
 }
 
 async function analyzeFiles(job: DurableRepoAtlasJob, checkpoint: Checkpoint) {
@@ -93,12 +94,12 @@ async function analyzeFiles(job: DurableRepoAtlasJob, checkpoint: Checkpoint) {
   const safeManifestNames = new Set(["package.json", "pnpm-workspace.yaml", "tsconfig.json", "turbo.json", "nx.json", "pyproject.toml", "requirements.txt", "go.mod", "cargo.toml", "pom.xml", "build.gradle", "composer.json"]);
   const manifests = source.files.filter((file) => safeManifestNames.has(file.path.split("/").at(-1)?.toLowerCase() ?? "")).slice(0, 2).map(({ path: filePath, content }) => ({ path: filePath, content: content.slice(0, 500) }));
   const readme = source.files.find((file) => file.path.split("/").at(-1)?.toLowerCase() === "readme.md")?.content?.slice(0, 1000);
-  await saveRepoAtlasStep(job, { stage: "ENHANCING_AI", checkpoint: { phase: "ENHANCE", commitSha: checkpoint.commitSha, graph, evidence: { ...(readme ? { readme } : {}), manifests } } });
+  await saveRepoAtlasStep(job, { stage: "ENHANCING_AI", checkpoint: { phase: "ENHANCE", commitSha: checkpoint.commitSha, graph, evidence: { ...(readme ? { readme } : {}), manifests } }, commitSha: checkpoint.commitSha, branchName: job.branch_name, fallbackSnapshot: graph });
 }
 
-async function enhance(job: DurableRepoAtlasJob, checkpoint: Checkpoint) {
+async function enhance(job: DurableRepoAtlasJob, checkpoint: Checkpoint, apiKey?: string) {
   if (!checkpoint.graph || !checkpoint.commitSha) throw new Error("ARCHITECTURE_CHECKPOINT_MISSING_GRAPH");
-  const result = await enhanceArchitecture(checkpoint.graph, checkpoint.evidence ?? { manifests: [] });
+  const result = await enhanceArchitecture(checkpoint.graph, checkpoint.evidence ?? { manifests: [] }, { ...(apiKey ? { apiKey } : {}) });
   await completeDurableRepoAtlasStep(job, { graph: result.graph, analysisMode: result.mode, stage: completedArchitectureStage(result.mode) });
 }
 
@@ -119,7 +120,7 @@ function staticFallback(checkpoint: Checkpoint, error: unknown) {
   return { ...checkpoint.graph!, warnings: [...checkpoint.graph!.warnings, detail] };
 }
 
-export async function advanceRepoAtlasJob(jobId: string, access: { workspaceId?: string; userId?: string; publicOnly?: boolean }) {
+export async function advanceRepoAtlasJob(jobId: string, access: { workspaceId?: string; userId?: string; publicOnly?: boolean; geminiApiKey?: string }) {
   const { prisma } = await import("../db/prisma.js");
   if (!access.publicOnly && (!access.workspaceId || !access.userId)) return null;
   const where: Prisma.repo_atlas_jobsWhereInput = access.publicOnly
@@ -127,6 +128,7 @@ export async function advanceRepoAtlasJob(jobId: string, access: { workspaceId?:
     : { id: jobId, workspace_id: access.workspaceId!, repository_id: { not: null }, repositories: { members: { some: { user_id: access.userId! } } } };
   const current = await prisma.repo_atlas_jobs.findFirst({ where, include: { snapshot: true } });
   if (!current) return null;
+  if (access.geminiApiKey && !current.gemini_consent) throw badRequest("A Gemini key can only be used for an AI-enhanced Architecture job.");
   if (["COMPLETED", "FAILED"].includes(current.status)) return { job: jobView(current), snapshot: current.snapshot };
   if (current.next_retry_at && current.next_retry_at.getTime() > Date.now()) return { job: jobView(current), snapshot: current.snapshot };
 
@@ -140,9 +142,9 @@ export async function advanceRepoAtlasJob(jobId: string, access: { workspaceId?:
   try {
     if (job.attempt_count >= job.retry_limit && job.stage === "ENHANCING_AI" && checkpoint.graph && job.commit_sha) {
       await completeDurableRepoAtlasStep(job, { graph: staticFallback(checkpoint, new Error("lease expired")), analysisMode: "STATIC_FALLBACK", stage: "AI_FAILED", failed: true, errorMessage: "Architecture processing was interrupted after the retry limit; a static fallback was saved." });
-    } else if (!checkpoint.phase) await resolveRepository(job);
+    } else if (!checkpoint.phase) await resolveRepository(job, checkpoint);
     else if (checkpoint.phase === "ANALYZE") await analyzeFiles(job, checkpoint);
-    else if (checkpoint.phase === "ENHANCE") await enhance(job, checkpoint);
+    else if (checkpoint.phase === "ENHANCE") await enhance(job, checkpoint, access.geminiApiKey);
     else throw new Error("ARCHITECTURE_CHECKPOINT_INVALID");
   } catch (error) {
     if (job.stage === "ENHANCING_AI" && (job.attempt_count >= job.retry_limit || !retryable(error)) && checkpoint.graph && job.commit_sha) {

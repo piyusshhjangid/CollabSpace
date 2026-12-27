@@ -7,15 +7,15 @@ function staticFallback(graph: ArchitectureGraph, warning?: string): { graph: Ar
   return { graph: warning ? { ...graph, warnings: [...graph.warnings, warning] } : graph, mode: warning ? "STATIC_FALLBACK" : "STATIC" };
 }
 
-export async function enhanceArchitecture(graph: ArchitectureGraph, evidence: { readme?: string; manifests: Array<{ path: string; content: string }> }): Promise<{ graph: ArchitectureGraph; mode: "STATIC" | "AI_ENHANCED" | "STATIC_FALLBACK" }> {
-  if (!process.env.GEMINI_API_KEY?.trim()) {
+export async function enhanceArchitecture(graph: ArchitectureGraph, evidence: { readme?: string; manifests: Array<{ path: string; content: string }> }, options: { apiKey?: string } = {}): Promise<{ graph: ArchitectureGraph; mode: "STATIC" | "AI_ENHANCED" | "STATIC_FALLBACK" }> {
+  if (!options.apiKey?.trim() && !process.env.GEMINI_API_KEY?.trim()) {
     return staticFallback(
       graph,
       "Gemini Architecture enhancement is not configured because GEMINI_API_KEY is missing. This snapshot contains static analysis only and can be regenerated after configuration is corrected.",
     );
   }
   let model: string;
-  try { model = geminiModel(); } catch {
+  try { model = geminiModel(options.apiKey); } catch {
     return staticFallback(graph, "Gemini Architecture enhancement is not configured because GEMINI_MODEL is missing. This snapshot contains static analysis only and can be regenerated after configuration is corrected.");
   }
   const validIds = new Set(graph.nodes.map((node) => node.id));
@@ -37,7 +37,7 @@ export async function enhanceArchitecture(graph: ArchitectureGraph, evidence: { 
   let raw: string;
   try {
     // PostgreSQL job leases own Architecture retries; issue one provider request per bounded processing step.
-    raw = await generateGeminiContent({ prompt: `Return only a JSON object matching the requested schema.\n${prompt}`, temperature: 0.1, maxOutputTokens: 1800, timeoutMs: 25_000, maxAttempts: 1 });
+    raw = await generateGeminiContent({ prompt: `Return only a JSON object matching the requested schema.\n${prompt}`, temperature: 0.1, maxOutputTokens: 1800, timeoutMs: 25_000, maxAttempts: 1, ...(options.apiKey ? { apiKey: options.apiKey } : {}) });
   } catch (error) { throw error instanceof GeminiApiError ? error : new GeminiApiError("Gemini Architecture is temporarily unavailable.", undefined, true); }
 
   try {

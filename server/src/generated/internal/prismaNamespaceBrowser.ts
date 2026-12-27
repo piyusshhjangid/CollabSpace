@@ -1054,6 +1054,7 @@ export const Repo_atlas_snapshotsScalarFieldEnum = {
   workspace_id: 'workspace_id',
   owner_login: 'owner_login',
   repository_name: 'repository_name',
+  branch_name: 'branch_name',
   commit_sha: 'commit_sha',
   graph: 'graph',
   analysis_mode: 'analysis_mode',

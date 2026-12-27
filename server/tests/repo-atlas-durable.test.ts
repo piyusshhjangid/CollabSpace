@@ -98,6 +98,25 @@ describe("PostgreSQL-backed Architecture jobs", () => {
     await expect(saveRepoAtlasStep(first!, { stage: "ENHANCING_AI", checkpoint: { phase: "ENHANCE" } })).rejects.toThrow("ARCHITECTURE_LEASE_LOST");
   });
 
+  it("shows a persisted static map while the requested AI enhancement is still pending", async () => {
+    const commitSha = "d".repeat(40);
+    const job = await durableJob({ gemini_consent: true });
+    const claim = await claimRepoAtlasStep(job.id, "runner-a");
+    expect(claim).not.toBeNull();
+    await saveRepoAtlasStep(claim!, {
+      stage: "ENHANCING_AI",
+      checkpoint: { phase: "ENHANCE", commitSha, graph, evidence: { manifests: [] } },
+      commitSha,
+      branchName: "main",
+      fallbackSnapshot: graph,
+    });
+    const storedJob = await prisma.repo_atlas_jobs.findUniqueOrThrow({ where: { id: job.id } });
+    const snapshot = storedJob.snapshot_id ? await prisma.repo_atlas_snapshots.findUniqueOrThrow({ where: { id: storedJob.snapshot_id } }) : null;
+    expect(storedJob.status).toBe("QUEUED");
+    expect(storedJob.stage).toBe("ENHANCING_AI");
+    expect(snapshot).toMatchObject({ analysis_mode: "STATIC", branch_name: "main", commit_sha: commitSha });
+  });
+
   it("reclaims a running job only after its lease expires", async () => {
     const job = await durableJob();
     const first = await claimRepoAtlasStep(job.id, "runner-a");
@@ -111,10 +130,11 @@ describe("PostgreSQL-backed Architecture jobs", () => {
 
   it("reuses the same idempotency key after the original job completes", async () => {
     const requestKey = `test-${randomUUID()}`;
-    const input = { userId: null, rateLimitKey: `ip:${randomUUID()}`, owner: "durable-test-owner", name: `repo-${randomUUID().slice(0, 8)}`, branch: "main", idempotencyKey: requestKey, since: new Date(Date.now() - 60_000), limit: 5 };
+    const input = { userId: null, rateLimitKey: `ip:${randomUUID()}`, owner: "durable-test-owner", name: `repo-${randomUUID().slice(0, 8)}`, branch: "main", geminiConsent: false, idempotencyKey: requestKey, since: new Date(Date.now() - 60_000), limit: 5 };
     const first = await createPublicJobUnderLimit(input);
     expect(first.job).not.toBeNull();
     expect(first.job?.retry_limit).toBe(4);
+    expect(first.job?.gemini_consent).toBe(false);
     await prisma.repo_atlas_jobs.update({ where: { id: first.job!.id }, data: { status: "COMPLETED", active_key: null, finished_at: new Date() } });
     const duplicate = await createPublicJobUnderLimit(input);
     expect(duplicate.job?.id).toBe(first.job?.id);

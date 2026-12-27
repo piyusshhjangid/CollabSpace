@@ -10,11 +10,11 @@ export async function getConnectedRepoAtlas(req: Request, res: Response) {
 export async function postConnectedRepoAtlas(req: Request, res: Response) {
   const idempotencyKey = req.header("Idempotency-Key");
   if (idempotencyKey && (idempotencyKey.length > 200 || !/^[A-Za-z0-9._:-]+$/.test(idempotencyKey))) throw badRequest("Invalid Idempotency-Key.");
-  res.status(202).json(await requestConnectedArchitecture(req.workspace!.id, req.user!.id, routeParam(req, "repositoryId"), { allowGemini: req.body?.allowGemini === true, ...(idempotencyKey ? { idempotencyKey } : {}) }));
+  res.status(202).json(await requestConnectedArchitecture(req.workspace!.id, req.user!.id, routeParam(req, "repositoryId"), { mode: req.body?.mode, allowGemini: req.body?.allowGemini === true, ...(idempotencyKey ? { idempotencyKey } : {}) }));
 }
 
 export async function postConnectedRepoAtlasStep(req: Request, res: Response) {
-  res.status(202).json(await advanceConnectedArchitecture(req.workspace!.id, req.user!.id, routeParam(req, "jobId")));
+  res.status(202).json(await advanceConnectedArchitecture(req.workspace!.id, req.user!.id, routeParam(req, "jobId"), req.body?.geminiApiKey));
 }
 
 export async function postRepositoryContextExport(req: Request, res: Response) {
@@ -48,11 +48,11 @@ export async function postPublicRepoAtlas(req: Request, res: Response) {
   const branch = typeof req.body?.branch === "string" ? req.body.branch : typeof req.query.branch === "string" ? req.query.branch : undefined;
   const idempotencyKey = req.header("Idempotency-Key");
   if (idempotencyKey && (idempotencyKey.length > 200 || !/^[A-Za-z0-9._:-]+$/.test(idempotencyKey))) throw badRequest("Invalid Idempotency-Key.");
-  res.status(202).json(await requestPublicArchitecture(userId, routeParam(req, "owner"), routeParam(req, "name"), rateLimitKey, branch, idempotencyKey));
+  res.status(202).json(await requestPublicArchitecture(userId, routeParam(req, "owner"), routeParam(req, "name"), rateLimitKey, branch, idempotencyKey, { mode: req.body?.mode }));
 }
 
 export async function postPublicRepoAtlasStep(req: Request, res: Response) {
-  res.status(202).json(await advancePublicArchitecture(routeParam(req, "jobId")));
+  res.status(202).json(await advancePublicArchitecture(routeParam(req, "jobId"), req.body?.geminiApiKey));
 }
 
 export async function getPublicIssue(req: Request, res: Response) {

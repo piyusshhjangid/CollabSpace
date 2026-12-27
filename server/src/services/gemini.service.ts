@@ -7,8 +7,8 @@ export class GeminiApiError extends Error {
   }
 }
 
-function apiKey() {
-  const value = process.env.GEMINI_API_KEY?.trim();
+function apiKey(override?: string) {
+  const value = override?.trim() || process.env.GEMINI_API_KEY?.trim();
   if (!value) throw new GeminiApiError("Gemini is not configured: GEMINI_API_KEY is missing.");
   return value;
 }
@@ -33,15 +33,15 @@ function retryAfterMs(response: Response) {
   return Number.isFinite(timestamp) ? Math.max(0, timestamp - Date.now()) : 0;
 }
 
-export function geminiModel() {
-  apiKey();
+export function geminiModel(keyOverride?: string) {
+  apiKey(keyOverride);
   const model = process.env.GEMINI_MODEL?.trim();
   if (!model) throw new GeminiApiError("Gemini is not configured: GEMINI_MODEL is missing.");
   return model.replace(/^models\//, "");
 }
 
-async function post(model: string, method: string, body: unknown, timeoutMs: number, maxAttempts = 2): Promise<unknown> {
-  const key = apiKey();
+async function post(model: string, method: string, body: unknown, timeoutMs: number, maxAttempts = 2, keyOverride?: string): Promise<unknown> {
+  const key = apiKey(keyOverride);
   const attempts = Math.max(1, Math.floor(maxAttempts));
   for (let attempt = 0; attempt < attempts; attempt++) {
     try {
@@ -71,11 +71,11 @@ async function post(model: string, method: string, body: unknown, timeoutMs: num
   throw new GeminiApiError("Gemini request failed.", undefined, true);
 }
 
-export async function generateGeminiContent(input: { prompt: string; temperature: number; maxOutputTokens: number; timeoutMs?: number; maxAttempts?: number }): Promise<string> {
-  const payload = await post(geminiModel(), "generateContent", {
+export async function generateGeminiContent(input: { prompt: string; temperature: number; maxOutputTokens: number; timeoutMs?: number; maxAttempts?: number; apiKey?: string }): Promise<string> {
+  const payload = await post(geminiModel(input.apiKey), "generateContent", {
     contents: [{ role: "user", parts: [{ text: input.prompt }] }],
     generationConfig: { temperature: input.temperature, maxOutputTokens: input.maxOutputTokens, responseMimeType: "application/json" },
-  }, input.timeoutMs ?? 15_000, input.maxAttempts ?? 2);
+  }, input.timeoutMs ?? 15_000, input.maxAttempts ?? 2, input.apiKey);
   const candidates = (payload as { candidates?: Array<{ content?: { parts?: Array<{ text?: unknown }> } }> })?.candidates;
   const text = candidates?.[0]?.content?.parts?.map((part) => typeof part.text === "string" ? part.text : "").join("") ?? "";
   if (!text) throw new GeminiApiError("Gemini returned no content.");

@@ -7,6 +7,7 @@ import { GeminiApiError } from "../../src/services/gemini.service.js";
 import { completedArchitectureStage, isReusableAiEnhancedSnapshot } from "../../src/lib/repo-atlas/cache.js";
 import { ARCHITECTURE_SCHEMA_VERSION } from "../../src/lib/repo-atlas/types.js";
 import { REPO_ATLAS_JOB_OPTIONS, REPO_ATLAS_QUEUE } from "../../src/queues/repo-atlas.queue.js";
+import { decryptIntegrationCredentials, encryptIntegrationCredentials } from "../../src/lib/integration-crypto.js";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -20,6 +21,14 @@ async function loadFixture(name: string, paths: string[]) {
 }
 
 describe("RepoAtlas deterministic analysis", () => {
+  it("encrypts a per-run Gemini key with the existing integration encryption setup", () => {
+    vi.stubEnv("INTEGRATION_ENCRYPTION_KEY", "architecture-byok-test-encryption-key");
+    const key = "user-provided-gemini-key";
+    const ciphertext = encryptIntegrationCredentials({ apiKey: key });
+    expect(ciphertext).not.toContain(key);
+    expect(decryptIntegrationCredentials<{ apiKey: string }>(ciphertext)).toEqual({ apiKey: key });
+  });
+
   it("keeps CollabSpace web pages and server service domains distinct in the architecture graph", async () => {
     const files: SourceFile[] = [
       { path: "client/src/App.tsx", content: 'import "./pages/TasksPage"; import "./pages/GithubTasksPage"; import "./api/githubPlatform";' },
@@ -194,6 +203,18 @@ describe("RepoAtlas deterministic analysis", () => {
     expect(request.generationConfig.responseMimeType).toBe("application/json");
     expect(request.contents[0]?.parts[0]?.text).toContain("Verified graph");
     expect(JSON.stringify(request)).not.toContain("architecture-secret");
+  });
+
+  it("uses a per-run user Gemini key when the application key is missing", async () => {
+    vi.stubEnv("GEMINI_MODEL", "gemini-test-flash");
+    vi.stubEnv("GEMINI_API_KEY", "");
+    const fetchMock = vi.fn(async () => geminiResponse({ overview: "Enhanced with a user key.", modules: [{ id: "src", description: "Verified module." }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const graph = await analyzeRepository({ files: [{ path: "src/index.ts", content: "export const ok = true;" }], totalTreeEntries: 1 });
+    const result = await enhanceArchitecture(graph, { manifests: [] }, { apiKey: "user-provided-gemini-key" });
+    expect(result.mode).toBe("AI_ENHANCED");
+    const [, options] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(new Headers(options.headers).get("x-goog-api-key")).toBe("user-provided-gemini-key");
   });
 
   it("rejects Gemini module ids that are not present in the verified graph", async () => {

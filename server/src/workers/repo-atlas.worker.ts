@@ -9,7 +9,6 @@ import { bullMqRedisOptions, observeBullMqRedis, redisUrl } from "../lib/redis.j
 import { idempotentShutdown } from "../lib/idempotent-shutdown.js";
 import { REPO_ATLAS_QUEUE } from "../queues/repo-atlas.queue.js";
 import { claimLegacyRepoAtlasJobForWorker, completeJob, createSnapshot, snapshotForCommit, updateJob } from "../repositories/repo-atlas.repository.js";
-import { scheduleRepoAtlasFromPush } from "../services/repo-atlas.service.js";
 import { getGithubAccessToken } from "../services/github-oauth.service.js";
 import { completedArchitectureStage, isReusableAiEnhancedSnapshot } from "../lib/repo-atlas/cache.js";
 
@@ -67,8 +66,7 @@ async function processArchitecture(job: JobPayload, queueJob: Job<JobPayload>) {
   await queueJob.updateProgress({ stage: "ANALYZING_FILES" });
   const cached = await snapshotForCommit({ repositoryId: job.repositoryId, owner: metadata.owner?.login ?? job.owner, name: job.name, commitSha });
   if (cached && isReusableAiEnhancedSnapshot(cached)) {
-    const rerun = await completeJob(job.jobId, { stage: "READY_AI_ENHANCED_CACHE", snapshot_id: cached.id, commit_sha: commitSha });
-    if (rerun && job.repositoryId) await scheduleRepoAtlasFromPush(job.repositoryId);
+    await completeJob(job.jobId, { stage: "READY_AI_ENHANCED_CACHE", snapshot_id: cached.id, commit_sha: commitSha });
     return;
   }
   const archive = await request(`${repoPath}/tarball/${encodeURIComponent(commitSha)}`, token, 60_000);
@@ -91,9 +89,8 @@ async function processArchitecture(job: JobPayload, queueJob: Job<JobPayload>) {
   const enhanced = allowGemini
     ? await enhanceArchitecture(graph, { ...(readme ? { readme } : {}), manifests: manifestFiles })
     : { graph, mode: "STATIC" as const };
-  const snapshot = await createSnapshot({ repositoryId: job.repositoryId, workspaceId: job.workspaceId, owner: metadata.owner?.login ?? job.owner, name: job.name, commitSha, graph: enhanced.graph, analysisMode: enhanced.mode });
-  const rerun = await completeJob(job.jobId, { stage: completedArchitectureStage(enhanced.mode), commit_sha: commitSha, snapshot_id: snapshot.id });
-  if (rerun && job.repositoryId) await scheduleRepoAtlasFromPush(job.repositoryId);
+  const snapshot = await createSnapshot({ repositoryId: job.repositoryId, workspaceId: job.workspaceId, owner: metadata.owner?.login ?? job.owner, name: job.name, branchName: branch, commitSha, graph: enhanced.graph, analysisMode: enhanced.mode });
+  await completeJob(job.jobId, { stage: completedArchitectureStage(enhanced.mode), commit_sha: commitSha, snapshot_id: snapshot.id });
 }
 
 const redis = redisUrl();
