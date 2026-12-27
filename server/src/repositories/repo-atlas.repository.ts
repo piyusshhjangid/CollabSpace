@@ -1,5 +1,25 @@
 import { prisma } from "../db/prisma.js";
+import { randomUUID } from "node:crypto";
+import { Prisma } from "../generated/client.js";
 import type { ArchitectureGraph } from "../lib/repo-atlas/types.js";
+
+export type DurableRepoAtlasJob = {
+  id: string;
+  repository_id: string | null;
+  workspace_id: string | null;
+  requested_by: string | null;
+  owner_login: string;
+  repository_name: string;
+  branch_name: string | null;
+  commit_sha: string | null;
+  stage: string;
+  status: string;
+  gemini_consent: boolean;
+  checkpoint: unknown;
+  attempt_count: number;
+  retry_limit: number;
+  lease_token: string;
+};
 
 export async function findAccessibleRepository(workspaceId: string, userId: string, repositoryId: string) {
   return prisma.github_repositories.findFirst({
@@ -47,11 +67,11 @@ export async function activePublicJob(owner: string, name: string, branch?: stri
   });
 }
 
-export async function createConnectedJob(input: { repositoryId: string; workspaceId: string; userId: string; owner: string; name: string }) {
-  return prisma.repo_atlas_jobs.create({ data: { active_key: `connected:${input.repositoryId}`, repository_id: input.repositoryId, workspace_id: input.workspaceId, requested_by: input.userId, owner_login: input.owner, repository_name: input.name } });
+export async function createConnectedJob(input: { repositoryId: string; workspaceId: string; userId: string; owner: string; name: string; branch?: string | null; geminiConsent: boolean; idempotencyKey?: string | null }) {
+  return prisma.repo_atlas_jobs.create({ data: { active_key: `connected:${input.repositoryId}`, processing_mode: "POSTGRES", repository_id: input.repositoryId, workspace_id: input.workspaceId, requested_by: input.userId, owner_login: input.owner, repository_name: input.name, branch_name: input.branch ?? null, gemini_consent: input.geminiConsent, idempotency_key: input.idempotencyKey ?? null } });
 }
 
-export async function createPublicJobUnderLimit(input: { userId: string | null; rateLimitKey: string; owner: string; name: string; branch?: string | null; since: Date; limit: number }) {
+export async function createPublicJobUnderLimit(input: { userId: string | null; rateLimitKey: string; owner: string; name: string; branch?: string | null; idempotencyKey?: string | null; since: Date; limit: number }) {
   const activeKey = publicActiveKey(input.owner, input.name, input.branch);
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_advisory_xact_lock(hashtextextended(${input.rateLimitKey}, 0)) IS NULL AS locked`;
@@ -63,6 +83,10 @@ export async function createPublicJobUnderLimit(input: { userId: string | null; 
       orderBy: { created_at: "desc" },
     });
     if (activeJob) return { job: activeJob, reused: true, rateLimited: false };
+    if (input.idempotencyKey) {
+      const prior = await tx.repo_atlas_jobs.findUnique({ where: { idempotency_key: input.idempotencyKey } });
+      if (prior) return { job: prior, reused: true, rateLimited: false };
+    }
     if (input.userId) {
       const recentCount = await tx.repo_atlas_jobs.count({ where: { requested_by: input.userId, repository_id: null, created_at: { gte: input.since } } });
       if (recentCount >= input.limit) return { job: null, reused: false, rateLimited: true };
@@ -70,9 +94,112 @@ export async function createPublicJobUnderLimit(input: { userId: string | null; 
       const globalRecentCount = await tx.repo_atlas_jobs.count({ where: { repository_id: null, requested_by: null, created_at: { gte: input.since } } });
       if (globalRecentCount >= input.limit * 6) return { job: null, reused: false, rateLimited: true };
     }
-    const job = await tx.repo_atlas_jobs.create({ data: { active_key: activeKey, requested_by: input.userId, owner_login: input.owner, repository_name: input.name } });
+    const job = await tx.repo_atlas_jobs.create({ data: { active_key: activeKey, processing_mode: "POSTGRES", branch_name: input.branch ?? null, idempotency_key: input.idempotencyKey ?? null, gemini_consent: true, requested_by: input.userId, owner_login: input.owner, repository_name: input.name } });
     return { job, reused: false, rateLimited: false };
   });
+}
+
+export async function claimRepoAtlasStep(jobId: string, owner: string): Promise<DurableRepoAtlasJob | null> {
+  return prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<Array<{
+      id: string; repository_id: string | null; workspace_id: string | null; requested_by: string | null;
+      owner_login: string; repository_name: string; branch_name: string | null; commit_sha: string | null;
+      stage: string; status: string; gemini_consent: boolean; checkpoint: unknown; attempt_count: number;
+      retry_limit: number; next_retry_at: Date | null;
+    }>>`SELECT "id", "repository_id", "workspace_id", "requested_by", "owner_login", "repository_name",
+      "branch_name", "commit_sha", "stage", "status", "gemini_consent", "checkpoint", "attempt_count",
+      "retry_limit", "next_retry_at" FROM "repo_atlas_jobs"
+      WHERE "id" = ${jobId}::uuid AND "processing_mode" = 'POSTGRES'
+        AND ("status" = 'QUEUED' OR ("status" = 'RUNNING' AND "lease_expires_at" <= now()))
+        AND ("next_retry_at" IS NULL OR "next_retry_at" <= now())
+      FOR UPDATE SKIP LOCKED`;
+    const job = rows[0];
+    if (!job) return null;
+    if (job.attempt_count >= job.retry_limit && job.stage !== "ENHANCING_AI") {
+      await tx.repo_atlas_jobs.updateMany({ where: { id: job.id, status: "RUNNING" }, data: { status: "FAILED", stage: "FAILED", error_message: "Processing lease expired after the retry limit.", active_key: null, finished_at: new Date(), lease_owner: null, lease_token: null, lease_expires_at: null } });
+      return null;
+    }
+
+    if (job.stage === "ENHANCING_AI" || job.stage === "AI_RETRYING") {
+      await tx.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_advisory_xact_lock(hashtextextended('repo-atlas-ai-concurrency', 0)) IS NULL AS locked`;
+      const active = await tx.$queryRaw<Array<{ count: number }>>`SELECT count(*)::int AS count FROM "repo_atlas_jobs"
+        WHERE "processing_mode" = 'POSTGRES' AND "status" = 'RUNNING' AND "stage" IN ('ENHANCING_AI', 'AI_RETRYING')
+          AND "lease_expires_at" > now() AND "id" <> ${job.id}::uuid`;
+      if ((active[0]?.count ?? 0) >= 1) return null;
+    }
+
+    const token = randomUUID();
+    const claimed = await tx.$queryRaw<Array<DurableRepoAtlasJob>>`UPDATE "repo_atlas_jobs"
+      SET "status" = 'RUNNING', "stage" = CASE WHEN "stage" = 'AI_RETRYING' THEN 'ENHANCING_AI' ELSE "stage" END,
+          "lease_owner" = ${owner}, "lease_token" = ${token}::uuid,
+          "lease_expires_at" = now() + interval '60 seconds',
+          "attempt_count" = CASE WHEN "attempt_count" >= "retry_limit" THEN "attempt_count" ELSE "attempt_count" + 1 END,
+          "updated_at" = now()
+      WHERE "id" = ${job.id}::uuid
+      RETURNING "id", "repository_id", "workspace_id", "requested_by", "owner_login", "repository_name",
+        "branch_name", "commit_sha", "stage", "status", "gemini_consent", "checkpoint", "attempt_count",
+        "retry_limit", "lease_token"`;
+    return claimed[0] ?? null;
+  });
+}
+
+export async function recoverExpiredRepoAtlasLease(jobId: string) {
+  const now = new Date();
+  const stale = await prisma.repo_atlas_jobs.findFirst({ where: { id: jobId, processing_mode: "POSTGRES", status: "RUNNING", lease_expires_at: { lte: now } }, select: { stage: true, attempt_count: true, retry_limit: true } });
+  if (!stale) return;
+  const exhaustedNonAi = stale.attempt_count >= stale.retry_limit && stale.stage !== "ENHANCING_AI";
+  await prisma.repo_atlas_jobs.updateMany({
+    where: { id: jobId, processing_mode: "POSTGRES", status: "RUNNING", lease_expires_at: { lte: now } },
+    data: { status: exhaustedNonAi ? "FAILED" : "QUEUED", stage: exhaustedNonAi ? "FAILED" : (stale.stage === "ENHANCING_AI" ? "AI_RETRYING" : "RETRYING"), error_message: exhaustedNonAi ? "Processing was interrupted after the retry limit." : null, ...(exhaustedNonAi ? { active_key: null, checkpoint: Prisma.DbNull } : {}), finished_at: exhaustedNonAi ? now : null, next_retry_at: exhaustedNonAi ? null : now, lease_owner: null, lease_token: null, lease_expires_at: null },
+  });
+}
+
+export async function saveRepoAtlasStep(job: DurableRepoAtlasJob, data: { stage: string; checkpoint: unknown; commitSha?: string | null; branchName?: string | null }) {
+  const updated = await prisma.repo_atlas_jobs.updateMany({
+    where: { id: job.id, lease_token: job.lease_token, status: "RUNNING", lease_expires_at: { gt: new Date() } },
+    data: { status: "QUEUED", stage: data.stage, checkpoint: data.checkpoint as never, ...(data.commitSha ? { commit_sha: data.commitSha } : {}), ...(data.branchName ? { branch_name: data.branchName } : {}), attempt_count: 0, next_retry_at: null, lease_owner: null, lease_token: null, lease_expires_at: null },
+  });
+  if (updated.count !== 1) throw new Error("ARCHITECTURE_LEASE_LOST");
+}
+
+export async function failRepoAtlasStep(job: DurableRepoAtlasJob, error: unknown, retryable: boolean, retryAfterMs = 0) {
+  const message = error instanceof Error ? error.message.slice(0, 500) : "ARCHITECTURE_STEP_FAILED";
+  const exhausted = !retryable || job.attempt_count >= job.retry_limit;
+  const backoff = Math.max(retryAfterMs, Math.min(60_000, 1_000 * 2 ** Math.max(0, job.attempt_count - 1)));
+  const updated = await prisma.repo_atlas_jobs.updateMany({
+    where: { id: job.id, lease_token: job.lease_token, status: "RUNNING", lease_expires_at: { gt: new Date() } },
+    data: { status: exhausted ? "FAILED" : "QUEUED", stage: exhausted ? (job.stage === "ENHANCING_AI" ? "AI_FAILED" : "FAILED") : (job.stage === "ENHANCING_AI" ? "AI_RETRYING" : "RETRYING"), error_message: exhausted ? message : null, ...(exhausted ? { active_key: null, checkpoint: Prisma.DbNull } : {}), finished_at: exhausted ? new Date() : null, next_retry_at: exhausted ? null : new Date(Date.now() + backoff), lease_owner: null, lease_token: null, lease_expires_at: null },
+  });
+  return updated.count === 1;
+}
+
+export async function completeDurableRepoAtlasStep(job: DurableRepoAtlasJob, input: { graph: ArchitectureGraph; analysisMode: string; stage: string; commitSha?: string; failed?: boolean; errorMessage?: string | null }) {
+  const result = await prisma.$transaction(async (tx) => {
+    const owned = await tx.$queryRaw<Array<{ id: string; rerun_requested: boolean }>>`SELECT "id", "rerun_requested" FROM "repo_atlas_jobs"
+      WHERE "id" = ${job.id}::uuid AND "lease_token" = ${job.lease_token}::uuid
+        AND "status" = 'RUNNING' AND "lease_expires_at" > now() FOR UPDATE`;
+    if (!owned.length) throw new Error("ARCHITECTURE_LEASE_LOST");
+    const commitSha = input.commitSha ?? job.commit_sha;
+    if (!commitSha) throw new Error("ARCHITECTURE_CHECKPOINT_MISSING_COMMIT");
+    if (!job.repository_id) await tx.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_advisory_xact_lock(hashtextextended(${`repo-atlas-snapshot:${job.owner_login.toLowerCase()}/${job.repository_name.toLowerCase()}:${commitSha}`}, 0)) IS NULL AS locked`;
+    const existing = job.repository_id
+      ? await tx.repo_atlas_snapshots.findUnique({ where: { repository_id_commit_sha: { repository_id: job.repository_id, commit_sha: commitSha } } })
+      : await tx.repo_atlas_snapshots.findFirst({ where: { repository_id: null, owner_login: { equals: job.owner_login, mode: "insensitive" }, repository_name: { equals: job.repository_name, mode: "insensitive" }, commit_sha: commitSha } });
+    const snapshot = existing
+      ? await tx.repo_atlas_snapshots.update({ where: { id: existing.id }, data: { graph: input.graph as never, warnings: input.graph.warnings, analysis_mode: input.analysisMode, created_at: new Date() } })
+      : await tx.repo_atlas_snapshots.create({ data: { repository_id: job.repository_id, workspace_id: job.workspace_id, owner_login: job.owner_login, repository_name: job.repository_name, commit_sha: commitSha, graph: input.graph as never, warnings: input.graph.warnings, analysis_mode: input.analysisMode } });
+    const updated = await tx.repo_atlas_jobs.updateMany({ where: { id: job.id, lease_token: job.lease_token, status: "RUNNING", lease_expires_at: { gt: new Date() } }, data: { status: input.failed ? "FAILED" : "COMPLETED", stage: input.stage, commit_sha: commitSha, snapshot_id: snapshot.id, error_message: input.errorMessage ?? null, active_key: null, finished_at: new Date(), checkpoint: Prisma.DbNull, lease_owner: null, lease_token: null, lease_expires_at: null, next_retry_at: null } });
+    if (updated.count !== 1) throw new Error("ARCHITECTURE_LEASE_LOST");
+    return { snapshot, rerun: owned[0]?.rerun_requested === true };
+  });
+  if (result.rerun && job.repository_id && job.workspace_id && job.requested_by) {
+    try {
+      await prisma.repo_atlas_jobs.create({ data: { active_key: `connected:${job.repository_id}`, processing_mode: "POSTGRES", repository_id: job.repository_id, workspace_id: job.workspace_id, requested_by: job.requested_by, owner_login: job.owner_login, repository_name: job.repository_name, gemini_consent: false } });
+    } catch (error) {
+      if (!(error && typeof error === "object" && "code" in error && error.code === "P2002")) throw error;
+    }
+  }
+  return result.snapshot;
 }
 
 export async function updateJob(jobId: string, data: { status?: string; stage?: string; active_key?: string | null; commit_sha?: string | null; error_message?: string | null; snapshot_id?: string | null; finished_at?: Date | null }) {

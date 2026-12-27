@@ -2,7 +2,8 @@ import "dotenv/config";
 import { Worker } from "bullmq";
 import { Redis } from "ioredis";
 import { prisma } from "../db/prisma.js";
-import { redisUrl } from "../lib/redis.js";
+import { bullMqRedisOptions, observeBullMqRedis, redisUrl } from "../lib/redis.js";
+import { idempotentShutdown } from "../lib/idempotent-shutdown.js";
 import { GITHUB_EVENTS_QUEUE } from "../queues/github-events.js";
 import { classifyGithubEvidence, reconcileWorkspaceTruth, reconcileTaskTruth } from "../services/execution-truth.service.js";
 import { syncGithubWebhookNative } from "../services/github-webhook-sync.service.js";
@@ -74,8 +75,10 @@ async function processDelivery(deliveryId: string) {
 
 const redis = redisUrl();
 if (!redis) throw new Error("REDIS_URL is required to run the GitHub webhook worker");
-const connection = new Redis(redis, { maxRetriesPerRequest: null });
+const connection = new Redis(redis, bullMqRedisOptions());
+observeBullMqRedis(connection, "GitHub events worker");
 const worker = new Worker(GITHUB_EVENTS_QUEUE, async (job) => processDelivery(String(job.data.deliveryId)), { connection, concurrency: 5 });
+worker.on("error", (error) => console.error("GitHub events worker error", error.name));
 worker.on("failed", async (job) => {
   if (!job?.data?.deliveryId) return;
   const attempts = job.attemptsMade;
@@ -99,11 +102,20 @@ void reconcile();
 const reconciliationTimer = setInterval(() => void reconcile(), 15 * 60 * 1000);
 console.log("GitHub event worker ready; truth reconciliation runs every 15 minutes.");
 
-async function shutdown() {
+const shutdown = idempotentShutdown(async () => {
   clearInterval(reconciliationTimer);
-  await worker.close();
-  await connection.quit();
-  await prisma.$disconnect();
+  let firstFailure: unknown;
+  try { await worker.close(); } catch (error) { firstFailure = error; }
+  try { await connection.quit(); } catch (error) { connection.disconnect(); firstFailure ??= error; }
+  try { await prisma.$disconnect(); } catch (error) { firstFailure ??= error; }
+  if (firstFailure) throw firstFailure;
+});
+function handleShutdown(signal: NodeJS.Signals) {
+  console.info(`GitHub events worker received ${signal}; closing gracefully.`);
+  void shutdown().catch((error: unknown) => {
+    console.error("GitHub events worker shutdown failed", error instanceof Error ? error.name : "UnknownError");
+    process.exitCode = 1;
+  });
 }
-process.once("SIGINT", () => { void shutdown().finally(() => process.exit(0)); });
-process.once("SIGTERM", () => { void shutdown().finally(() => process.exit(0)); });
+process.once("SIGINT", handleShutdown);
+process.once("SIGTERM", handleShutdown);

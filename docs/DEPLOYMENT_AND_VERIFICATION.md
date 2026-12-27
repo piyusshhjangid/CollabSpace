@@ -2,13 +2,14 @@
 
 This guide describes the deployment files in this repository. It does not confirm that a particular hosting account or live deployment is configured.
 
-## Deployment topology
+- **Frontend (Vercel `gitcollab`):** root directory `client`, Vite build output `dist/`, and the SPA rewrite in `client/vercel.json`. Keep `VITE_API_BASE_URL` pointed at the existing API URL.
+- **API (Render Free, Ohio):** root directory `server`, `server/Dockerfile`, start command `npm run db:migrate:deploy && npm run start`, health check `/health/ready`. Architecture jobs run as bounded API requests and require no Redis or background worker.
+- The zero-cost Architecture path needs `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, and `GEMINI_EMBEDDING_MODEL` on the server. Keep the Gemini key off Vercel. With no Redis, rate limits are process-local and realtime delivery is single-instance.
+- `start:demo` and the dedicated worker commands remain available for local use and legacy Redis jobs. GitHub event, integration sync, recovery, and optional notification workers are separate features; running them in production needs additional worker/queue infrastructure and is outside the zero-cost Architecture topology.
 
-### Render Blueprint
+### Deployment files
 
-The root `render.yaml` defines one Docker web service, one PostgreSQL database, and one Redis Key Value service in the Singapore region. `Dockerfile.render` builds the client and server into one image. At startup the container applies Prisma migrations and runs `npm run start:demo`, which supervises the API and the GitHub, recovery, integration-sync, and RepoAtlas workers together.
-
-The Blueprint's web service is configured on Render's `free` plan. Plan availability, limits, and pricing can change; review the current Render dashboard before creating or changing services. The configured Key Value service is non-persistent, so it must not be treated as durable storage. PostgreSQL is the durable source of application state.
+The root `render.yaml` describes a separate Blueprint configuration and is not the zero-cost Architecture deployment described above. Review its resource types and region before syncing it; it includes Redis and worker resources. `Dockerfile.render` and `npm run start:demo` supervise the API and Redis-backed workers together, so they are not required for PostgreSQL-backed Architecture processing.
 
 ### Local Docker Compose
 
@@ -21,7 +22,6 @@ Set values and secrets in the hosting provider, not in a Docker build argument o
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string |
-| `REDIS_URL` | Redis connection string for realtime and queued jobs |
 | `JWT_SECRET` | Session token signing secret |
 | `CLIENT_ORIGIN` | Allowed browser origin; Render's Blueprint points this to its web service URL |
 | `APP_BASE_URL` | Public app URL used in links |
@@ -33,7 +33,7 @@ Set values and secrets in the hosting provider, not in a Docker build argument o
 
 The Render Blueprint generates `JWT_SECRET` and `INTEGRATION_ENCRYPTION_KEY`. Add GitHub OAuth and webhook values in Render after creating the services. Set the OAuth App callback URL to the deployed API's `/auth/github/callback` endpoint. The Render web service serves both the client and API from the same origin.
 
-Architecture enhancement is optional. Set server-side `ARCHITECTURE_AI_API_KEY` to enable DeepSeek summaries; `ARCHITECTURE_AI_PROVIDER` and `ARCHITECTURE_AI_MODEL` have defaults in the application. `GEMINI_API_KEY` is for separate project analysis and does not enable RepoAtlas enhancement. Never expose either provider key to the browser.
+Project Analysis, Architecture enhancement, and knowledge embeddings use the centralized Gemini service. Configure `GEMINI_API_KEY`, `GEMINI_MODEL`, and `GEMINI_EMBEDDING_MODEL` on the server. Never expose the Gemini key to Vercel or the browser. Architecture itself does not require Redis or a worker; unrelated queue features still do.
 
 Provider integrations and email notifications need their own OAuth or SMTP configuration. Missing optional credentials should leave those integrations unavailable; do not use production credentials in local development.
 
@@ -48,7 +48,8 @@ After deployment, confirm:
 - [ ] `/issues` and `/profile` show the GitHub sign-in path when signed out.
 - [ ] GitHub OAuth completes and returns to the configured client origin.
 - [ ] `/health/ready` returns `200` when PostgreSQL is ready.
-- [ ] Render logs show the API and required workers started; no secret values appear in logs.
+- [ ] API logs show readiness and no secret values.
+- [ ] If Redis-backed features are enabled, confirm their separate workers and Redis connection are healthy.
 - [ ] Architecture generation succeeds for a public repository and the resulting snapshot identifies its commit.
 - [ ] GitHub webhook deliveries are accepted only with the configured signature and do not create duplicate activity when redelivered.
 
