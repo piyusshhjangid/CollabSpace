@@ -12,8 +12,8 @@ const extensions: Record<string, string> = {
 };
 
 const testPath = /(^|\/)(__tests__|tests?|fixtures|examples|benchmarks)(\/|$)/i;
-const misleadingJavaScriptPath = /(^|\/)(components|pages|routes|controllers|services|repositories)(\/|$)/i;
-const misleadingEntryPath = /(^|\/)(components|pages|routes|controllers|repositories)(\/|$)/i;
+const misleadingJavaScriptPath = /(^|\/)(services)(\/|$)/i;
+const misleadingEntryPath = /(^|\/)(components|pages|routes|controllers|repositories|internal)(\/|$)/i;
 const sourceEntryPath = (parts: string[]) => parts.length <= 3 || (parts.length <= 5 && parts.at(-2)?.toLowerCase() === "src");
 const sourceRootPath = (parts: string[]) => parts.length === 1 || parts.at(-2)?.toLowerCase() === "src";
 
@@ -26,9 +26,9 @@ export function isApplicationEntry(rawPath: string) {
   if (!file || testPath.test(path)) return false;
 
   const isJavaScriptEntry = /^(main|app|server|index)\.(tsx?|jsx?|mjs|cjs)$/i.test(file);
-  if (isJavaScriptEntry) return sourceEntryPath(parts) && !misleadingJavaScriptPath.test(path);
+  if (isJavaScriptEntry) return sourceEntryPath(parts) && !misleadingEntryPath.test(path) && !misleadingJavaScriptPath.test(path);
 
-  if (extension === "py" && /^(?:__main__|manage|wsgi|asgi)\.py$/i.test(file)) return true;
+  if (extension === "py" && /^(?:__main__|manage|wsgi|asgi)\.py$/i.test(file)) return !misleadingEntryPath.test(path);
 
   const isGoEntry = extension === "go" && stem === "main" && (
     sourceRootPath(parts) || /(^|\/)cmd\/[^/]+\/main\.go$/i.test(path)

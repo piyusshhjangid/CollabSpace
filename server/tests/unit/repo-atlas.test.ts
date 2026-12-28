@@ -33,6 +33,7 @@ describe("RepoAtlas entry-point classification", () => {
     "cmd/api/internal/main.go", "internal/main.go", "src/components/main.rs", "src/components/Main.java",
     "src/test/java/com/example/Main.java", "src/main/java/com/example/MainTest.java",
     "src/main/java/com/example/controllers/Main.java", "src/main/kotlin/com/example/repositories/Application.kt",
+    "src/components/manage.py", "src/controllers/wsgi.py", "internal/main.ts", "src/main/java/com/example/internal/Application.java",
   ])("does not treat %s as an application entry point", (path) => {
     expect(isApplicationEntry(path)).toBe(false);
   });
@@ -57,6 +58,16 @@ describe("RepoAtlas entry-point classification", () => {
 
     const diagram = buildArchitectureDiagram(paths, []);
     expect(diagram.nodes.find(({ path }) => path === "src/transport/httpSseSdkUrl.ts")?.title).toBe("HTTP SSE SDK URL");
+  });
+
+  it("applies misleading and internal exclusions when assigning entry roles", () => {
+    const paths = [
+      "src/components/manage.py", "src/controllers/wsgi.py", "internal/main.ts", "src/main/java/com/example/internal/Application.java",
+      "src/index.ts", "services/api/wsgi.py", "src/main/java/com/example/Application.java",
+    ];
+    const classifications = classifyFiles(paths);
+    for (const path of paths.slice(0, 4)) expect(classifications.get(path)?.role).not.toBe("entry");
+    for (const path of paths.slice(4)) expect(classifications.get(path)?.role).toBe("entry");
   });
 
   it("keeps Kotlin scripts in the production archive-to-analyzer path", async () => {
