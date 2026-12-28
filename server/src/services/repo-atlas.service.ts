@@ -261,8 +261,9 @@ export async function advancePublicArchitecture(jobId: string, geminiApiKey?: un
   return result;
 }
 
-const textSourcePath = /\.(md|txt|json|ya?ml|toml|xml|html?|css|scss|sass|less|js|jsx|ts|tsx|mjs|cjs|py|go|rs|java|kt|php|rb|cs|vue|svelte|sh|ps1|sql|prisma|graphql|gql)$/i;
-const blockedPath = (path: string) => path.startsWith("/") || path.includes("\\") || path.split("/").some((part) => part === ".." || part === ".") || !textSourcePath.test(path) || /(^|\/)(\.env($|\.)|.*\.(pem|key|p12|pfx|crt|cer|der)$|id_rsa|id_ed25519|credentials?|secrets?)(\/|$)/i.test(path) || /(^|\/)(node_modules|vendor|dist|build|coverage|\.git|generated)(\/|$)/i.test(path);
+const textSourcePath = /\.(md|txt|json|ya?ml|toml|xml|html?|css|scss|sass|less|js|jsx|ts|tsx|mjs|cjs|py|go|rs|java|kt|kts|php|rb|cs|vue|svelte|sh|ps1|sql|prisma|graphql|gql)$/i;
+export const isRepoAtlasContextPathAllowed = (path: string) => textSourcePath.test(path);
+const blockedPath = (path: string) => path.startsWith("/") || path.includes("\\") || path.split("/").some((part) => part === ".." || part === ".") || !isRepoAtlasContextPathAllowed(path) || /(^|\/)(\.env($|\.)|.*\.(pem|key|p12|pfx|crt|cer|der)$|id_rsa|id_ed25519|credentials?|secrets?)(\/|$)/i.test(path) || /(^|\/)(node_modules|vendor|dist|build|coverage|\.git|generated)(\/|$)/i.test(path);
 
 export async function exportRepositoryContext(workspaceId: string, userId: string, repositoryId: string, requestedPaths: unknown) {
   if (!Array.isArray(requestedPaths) || requestedPaths.length < 1 || requestedPaths.length > 30 || requestedPaths.some((path) => typeof path !== "string" || path.length > 500 || blockedPath(path))) {

@@ -12,6 +12,7 @@ const EXTENSION_LANGUAGES: Record<string, string> = {
   rs: "rust",
   java: "java",
   kt: "kotlin",
+  kts: "kotlin",
   rb: "ruby",
   php: "php",
   cs: "csharp",

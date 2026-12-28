@@ -38,6 +38,7 @@ describe("context-export (gitingest format)", () => {
     expect(languageForPath("server/src/app.ts")).toBe("ts");
     expect(languageForPath("client/src/App.tsx")).toBe("tsx");
     expect(languageForPath("scripts/ingest.py")).toBe("python");
+    expect(languageForPath("scripts/main.kts")).toBe("kotlin");
     expect(languageForPath("README.unknown")).toBe("");
   });
 

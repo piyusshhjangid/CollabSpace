@@ -4,7 +4,7 @@ import { SourceMap } from "node:module";
 import type { FileImport } from "./diagram.js";
 import { validateDiagram } from "./graph-validation.js";
 import { buildArchitectureDiagram } from "./diagram.js";
-import { classifyFiles } from "./classification.js";
+import { classifyFiles, isApplicationEntry } from "./classification.js";
 import { describeRelationship, importedUsages } from "./relationship-labels.js";
 import { httpRelationships } from "./http-relationships.js";
 import { ARCHITECTURE_SCHEMA_VERSION, type ArchitectureEdge, type ArchitectureGraph, type ArchitectureNode } from "./types.js";
@@ -196,7 +196,7 @@ export async function analyzeRepository(input: { files: SourceFile[]; totalTreeE
   let importCount = 0;
   const entryModules = new Set<string>();
   for (const file of codeFiles) {
-    if (/(^|\/)(main|index|app|server)\.(tsx?|jsx?|mjs|cjs)$/.test(file.path)) entryModules.add(pathToModule.get(file.path) ?? "");
+    if (isApplicationEntry(file.path)) entryModules.add(pathToModule.get(file.path) ?? "");
     if (!importExtensions.has(file.path.slice(file.path.lastIndexOf(".")).toLowerCase())) continue;
     const { usages, references: parsed } = importedUsages(file.path, file.content);
     const typeOnlyStarts = new Set(parsed?.filter((item) => item.typeOnly).map((item) => item.start));

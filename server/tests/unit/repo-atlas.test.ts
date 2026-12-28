@@ -68,6 +68,7 @@ describe("RepoAtlas entry-point classification", () => {
     const graph = await analyzeRepository({ files: source.files, totalTreeEntries: source.totalEntries, treeTruncated: source.truncated });
     expect(graph.contextFiles).toContain("src/main/kotlin/main.kts");
     expect(graph.diagram.nodes.find((node) => node.path === "src/main/kotlin/main.kts")).toMatchObject({ entryPoint: true, language: "Kotlin" });
+    expect(graph.nodes.find((node) => node.id === "src/main")?.entryPoint).toBe(true);
     expect(graph.schemaVersion).toBe(7);
   });
 });

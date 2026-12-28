@@ -12,8 +12,10 @@ export type RepoAtlasDiagram = {
       contract?: { method: string; path: string; targetLine?: number } } }>;
   truncated: boolean;
 };
-export type RepoAtlasGraph = { schemaVersion: 1 | 2 | 3 | 4 | 5 | 6 | 7; overview: string; nodes: RepoAtlasNode[]; edges: Array<{ id: string; source: string; target: string; label: string; kind: "IMPORT" }>; externalDependencies: string[]; warnings: string[]; stats: { filesAnalyzed: number; filesSkipped: number; importCount: number; truncated: boolean }; diagram?: RepoAtlasDiagram; contextFiles?: string[];
+export const REPO_ATLAS_SCHEMA_VERSION = 7 as const;
+export type RepoAtlasGraph = { schemaVersion: 1 | 2 | 3 | 4 | 5 | 6 | typeof REPO_ATLAS_SCHEMA_VERSION; overview: string; nodes: RepoAtlasNode[]; edges: Array<{ id: string; source: string; target: string; label: string; kind: "IMPORT" }>; externalDependencies: string[]; warnings: string[]; stats: { filesAnalyzed: number; filesSkipped: number; importCount: number; truncated: boolean }; diagram?: RepoAtlasDiagram; contextFiles?: string[];
   analysis?: { parserVersion: string; supportedLanguages: string[]; indexedFiles: number; unresolvedImports: Array<{ file: string; specifier: string }> } };
+export const isRepoAtlasSchemaStale = (graph: Pick<RepoAtlasGraph, "schemaVersion">) => graph.schemaVersion < REPO_ATLAS_SCHEMA_VERSION;
 export type RepoAtlasJob = { id: string; status: string; stage: string; error_message: string | null; commit_sha: string | null; created_at: string; finished_at: string | null; processing_mode?: "POSTGRES" | "LEGACY_REDIS"; gemini_consent?: boolean; next_retry_at?: string };
 export type RepoAtlasSnapshot = { id: string; owner_login: string; repository_name: string; branch_name?: string | null; commit_sha: string; graph: RepoAtlasGraph; analysis_mode: string; created_at: string };
 export type RepoAtlasResponse = { repository: { id?: string; owner?: string; name?: string; fullName: string; defaultBranch: string | null; branch?: string; visibility?: string }; snapshot: RepoAtlasSnapshot | null; job: RepoAtlasJob | null };
