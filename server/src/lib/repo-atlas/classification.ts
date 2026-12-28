@@ -11,10 +11,37 @@ const extensions: Record<string, string> = {
   py: "Python", java: "Java", go: "Go", rs: "Rust", php: "PHP", cs: "C#",
 };
 
-export function isApplicationEntry(path: string) {
-  return /(^|\/)(main|app|server|index)\.(tsx?|jsx?|mjs|cjs)$/i.test(path)
-    && (path.split("/").length <= 3 || (path.split("/").length <= 5 && path.split("/").at(-2) === "src"))
-    && !/(^|\/)(components|pages|routes|controllers|services|repositories|tests)\//i.test(path);
+const testPath = /(^|\/)(__tests__|tests?|fixtures|examples|benchmarks)(\/|$)/i;
+const misleadingJavaScriptPath = /(^|\/)(components|pages|routes|controllers|services|repositories)(\/|$)/i;
+const misleadingEntryPath = /(^|\/)(components|pages|routes|controllers|repositories)(\/|$)/i;
+const sourceEntryPath = (parts: string[]) => parts.length <= 3 || (parts.length <= 5 && parts.at(-2)?.toLowerCase() === "src");
+const sourceRootPath = (parts: string[]) => parts.length === 1 || parts.at(-2)?.toLowerCase() === "src";
+
+export function isApplicationEntry(rawPath: string) {
+  const path = rawPath.replaceAll("\\", "/").replace(/^\.\/+/, "");
+  const parts = path.split("/");
+  const file = parts.at(-1) ?? "";
+  const extension = file.split(".").at(-1)?.toLowerCase() ?? "";
+  const stem = file.replace(/\.[^.]+$/, "").toLowerCase();
+  if (!file || testPath.test(path)) return false;
+
+  const isJavaScriptEntry = /^(main|app|server|index)\.(tsx?|jsx?|mjs|cjs)$/i.test(file);
+  if (isJavaScriptEntry) return sourceEntryPath(parts) && !misleadingJavaScriptPath.test(path);
+
+  if (extension === "py" && /^(?:__main__|manage|wsgi|asgi)\.py$/i.test(file)) return true;
+
+  const isGoEntry = extension === "go" && stem === "main" && (
+    sourceRootPath(parts) || /(^|\/)cmd\/[^/]+\/main\.go$/i.test(path)
+  ) && !misleadingEntryPath.test(path);
+  if (isGoEntry) return true;
+
+  if (extension === "rs" && /^(main|lib)\.rs$/i.test(file) && sourceRootPath(parts) && !misleadingEntryPath.test(path)) return true;
+
+  const isJvmSource = /(^|\/)src\/(?:main\/)?(?:java|kotlin)(\/|$)/i.test(path)
+    || /(^|\/)(java|kotlin)(\/|$)/i.test(path);
+  const isJvmEntry = /^(main|app|server|application)\.(java|kt|kts)$/i.test(file)
+    || (isJvmSource && /application\.(java|kt)$/i.test(file));
+  return extension !== "" && isJvmEntry && (isJvmSource || parts.length === 1);
 }
 
 function roleFor(path: string): ArchitectureRole {
@@ -24,7 +51,7 @@ function roleFor(path: string): ArchitectureRole {
   if (/(^|\/)(repositories|models|database|db|storage|prisma)\//.test(p) || /\.(repository|model)\./.test(p)) return "data";
   if (/(^|\/)(routes|controllers|handlers|endpoints)\//.test(p) || /\.(routes?|controller|handler)\./.test(p)) return "requests";
   if (/(^|\/)(integrations|adapters|connectors)\//.test(p)) return "integration";
-  if (/(^|\/)(client|web|frontend)\/.*\/api\/|(^|\/)api\/.*\.(ts|js)$/.test(p)) return "api";
+  if (/(^|\/)(client|web|frontend)\/.*\/api\/|(^|\/)api\/.*\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|kts)$/.test(p)) return "api";
   if (/(^|\/)(services|hooks|context|domain|usecases|store|state)\//.test(p) || /\.service\./.test(p)) return "logic";
   if (/(^|\/)(components|pages|views|screens|layouts|ui)\//.test(p) || /\.(tsx|jsx)$/.test(p)) return "ui";
   return "shared";
@@ -39,9 +66,14 @@ function words(path: string) {
     .filter((word) => word.length >= 3 && !ignored.has(word)))];
 }
 
-function display(word: string) {
-  return ({ github: "GitHub", oauth: "OAuth", sql: "SQL", http: "HTTP" } as Record<string, string>)[word]
-    ?? word.charAt(0).toUpperCase() + word.slice(1);
+const acronymLabels: Record<string, string> = {
+  github: "GitHub", api: "API", ai: "AI", pr: "PR", id: "ID", oauth: "OAuth", ui: "UI", db: "DB",
+  jwt: "JWT", rbac: "RBAC", sql: "SQL", http: "HTTP", sse: "SSE", ast: "AST", cli: "CLI", sdk: "SDK", url: "URL",
+};
+
+export function display(word: string) {
+  const normalized = word.toLowerCase();
+  return acronymLabels[normalized] ?? normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }
 
 export function classifyFiles(paths: string[]) {

@@ -1,4 +1,4 @@
-import { classifyFiles, isApplicationEntry } from "./classification.js";
+import { classifyFiles, display, isApplicationEntry } from "./classification.js";
 import type { ArchitectureDiagram, DiagramNode, EdgeKind, RelationEvidence } from "./types.js";
 
 export type FileImport = { source: string; target: string; label?: string; kind?: EdgeKind; evidence?: RelationEvidence };
@@ -9,8 +9,7 @@ function titleFor(path: string) {
   const file = (path.split("/").at(-1) ?? path).replace(/\.[^.]+$/, "");
   const words = file.replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[._-]+/g, " ").trim().split(/\s+/).map((word) =>
-      ({ github: "GitHub", api: "API", ai: "AI", pr: "PR", id: "ID", oauth: "OAuth", ui: "UI", db: "DB" } as Record<string, string>)[word.toLowerCase()]
-      ?? word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ");
+      display(word)).join(" ");
   return isApplicationEntry(path) ? words + " entry point" : words;
 }
 

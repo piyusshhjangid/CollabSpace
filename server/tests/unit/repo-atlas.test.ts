@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import { analyzeRepository, filterRepositoryTree, MAX_ANALYZED_FILES } from "../../src/lib/repo-atlas/analyzer.js";
 import type { SourceFile } from "../../src/lib/repo-atlas/analyzer.js";
+import { buildArchitectureDiagram } from "../../src/lib/repo-atlas/diagram.js";
+import { classifyFiles, display, isApplicationEntry } from "../../src/lib/repo-atlas/classification.js";
 import { enhanceArchitecture } from "../../src/lib/repo-atlas/enhance.js";
 import { buildArchitectureDiagram } from "../../src/lib/repo-atlas/diagram.js";
 import { GeminiApiError } from "../../src/services/gemini.service.js";
@@ -11,6 +13,48 @@ import { REPO_ATLAS_JOB_OPTIONS, REPO_ATLAS_QUEUE } from "../../src/queues/repo-
 import { decryptIntegrationCredentials, encryptIntegrationCredentials } from "../../src/lib/integration-crypto.js";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+describe("RepoAtlas entry-point classification", () => {
+  it.each([
+    "src/index.ts", "client/src/App.tsx", "src/server.mjs",
+    "backend/__main__.py", "backend/manage.py", "services/api/wsgi.py", "services/api/asgi.py",
+    "cmd/api/main.go", "services/worker/cmd/worker/main.go",
+    "src/main.rs", "crates/atlas/src/lib.rs",
+    "src/main/java/com/example/Main.java", "src/main/kotlin/com/example/Application.kt", "src/main/kotlin/com/example/main.kts",
+  ])("recognizes %s as an application entry point", (path) => {
+    expect(isApplicationEntry(path)).toBe(true);
+  });
+
+  it.each([
+    "src/components/App.tsx", "src/pages/index.tsx", "tests/main.py", "examples/main.rs",
+    "cmd/api/internal/main.go", "internal/main.go", "src/components/main.rs", "src/components/Main.java",
+    "src/test/java/com/example/Main.java", "src/main/java/com/example/MainTest.java",
+  ])("does not treat %s as an application entry point", (path) => {
+    expect(isApplicationEntry(path)).toBe(false);
+  });
+
+  it("keeps entry roles and acronym casing consistent in groups and titles", () => {
+    const paths = [
+      "src/__main__.py", "src/jwtAuth.py", "src/jwtConfig.py", "src/jwtVerifier.py",
+      "src/rbacPolicy.py", "src/transport/httpSseSdkUrl.ts",
+    ];
+    const classifications = classifyFiles(paths);
+    expect(classifications.get("src/__main__.py")?.role).toBe("entry");
+    expect(classifications.get("src/jwtAuth.py")?.groupLabel).toBe("JWT");
+    expect(display("jwt")).toBe("JWT");
+    expect(display("rbac")).toBe("RBAC");
+    expect(display("sql")).toBe("SQL");
+    expect(display("http")).toBe("HTTP");
+    expect(display("sse")).toBe("SSE");
+    expect(display("ast")).toBe("AST");
+    expect(display("cli")).toBe("CLI");
+    expect(display("sdk")).toBe("SDK");
+    expect(display("url")).toBe("URL");
+
+    const diagram = buildArchitectureDiagram(paths, []);
+    expect(diagram.nodes.find(({ path }) => path === "src/transport/httpSseSdkUrl.ts")?.title).toBe("HTTP SSE SDK URL");
+  });
+});
 
 type FixtureExpectation = { modules: string[]; edges: string[][]; externalDependencies: string[]; excludedPaths: string[]; framework?: string };
 async function loadFixture(name: string, paths: string[]) {
