@@ -1,161 +1,34 @@
-# Tenant Isolation & Security Test Suite
+# Tenant isolation and security tests
 
-## Purpose
+Workspace authorization is enforced in the server. A signed-in identity comes from the verified access token; workspace membership and resource scope are checked on each protected route. A workspace ID supplied by a caller selects context but does not grant access.
 
-Day 47 adds an automated security harness proving that one authenticated user
-cannot access, modify, or delete resources belonging to another workspace.
+## Authorization boundaries
 
-The authoritative authorization chain is:
+For workspace-scoped operations, the server must:
 
-Request
-? requireAuth
-? workspaceContext
-? workspace membership lookup
-? role validation
-? resource/workspace validation
-? repository query
+1. Authenticate the caller and derive the user ID from the verified session.
+2. Resolve workspace membership and role on the server.
+3. Validate the requested resource belongs to that workspace and, where relevant, the requested project.
+4. Apply the route's permission and business rules before reading or changing data.
 
-## Authentication boundary
+Connected GitHub repository routes add repository membership checks. Workspace membership alone does not grant access to a connected repository. Public GitHub repository routes have separate route-level rules and must not be treated as private-repository access.
 
-Access tokens contain only the authenticated user's ID in the `sub` claim.
+## Test coverage
 
-`requireAuth` verifies the JWT signature and expiration and assigns:
+The database-backed suite includes the security, token, audit, workspace, and task tests under `tests/security` and `tests/`. It exercises cross-workspace reads and writes, role checks, invalid identifiers, refresh-token replay, and rejected operations that must leave data unchanged. The suite is part of `npm run test:integration`.
 
-`req.user.id = decoded.sub`
+The test bootstrap is `tests/setup.ts`. It refuses to run unless `DATABASE_URL_TEST` points to PostgreSQL database `gitcollab_it_20261226_01` over loopback, and it verifies the PostgreSQL and client addresses before clearing test rows. Never point it at a development, shared, or production database.
 
-Workspace membership is not trusted from the JWT.
+## Run safely
 
-## Workspace boundary
+Create a disposable local database named `gitcollab_it_20261226_01`, then run these commands from `server`. Replace the placeholders with credentials for that local database only; URL-encode reserved characters in the password.
 
-`workspaceContext` takes the workspace ID from:
+```powershell
+$env:DATABASE_URL_TEST = "postgresql://<local-user>:<local-password>@127.0.0.1:5432/gitcollab_it_20261226_01"
+$env:DATABASE_URL = $env:DATABASE_URL_TEST
+npx prisma generate
+npx prisma migrate deploy
+npm run test:integration
+```
 
-- `req.params.workspaceId`
-- or `req.query.workspaceId`
-
-It then verifies that the authenticated user has membership in that workspace.
-
-A missing membership produces a forbidden response.
-
-This prevents User A from using User B's workspace ID against workspace-scoped
-routes.
-
-## Resource boundary
-
-Workspace membership alone is not sufficient for resources.
-
-Project-dependent endpoints must also verify:
-
-`project.id == requested projectId`
-and
-`project.workspace_id == requested workspaceId`
-
-Task-dependent endpoints must preserve:
-
-`task.project_id == requested projectId`
-and
-`task.workspace_id == requested workspaceId`
-
-This prevents mixed-identifier attacks such as:
-
-`Project B + Workspace A`
-
-## Tested routes
-
-The attack suite covers:
-
-- `GET /api/workspaces/:workspaceId/me`
-- `DELETE /api/workspaces/:workspaceId/members/:userId`
-- `DELETE /api/workspaces/:workspaceId`
-- `GET /api/workspaces/:workspaceId/projects`
-- `POST /api/workspaces/:workspaceId/projects`
-- `DELETE /api/workspaces/:workspaceId/projects/:projectId`
-- `GET /api/projects/:projectId/summary`
-- `GET /api/projects/:projectId/tasks`
-- `POST /api/projects/:projectId/tasks`
-- `PATCH /api/projects/:projectId/tasks/:taskId`
-- `POST /api/workspaces/:workspaceId/invitations`
-
-## IDOR coverage
-
-The test suite specifically attempts to use:
-
-- a Project B ID with Workspace A
-- a Task B ID with Workspace A
-- a Project B ID inside a Workspace A task-creation request
-- a Project B deletion request using Workspace A context
-- a Task B update using Workspace A context
-
-Cross-tenant requests must never result in a successful resource operation.
-
-Expected failure statuses are:
-
-`400`, `401`, `403`, or `404`
-
-A `500` is considered a security/integrity test failure because an invalid
-tenant request must be handled as a controlled application error.
-
-## Database integrity checks
-
-The suite verifies that rejected cross-tenant task creation does not create a
-task.
-
-It also verifies that a rejected cross-tenant task update leaves the target
-task unchanged.
-
-## Token security
-
-The suite covers:
-
-- expired access token ? `401`
-- tampered access token ? `401`
-- expired refresh token ? `401`
-- revoked refresh token ? `401`
-- valid refresh token ? successful refresh
-- refresh-token replay ? `401`
-- refresh after logout ? `401`
-
-Refresh tokens are single-use.
-
-A successful refresh atomically revokes the consumed token and creates a new
-refresh token. Concurrent reuse of the old token cannot produce two successful
-refreshes.
-
-## Test database
-
-Tests run against:
-
-`collabspace_test`
-
-The test setup refuses to run against a non-local database or the normal
-`collabspace` database.
-
-Test data is cleared before every test.
-
-The development database is therefore never used for test data.
-
-## Reproducing the test environment
-
-First create/recreate the dedicated database:
-
-`node .\scripts\recreate-test-db.mjs`
-
-Then synchronize the disposable database with the Prisma schema:
-
-`$env:DATABASE_URL = <test database URL>`
-
-`npx prisma db push --accept-data-loss`
-
-The repository test setup derives the test database connection from the local
-development connection without exposing credentials.
-
-## Verification
-
-Run:
-
-`npm test`
-
-Run:
-
-`npx tsc --noEmit`
-
-The complete Day 47 security suite must pass before the Day 47 commit.
+Do not use `prisma db push` for this test setup. The migrations in `server/prisma/migrations` are the schema source of truth. For complete prerequisites and the current CI behavior, see [the testing guide](../../docs/testing.md).
