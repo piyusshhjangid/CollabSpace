@@ -8,7 +8,7 @@ const roleNames: Record<ArchitectureRole, string> = {
 const ignored = new Set(("src source app main index server client web frontend backend api app page pages view views screen screens component components layout layouts ui hook hooks use context store state route routes router controller controllers handler handlers endpoint endpoints service services repository repositories model models schema database db prisma worker workers queue queues job jobs consumer consumers lib utils util utility utilities shared common core types type config configuration module modules index platform application logic data test tests spec file files integration integrations adapter adapters provider providers").split(" "));
 const extensions: Record<string, string> = {
   ts: "TypeScript", tsx: "TypeScript", js: "JavaScript", jsx: "JavaScript", mjs: "JavaScript", cjs: "JavaScript",
-  py: "Python", java: "Java", go: "Go", rs: "Rust", php: "PHP", cs: "C#",
+  py: "Python", java: "Java", kt: "Kotlin", kts: "Kotlin", go: "Go", rs: "Rust", php: "PHP", cs: "C#",
 };
 
 const testPath = /(^|\/)(__tests__|tests?|fixtures|examples|benchmarks)(\/|$)/i;
@@ -41,7 +41,7 @@ export function isApplicationEntry(rawPath: string) {
     || /(^|\/)(java|kotlin)(\/|$)/i.test(path);
   const isJvmEntry = /^(main|app|server|application)\.(java|kt|kts)$/i.test(file)
     || (isJvmSource && /application\.(java|kt)$/i.test(file));
-  return extension !== "" && isJvmEntry && (isJvmSource || parts.length === 1);
+  return extension !== "" && isJvmEntry && (isJvmSource || parts.length === 1) && !misleadingEntryPath.test(path);
 }
 
 function roleFor(path: string): ArchitectureRole {

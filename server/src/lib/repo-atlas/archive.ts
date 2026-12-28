@@ -3,7 +3,7 @@ import { filterRepositoryTree, MAX_ANALYZED_FILES, MAX_SOURCE_BYTES, MAX_TREE_EN
 
 const MAX_ARCHIVE_BYTES = 25 * 1024 * 1024;
 const MAX_EXPANDED_BYTES = 8 * 1024 * 1024;
-const sourceOrManifest = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|php|rb|cs|vue|svelte)$/i;
+const sourceOrManifest = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|kts|php|rb|cs|vue|svelte)$/i;
 const manifests = new Set(["package.json", "tsconfig.json", "pnpm-workspace.yaml", "turbo.json", "nx.json", "docker-compose.yml", "dockerfile", "schema.prisma", "pyproject.toml", "requirements.txt", "go.mod", "cargo.toml", "pom.xml", "build.gradle", "composer.json", "readme.md"]);
 
 function boundedBody(body: ReadableStream<Uint8Array>) {

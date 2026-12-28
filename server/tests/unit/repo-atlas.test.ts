@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { create as createTar } from "tar";
 import { analyzeRepository, filterRepositoryTree, MAX_ANALYZED_FILES } from "../../src/lib/repo-atlas/analyzer.js";
 import type { SourceFile } from "../../src/lib/repo-atlas/analyzer.js";
+import { readRepositoryArchive } from "../../src/lib/repo-atlas/archive.js";
 import { buildArchitectureDiagram } from "../../src/lib/repo-atlas/diagram.js";
 import { classifyFiles, display, isApplicationEntry } from "../../src/lib/repo-atlas/classification.js";
 import { enhanceArchitecture } from "../../src/lib/repo-atlas/enhance.js";
@@ -29,6 +32,7 @@ describe("RepoAtlas entry-point classification", () => {
     "src/components/App.tsx", "src/pages/index.tsx", "tests/main.py", "examples/main.rs",
     "cmd/api/internal/main.go", "internal/main.go", "src/components/main.rs", "src/components/Main.java",
     "src/test/java/com/example/Main.java", "src/main/java/com/example/MainTest.java",
+    "src/main/java/com/example/controllers/Main.java", "src/main/kotlin/com/example/repositories/Application.kt",
   ])("does not treat %s as an application entry point", (path) => {
     expect(isApplicationEntry(path)).toBe(false);
   });
@@ -53,6 +57,18 @@ describe("RepoAtlas entry-point classification", () => {
 
     const diagram = buildArchitectureDiagram(paths, []);
     expect(diagram.nodes.find(({ path }) => path === "src/transport/httpSseSdkUrl.ts")?.title).toBe("HTTP SSE SDK URL");
+  });
+
+  it("keeps Kotlin scripts in the production archive-to-analyzer path", async () => {
+    const archiveRoot = fileURLToPath(new URL("../fixtures/repo-atlas/", import.meta.url));
+    const archive = createTar({ cwd: archiveRoot, portable: true }, ["kotlin-script-repo/src/main/kotlin/main.kts"]);
+    const source = await readRepositoryArchive(archive);
+    expect(source.files.map((file) => file.path)).toContain("src/main/kotlin/main.kts");
+
+    const graph = await analyzeRepository({ files: source.files, totalTreeEntries: source.totalEntries, treeTruncated: source.truncated });
+    expect(graph.contextFiles).toContain("src/main/kotlin/main.kts");
+    expect(graph.diagram.nodes.find((node) => node.path === "src/main/kotlin/main.kts")).toMatchObject({ entryPoint: true, language: "Kotlin" });
+    expect(graph.schemaVersion).toBe(7);
   });
 });
 

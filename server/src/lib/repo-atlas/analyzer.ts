@@ -15,7 +15,7 @@ export const MAX_SOURCE_BYTES = 40_000;
 const excludedSegments = new Set(["node_modules", "dist", "build", "coverage", "vendor", "generated", ".git", ".next", ".turbo", "target", "out"]);
 const ignoredExtensions = new Set([".lock", ".map", ".min.js", ".min.css", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".pdf", ".zip", ".woff", ".woff2", ".ttf", ".mp4", ".csv", ".sql"]);
 const importExtensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
-const sourceExtensions = new Set([...importExtensions, ".py", ".go", ".rs", ".java", ".kt", ".php", ".rb", ".cs", ".vue", ".svelte"]);
+const sourceExtensions = new Set([...importExtensions, ".py", ".go", ".rs", ".java", ".kt", ".kts", ".php", ".rb", ".cs", ".vue", ".svelte"]);
 const manifests = new Set(["package.json", "pnpm-workspace.yaml", "turbo.json", "nx.json", "tsconfig.json", "docker-compose.yml", "dockerfile", "schema.prisma", "pyproject.toml", "requirements.txt", "go.mod", "cargo.toml", "pom.xml", "build.gradle", "composer.json"]);
 
 export type SourceFile = { path: string; content: string; size?: number };
@@ -39,7 +39,7 @@ export function filterRepositoryTree(entries: TreeFile[]) {
 
 function languageFor(path: string): string | null {
   const ext = path.slice(path.lastIndexOf(".")).toLowerCase();
-  const names: Record<string, string> = { ".ts": "TypeScript", ".tsx": "TypeScript", ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "JavaScript", ".py": "Python", ".go": "Go", ".rs": "Rust", ".java": "Java", ".kt": "Kotlin", ".php": "PHP", ".rb": "Ruby", ".cs": "C#", ".vue": "Vue", ".svelte": "Svelte" };
+  const names: Record<string, string> = { ".ts": "TypeScript", ".tsx": "TypeScript", ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "JavaScript", ".py": "Python", ".go": "Go", ".rs": "Rust", ".java": "Java", ".kt": "Kotlin", ".kts": "Kotlin", ".php": "PHP", ".rb": "Ruby", ".cs": "C#", ".vue": "Vue", ".svelte": "Svelte" };
   return names[ext] ?? null;
 }
 
