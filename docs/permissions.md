@@ -1,5 +1,7 @@
 # CollabSpace Permission Matrix
 
+This matrix documents workspace and connected-repository backend authorization. GitCollab's current public pages have separate access rules; use the route middleware and service checks as the authority for any specific endpoint.
+
 ## Purpose
 
 The permission matrix is the application-level source of truth for workspace authorization.

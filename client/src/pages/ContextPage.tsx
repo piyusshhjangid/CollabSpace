@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, FileCode2, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
+import { PixelPage, PixelWindow } from "../components/layout/PixelPage";
 import { parseGithubInput, targetToAppPath } from "../lib/repoRoute";
 
 export default function ContextPage() {
@@ -8,58 +9,42 @@ export default function ContextPage() {
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = (event: FormEvent) => {
+  const openContext = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const parsed = parseGithubInput(input);
-    if (!parsed) {
-      setError("Enter owner/repository#number, a GitHub issue URL, or owner/repository.");
+    const target = parseGithubInput(input);
+    if (!target) {
+      setError("Enter owner/repository, owner/repository#42, or a GitHub repository or issue URL.");
       return;
     }
     setError("");
-    navigate(targetToAppPath(parsed));
+    navigate(targetToAppPath(target));
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 py-8">
-      <section className="rounded-2xl border border-[#EAE7F2] bg-white p-6 shadow-sm shadow-[#17152B]/[0.03] sm:p-8">
-        <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#9333EA]/10 text-[#9333EA]">
-          <FileCode2 className="h-5 w-5" />
-        </div>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#17152B]">Context</h1>
-        <p className="mt-2 text-sm leading-6 text-[#68677A]">
-          Inspect code relationships, relevant files, and suggested starting points for any public GitHub issue or repository—no sign-in required.
-        </p>
-
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <label className="relative flex-1">
+    <PixelPage
+      className="gc-context-page"
+      eyebrow="CODE OBSERVATORY"
+      title="Understand code in its context."
+      description="Inspect repository relationships, relevant files, and available starting points for public GitHub issues. Architecture and Context are open to explore without signing in."
+    >
+      <PixelWindow title="LOOK UP A REPOSITORY OR ISSUE" className="gc-context-search-window">
+        <form onSubmit={openContext} className="gc-product-search">
+          <label className="gc-product-input-wrap">
             <span className="sr-only">GitHub issue URL or owner/repository#number</span>
-            <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#68677A]" />
+            <Search size={17} aria-hidden="true" />
             <input
-              type="text"
               value={input}
-              onChange={(event) => {
-                setInput(event.target.value);
-                if (error) setError("");
-              }}
-              placeholder="owner/repository#42 or https://github.com/owner/repo/issues/42"
-              className="w-full rounded-xl border border-[#EAE7F2] bg-[#F8F7FC] py-3 pl-10 pr-4 text-sm text-[#17152B] outline-none transition placeholder:text-[#68677A]/70 focus:border-[#9333EA] focus:bg-white focus:ring-4 focus:ring-[#9333EA]/10"
+              onChange={(event) => { setInput(event.target.value); if (error) setError(""); }}
+              placeholder="owner/repository#42 or GitHub issue URL"
+              autoComplete="url"
             />
           </label>
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#9333EA] to-[#3B82F6] px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-[#9333EA]/20 transition hover:-translate-y-0.5 hover:shadow-md"
-          >
-            <span>Open Context</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          <button type="submit" className="gc-button gc-button-orange">Open Context <ArrowRight size={16} /></button>
         </form>
+        {error && <p className="gc-form-error" role="alert">{error}</p>}
+        <p className="gc-input-help">Supported formats: <code>owner/repository#42</code>, <code>owner/repository</code>, or a public GitHub URL.</p>
+      </PixelWindow>
 
-        {error && (
-          <p role="alert" className="mt-2.5 text-xs font-medium text-rose-600">
-            {error}
-          </p>
-        )}
-      </section>
-    </div>
+    </PixelPage>
   );
 }
