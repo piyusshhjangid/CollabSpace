@@ -8,7 +8,6 @@ import { readRepositoryArchive } from "../../src/lib/repo-atlas/archive.js";
 import { buildArchitectureDiagram } from "../../src/lib/repo-atlas/diagram.js";
 import { classifyFiles, display, isApplicationEntry } from "../../src/lib/repo-atlas/classification.js";
 import { enhanceArchitecture } from "../../src/lib/repo-atlas/enhance.js";
-import { buildArchitectureDiagram } from "../../src/lib/repo-atlas/diagram.js";
 import { GeminiApiError } from "../../src/services/gemini.service.js";
 import { completedArchitectureStage, isReusableAiEnhancedSnapshot } from "../../src/lib/repo-atlas/cache.js";
 import { ARCHITECTURE_SCHEMA_VERSION } from "../../src/lib/repo-atlas/types.js";
