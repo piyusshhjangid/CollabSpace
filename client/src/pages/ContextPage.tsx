@@ -1,0 +1,50 @@
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, Search } from "lucide-react";
+import { PixelPage, PixelWindow } from "../components/layout/PixelPage";
+import { parseGithubInput, targetToAppPath } from "../lib/repoRoute";
+
+export default function ContextPage() {
+  const navigate = useNavigate();
+  const [input, setInput] = useState("");
+  const [error, setError] = useState("");
+
+  const openContext = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const target = parseGithubInput(input);
+    if (!target) {
+      setError("Enter owner/repository, owner/repository#42, or a GitHub repository or issue URL.");
+      return;
+    }
+    setError("");
+    navigate(targetToAppPath(target));
+  };
+
+  return (
+    <PixelPage
+      className="gc-context-page"
+      eyebrow="CODE OBSERVATORY"
+      title="Understand code in its context."
+      description="Inspect repository relationships, relevant files, and available starting points for public GitHub issues. Architecture and Context are open to explore without signing in."
+    >
+      <PixelWindow title="LOOK UP A REPOSITORY OR ISSUE" className="gc-context-search-window">
+        <form onSubmit={openContext} className="gc-product-search">
+          <label className="gc-product-input-wrap">
+            <span className="sr-only">GitHub issue URL or owner/repository#number</span>
+            <Search size={17} aria-hidden="true" />
+            <input
+              value={input}
+              onChange={(event) => { setInput(event.target.value); if (error) setError(""); }}
+              placeholder="owner/repository#42 or GitHub issue URL"
+              autoComplete="url"
+            />
+          </label>
+          <button type="submit" className="gc-button gc-button-orange">Open Context <ArrowRight size={16} /></button>
+        </form>
+        {error && <p className="gc-form-error" role="alert">{error}</p>}
+        <p className="gc-input-help">Supported formats: <code>owner/repository#42</code>, <code>owner/repository</code>, or a public GitHub URL.</p>
+      </PixelWindow>
+
+    </PixelPage>
+  );
+}

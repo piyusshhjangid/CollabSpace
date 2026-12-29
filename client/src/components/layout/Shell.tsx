@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Outlet, Navigate } from "react-router-dom";
-import SideBar from "./SideBar";
 import TopBar from "./TopBar";
 import PermissionNotice from "../PermissionNotice";
 import { WorkspaceContext } from "../../context/WorkspaceContext";
 import type { Workspace } from "../../types/workspace";
 import { useWorkspaces } from "../../hooks/useWorkspaces";
 import { useWorkspaceRole } from "../../hooks/useWorkspaceRole";
+import { useWorkspaceRealtime } from "../../hooks/useWorkspaceRealtime";
 import {
   useAppDispatch,
   useAppSelector,
@@ -22,14 +22,7 @@ interface ShellProps {
 export default function Shell({ children }: ShellProps) {
   const dispatch = useAppDispatch();
   const { logout } = useAuth();
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    try {
-      const savedTheme = localStorage.getItem("collabspace-theme");
-      return savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    } catch {
-      return false;
-    }
-  });
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDarkMode);
@@ -97,6 +90,8 @@ export default function Shell({ children }: ShellProps) {
   const { data: currentRole } = useWorkspaceRole(
     currentWorkspace?.id ?? null,
   );
+
+  const realtimeStatus = useWorkspaceRealtime(currentWorkspace?.id ?? null);
 
   const workspaceForUi = useMemo<Workspace | null>(() => {
     if (!currentWorkspace) {
@@ -169,7 +164,7 @@ export default function Shell({ children }: ShellProps) {
     return (
       <div className="flex h-screen items-center justify-center bg-zinc-50">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+          <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
           <p className="text-sm font-medium text-zinc-600">Loading repository access...</p>
         </div>
       </div>
@@ -216,7 +211,7 @@ export default function Shell({ children }: ShellProps) {
       return (
         <div className="flex h-screen items-center justify-center bg-zinc-50">
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
             <p className="text-sm font-medium text-zinc-600">Preparing repository access...</p>
           </div>
         </div>
@@ -233,6 +228,7 @@ export default function Shell({ children }: ShellProps) {
         currentWorkspace: workspaceForUi,
         setCurrentWorkspace,
         workspaces,
+        realtimeStatus,
       }}
     >
       {permissionMessage && (
@@ -242,19 +238,15 @@ export default function Shell({ children }: ShellProps) {
         />
       )}
 
-      <div className="flex h-screen overflow-hidden">
-        <SideBar />
+      <div className="flex h-screen flex-col overflow-hidden">
+        <TopBar
+          isDarkMode={isDarkMode}
+          onToggleTheme={toggleTheme}
+        />
 
-        <div className="flex flex-1 flex-col">
-          <TopBar
-            isDarkMode={isDarkMode}
-            onToggleTheme={toggleTheme}
-          />
-
-          <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#f6f7fb] px-4 py-5 sm:px-6 sm:py-7">
-            {children ?? <Outlet />}
-          </main>
-        </div>
+        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#fff9ed] px-4 py-5 sm:px-6 sm:py-7">
+          {children ?? <Outlet />}
+        </main>
       </div>
     </WorkspaceContext.Provider>
   );

@@ -1,5 +1,4 @@
-
-import type { Request, Response, NextFunction } from "express";
+import type { NextFunction, Request, Response } from "express";
 
 import { AppError } from "../lib/AppError.js";
 
@@ -14,6 +13,8 @@ export function errorHandler(
   if (err instanceof AppError) {
     return res.status(err.status).json({
       message: err.message,
+      ...(err.code ? { code: err.code } : {}),
+      ...(err.errors?.length ? { errors: err.errors } : {}),
       requestId,
     });
   }
