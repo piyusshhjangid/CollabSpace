@@ -338,7 +338,8 @@ model workspaces {
 model refresh_tokens {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id    String    @db.Uuid
-  token      String    @unique
+  token_hash String    @unique @db.VarChar(64)
+  family_id  String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   expires_at DateTime  @db.Timestamptz(6)
   created_at DateTime  @default(now()) @db.Timestamptz(6)
   revoked_at DateTime? @db.Timestamptz(6)
@@ -346,7 +347,7 @@ model refresh_tokens {
   users users @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@index([user_id], map: "idx_refresh_tokens_user_id")
-  @@index([token], map: "idx_refresh_tokens_token")
+  @@index([family_id], map: "idx_refresh_tokens_family_id")
 }
 
 model invitations {

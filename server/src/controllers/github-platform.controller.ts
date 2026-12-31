@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { routeParam } from "../lib/routeParam.js";
+import { getContributionTimeline } from "../services/contribution-timeline.service.js";
 import {
   connectRepository,
   createRepositoryInviteCode,
@@ -127,6 +128,10 @@ export async function postGithubIssue(req: Request, res: Response) {
 
 export async function getGithubIssueDetail(req: Request, res: Response) {
   res.json({ issue: await getIssueDetail(req.workspace!.id, req.user!.id, routeParam(req, "issueId")) });
+}
+
+export async function getGithubIssueTimeline(req: Request, res: Response) {
+  res.json(await getContributionTimeline(req.workspace!.id, req.user!.id, routeParam(req, "issueId")));
 }
 
 export async function postGithubIssueComment(req: Request, res: Response) {

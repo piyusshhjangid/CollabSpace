@@ -104,6 +104,21 @@ describe("authSession manager", () => {
     expect(getRefreshToken()).toBe("new-refresh-token");
   });
 
+  it("leaves the session alone when the refresh fails, and tries again next time", async () => {
+    setAccessToken("old-access-token");
+    setRefreshToken("old-refresh-token");
+    const refreshFn = vi.fn(async () => {
+      throw new Error("unavailable");
+    });
+
+    await expect(refreshSessionWithDeduplication(refreshFn)).rejects.toThrow("unavailable");
+    await expect(refreshSessionWithDeduplication(refreshFn)).rejects.toThrow("unavailable");
+
+    expect(refreshFn).toHaveBeenCalledTimes(2);
+    expect(getAccessToken()).toBe("old-access-token");
+    expect(getRefreshToken()).toBe("old-refresh-token");
+  });
+
   it("notifies listeners and clears session when refresh token is missing", async () => {
     const expiredListener = vi.fn();
     const unsub = onSessionExpired(expiredListener);
