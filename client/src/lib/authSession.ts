@@ -114,10 +114,6 @@ export async function refreshSessionWithDeduplication(
       const result = await refreshFn(currentRefreshToken);
       updateSessionTokens(result);
       return result.accessToken;
-    } catch (err) {
-      clearSession();
-      notifySessionExpired();
-      throw err;
     } finally {
       activeRefreshPromise = null;
     }

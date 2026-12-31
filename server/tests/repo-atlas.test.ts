@@ -59,6 +59,26 @@ describe("RepoAtlas API access boundaries", () => {
     }
   });
 
+  it("looks up metadata and the branch head in job processing while the public lookup is cached", async () => {
+    const github = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => String(input).includes("/branches/")
+      ? Response.json({ commit: { sha: "c".repeat(40) } })
+      : Response.json({ private: false, default_branch: "main" }));
+    const pathsAsked = () => github.mock.calls.map(([url]) => new URL(String(url)).pathname);
+    try {
+      const path = "/api/github/public/public-owner/queued/architecture";
+      const created = await request(app).post(`${path}/generate`).send({ mode: "STATIC" });
+      await request(app).get(path);
+      await request(app).get(path);
+      expect(pathsAsked()).toEqual(["/repos/public-owner/queued"]);
+      github.mockClear();
+      const processed = await request(app).post(`/api/github/public/architecture/jobs/${created.body.job.id}/process`);
+      expect(processed.status).toBe(202);
+      expect(pathsAsked()).toEqual(["/repos/public-owner/queued", "/repos/public-owner/queued/branches/main"]);
+    } finally {
+      github.mockRestore();
+    }
+  });
+
   it("rejects malformed public repository names", async () => {
     const fixture = await repositoryFixture();
     const response = await request(app).get("/api/github/public/bad!owner/sample/architecture").set("Authorization", `Bearer ${fixture.maintainerToken}`);

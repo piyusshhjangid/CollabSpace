@@ -44,6 +44,8 @@ Set the shared server-side `GEMINI_API_KEY` and `GEMINI_MODEL` to enable enhance
 
 `repo_atlas_jobs` stores processing mode, idempotency key, stage, commit SHA, lease owner/token/expiry, attempts, next retry time, checkpoint, errors and resulting snapshot id. Claims use short PostgreSQL transactions with `FOR UPDATE SKIP LOCKED`; GitHub and Gemini requests happen after the transaction ends. Expired leases are recovered on later requests. `repo_atlas_snapshots` stores graph JSON, warnings, analysis mode, repository identity and commit SHA. Connected snapshots are scoped to a CollabSpace workspace and repository, with deletion cascades. Public snapshots are separate from connected/private repository records. A connected repository and commit pair is upserted; public snapshot reads select the latest matching owner/repository. Partial unique database indexes prevent more than one active job per connected repository or public repository.
 
+The public routes cache what they read from GitHub: the default branch for 5 minutes (architecture), and the repository and issue details for 1 minute (issues). A change on GitHub can take that long to show. The cache is in Redis when configured, with an in-memory fallback of at most 200 entries per API process, and a newly created public Architecture job drops the cached default branch. Private repositories are never cached.
+
 ## API
 
 Connected-repository endpoints require a signed-in user, workspace context, and repository membership. Public endpoints are intentionally unauthenticated and only accept public repositories.
@@ -75,7 +77,7 @@ New jobs use PostgreSQL and do not require Redis or a background worker. Each HT
 
 ## Configuration and commands
 
-Architecture generation requires `DATABASE_URL`; it does not use `REDIS_URL` or a worker process. Project analysis and Architecture share `GEMINI_API_KEY` and `GEMINI_MODEL`; knowledge embeddings use the same API key and the separate `GEMINI_EMBEDDING_MODEL` selector. There is no DeepSeek configuration or fallback. Without Redis, process-local rate limits and single-instance realtime delivery apply; other queued features need their separate workers.
+Architecture generation requires `DATABASE_URL` and no worker process. `REDIS_URL` is optional: besides the API's shared request limits, Architecture uses Redis only for the public GitHub cache. Project analysis and Architecture share `GEMINI_API_KEY` and `GEMINI_MODEL`; knowledge embeddings use the same API key and the separate `GEMINI_EMBEDDING_MODEL` selector. There is no DeepSeek configuration or fallback. Without Redis, process-local rate limits and single-instance realtime delivery apply; other queued features need their separate workers.
 
 ```powershell
 # Apply the versioned schema migration and generate Prisma types

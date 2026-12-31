@@ -1,6 +1,5 @@
 import {
   getAccessToken,
-  getRefreshToken,
   refreshSessionWithDeduplication,
   clearSession,
   notifySessionExpired,
@@ -65,6 +64,19 @@ function retryDelay(response: Response): number | undefined {
   return Number.isFinite(date) ? Math.max(0, date - Date.now()) : undefined;
 }
 
+async function requestNewTokens(refreshToken: string): Promise<RefreshResult> {
+  const response = await apiFetch<BackendApiResponse<RefreshResult> | null>("/auth/refresh", {
+    method: "POST",
+    body: JSON.stringify({ refreshToken }),
+  });
+  const tokens = response?.data;
+  const isToken = (value: unknown) => typeof value === "string" && value !== "";
+  if (!tokens || !isToken(tokens.accessToken) || !isToken(tokens.refreshToken)) {
+    throw new ApiError(getSanitizedErrorMessage(503), 503);
+  }
+  return tokens;
+}
+
 export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {},
@@ -98,39 +110,17 @@ export async function apiFetch<T>(
     path.startsWith("/api/github/public/");
 
   if (response.status === 401 && !options._isRetry && !isAuthRoute) {
-    const hasRefreshToken = Boolean(getRefreshToken());
-    if (hasRefreshToken) {
-      try {
-        const newAccessToken = await refreshSessionWithDeduplication(async (token) => {
-          const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ refreshToken: token }),
-          });
-
-          if (!refreshRes.ok) {
-            throw new Error("Refresh failed");
-          }
-
-          const refreshData = (await refreshRes.json()) as BackendApiResponse<RefreshResult>;
-          if (!refreshData.data) {
-            throw new Error("Malformed refresh response");
-          }
-          return refreshData.data;
+    try {
+      if (await refreshSessionWithDeduplication(requestNewTokens)) {
+        // Retry original request once with new token
+        return apiFetch<T>(path, {
+          ...options,
+          _isRetry: true,
         });
-
-        if (newAccessToken) {
-          // Retry original request once with new token
-          return apiFetch<T>(path, {
-            ...options,
-            _isRetry: true,
-          });
-        }
-      } catch {
-        clearSession();
-        notifySessionExpired();
       }
-    } else {
+    } catch (error) {
+      // Only a rejected refresh token ends the session. Anything else is temporary.
+      if (!(error instanceof ApiError && (error.status === 400 || error.status === 401))) throw error;
       clearSession();
       notifySessionExpired();
     }

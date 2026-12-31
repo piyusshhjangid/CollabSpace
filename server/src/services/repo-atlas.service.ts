@@ -1,5 +1,7 @@
 import { AppError, notFound, serviceUnavailable, badRequest, forbidden } from "../lib/AppError.js";
 import { createHash, randomUUID } from "node:crypto";
+import { z } from "zod";
+import { cachedPublicGithub, forgetPublicGithub } from "../cache/publicGithub.js";
 import { prisma } from "../db/prisma.js";
 import { decryptIntegrationCredentials } from "../lib/integration-crypto.js";
 import { advanceRepoAtlasJob } from "./repo-atlas-durable.service.js";
@@ -66,17 +68,19 @@ export async function requestConnectedArchitecture(workspaceId: string, userId: 
 }
 
 async function publicRepositoryDefaultBranch(owner: string, name: string) {
-  const fallbackToken = process.env.GITHUB_FALLBACK_TOKEN || process.env.GITHUB_TOKEN || null;
-  const response = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`, {
-    headers: { accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "GitCollab-Architecture", ...(fallbackToken ? { authorization: `Bearer ${fallbackToken}` } : {}) },
-    signal: AbortSignal.timeout(8_000),
-    redirect: "error",
-  }).catch(() => { throw serviceUnavailable("GitHub could not be reached to verify that this repository is public."); });
-  if (response.status === 404) throw notFound("Public repository not found on GitHub.");
-  if (!response.ok) throw serviceUnavailable(`GitHub repository check failed (${response.status}).`);
-  const data = await response.json() as { private?: boolean; default_branch?: string };
-  if (data.private || !data.default_branch) throw notFound("Public repository not found on GitHub.");
-  return data.default_branch;
+  return cachedPublicGithub(`repo:${owner}/${name}`, 300, z.string().min(1), async () => {
+    const fallbackToken = process.env.GITHUB_FALLBACK_TOKEN || process.env.GITHUB_TOKEN || null;
+    const response = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`, {
+      headers: { accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "GitCollab-Architecture", ...(fallbackToken ? { authorization: `Bearer ${fallbackToken}` } : {}) },
+      signal: AbortSignal.timeout(8_000),
+      redirect: "error",
+    }).catch(() => { throw serviceUnavailable("GitHub could not be reached to verify that this repository is public."); });
+    if (response.status === 404) throw notFound("Public repository not found on GitHub.");
+    if (!response.ok) throw serviceUnavailable(`GitHub repository check failed (${response.status}).`);
+    const data = await response.json() as { private?: boolean; default_branch?: string };
+    if (data.private || !data.default_branch) throw notFound("Public repository not found on GitHub.");
+    return { value: data.default_branch, cacheable: data.private === false };
+  });
 }
 
 export async function getPublicArchitecture(owner: string, name: string, rawBranch?: string | null) {
@@ -109,6 +113,7 @@ export async function requestPublicArchitecture(userId: string | null, owner: st
   if (!result.job) throw serviceUnavailable("Could not create the architecture analysis job.");
   if (result.reused) return { job: jobView(result.job), reused: true };
   const job = result.job;
+  await forgetPublicGithub(`repo:${owner}/${name}`);
   return { job: jobView(job), reused: false };
 }
 
@@ -148,12 +153,24 @@ export function matchIssueToSnapshot(
     .slice(0, 5);
 }
 
-export async function getPublicIssueContext(owner: string, name: string, issueNumber: number) {
-  assertPublicRepositoryName(owner, name);
-  if (!Number.isSafeInteger(issueNumber) || issueNumber < 1) {
-    throw badRequest("Issue number must be a positive integer.");
-  }
+const publicIssueSchema = z.object({
+  repository: z.object({ fullName: z.string().nullable(), htmlUrl: z.string().nullable(), description: z.string().nullable(), language: z.string().nullable(), defaultBranch: z.string().nullable() }),
+  issue: z.object({
+    number: z.number(),
+    title: z.string(),
+    body: z.string().nullable(),
+    state: z.string(),
+    htmlUrl: z.string(),
+    labels: z.array(z.object({ name: z.string(), color: z.string().nullable() })),
+    author: z.object({ login: z.string(), avatarUrl: z.string().nullable() }).nullable(),
+    commentsCount: z.number(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  }),
+});
 
+// Holds only what the response needs, and nothing that depends on the caller's spelling of owner/name.
+async function fetchPublicIssue(owner: string, name: string, issueNumber: number): Promise<{ value: z.infer<typeof publicIssueSchema>; cacheable: boolean }> {
   const fallbackToken = process.env.GITHUB_FALLBACK_TOKEN || process.env.GITHUB_TOKEN || null;
   const headers: Record<string, string> = {
     accept: "application/vnd.github+json",
@@ -164,8 +181,8 @@ export async function getPublicIssueContext(owner: string, name: string, issueNu
 
   const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
   const [repoRes, issueRes] = await Promise.all([
-    fetch(base, { headers }),
-    fetch(`${base}/issues/${issueNumber}`, { headers }),
+    fetch(base, { headers, signal: AbortSignal.timeout(8_000) }),
+    fetch(`${base}/issues/${issueNumber}`, { headers, signal: AbortSignal.timeout(8_000) }),
   ]);
 
   if (repoRes.status === 404 || issueRes.status === 404) {
@@ -193,6 +210,7 @@ export async function getPublicIssueContext(owner: string, name: string, issueNu
     body: string | null;
     state: string;
     html_url: string;
+    repository_url?: string;
     labels?: Array<{ name: string; color?: string }>;
     user?: { login: string; avatar_url?: string };
     created_at: string;
@@ -200,34 +218,54 @@ export async function getPublicIssueContext(owner: string, name: string, issueNu
     comments?: number;
   };
 
+  return {
+    value: {
+      repository: {
+        fullName: repoData.full_name ?? null,
+        htmlUrl: repoData.html_url ?? null,
+        description: repoData.description ?? null,
+        language: repoData.language ?? null,
+        defaultBranch: repoData.default_branch ?? null,
+      },
+      issue: {
+        number: issueData.number,
+        title: issueData.title,
+        body: issueData.body ?? null,
+        state: issueData.state,
+        htmlUrl: issueData.html_url,
+        labels: (issueData.labels ?? []).map((l) => ({ name: l.name, color: l.color ?? null })),
+        author: issueData.user ? { login: issueData.user.login, avatarUrl: issueData.user.avatar_url ?? null } : null,
+        commentsCount: issueData.comments ?? 0,
+        createdAt: issueData.created_at,
+        updatedAt: issueData.updated_at,
+      },
+    },
+    // Cache an issue only when it belongs to the requested repository
+    cacheable: repoData.private === false && issueData.repository_url?.toLowerCase() === `https://api.github.com/repos/${repoData.full_name}`.toLowerCase(),
+  };
+}
+
+export async function getPublicIssueContext(owner: string, name: string, issueNumber: number) {
+  assertPublicRepositoryName(owner, name);
+  if (!Number.isSafeInteger(issueNumber) || issueNumber < 1) {
+    throw badRequest("Issue number must be a positive integer.");
+  }
+
+  const { repository, issue } = await cachedPublicGithub(`issue:${owner}/${name}:${issueNumber}`, 60, publicIssueSchema, () => fetchPublicIssue(owner, name, issueNumber));
   const snapshot = await latestPublicSnapshot(owner, name);
-  const labels = (issueData.labels ?? []).map((l) => ({ name: l.name, color: l.color ?? null }));
-  const suggestedModules = snapshot
-    ? matchIssueToSnapshot({ title: issueData.title, body: issueData.body, labels }, snapshot.graph)
-    : [];
+  const suggestedModules = snapshot ? matchIssueToSnapshot(issue, snapshot.graph) : [];
 
   return {
     repository: {
       owner,
       name,
-      fullName: repoData.full_name ?? `${owner}/${name}`,
-      htmlUrl: repoData.html_url ?? `https://github.com/${owner}/${name}`,
-      description: repoData.description ?? null,
-      language: repoData.language ?? null,
-      defaultBranch: repoData.default_branch ?? null,
+      fullName: repository.fullName ?? `${owner}/${name}`,
+      htmlUrl: repository.htmlUrl ?? `https://github.com/${owner}/${name}`,
+      description: repository.description,
+      language: repository.language,
+      defaultBranch: repository.defaultBranch,
     },
-    issue: {
-      number: issueData.number,
-      title: issueData.title,
-      body: issueData.body ?? null,
-      state: issueData.state,
-      htmlUrl: issueData.html_url,
-      labels,
-      author: issueData.user ? { login: issueData.user.login, avatarUrl: issueData.user.avatar_url ?? null } : null,
-      commentsCount: issueData.comments ?? 0,
-      createdAt: issueData.created_at,
-      updatedAt: issueData.updated_at,
-    },
+    issue,
     architecture: {
       hasSnapshot: Boolean(snapshot),
       commitSha: snapshot?.commit_sha ?? null,
