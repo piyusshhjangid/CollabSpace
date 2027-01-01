@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Expand, ExternalLink, Minus, Plus, Search, Scan, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Minus, Plus, Search, Scan, X, Maximize2, Minimize2 } from "lucide-react";
 import type { RepoAtlasDiagram as DiagramData } from "../../api/repoAtlas";
 import { buildDiagramLayout, FILE_HEIGHT, FILE_WIDTH } from "./diagram-layout";
 import { mappedFilePages } from "./mapped-file-pages";
@@ -11,6 +11,7 @@ import "./repo-atlas-diagram.css";
 export default function RepoAtlasDiagram({ diagram, sourceUrl }: { diagram: DiagramData; sourceUrl: (path: string) => string }) {
   const viewer = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
+  const toggleButton = useRef<HTMLButtonElement>(null);
   const focusFile = useRef("");
   const markerId = "atlas-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [width, setWidth] = useState(1000);
@@ -89,7 +90,11 @@ export default function RepoAtlasDiagram({ diagram, sourceUrl }: { diagram: Diag
   }, []);
   useEffect(() => {
     if (!expanded) return;
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setExpanded(false); };
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setExpanded(false);
+      toggleButton.current?.focus();
+    };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [expanded]);
@@ -169,7 +174,7 @@ export default function RepoAtlasDiagram({ diagram, sourceUrl }: { diagram: Diag
         </div>
         <div className="atlas-toolset">
           <button onClick={resetView} title="Fit diagram to width"><Scan size={15}/>Fit</button>
-          <button aria-label={expanded ? "Exit full screen" : "Expand diagram"} onClick={() => setExpanded(!expanded)}>{expanded ? <X size={16}/> : <Expand size={16}/>}</button>
+          <button ref={toggleButton} aria-label={expanded ? "Exit full screen" : "Expand diagram"} onClick={() => setExpanded(!expanded)}>{expanded ? <Minimize2 size={16}/> : <Maximize2 size={16}/>}</button>
         </div>
       </div>
     </div>
