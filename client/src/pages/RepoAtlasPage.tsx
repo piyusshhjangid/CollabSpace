@@ -9,6 +9,16 @@ import RepoAtlasDiagramView from "../components/repo-atlas/RepoAtlasDiagram";
 import ContextExportPanel from "../components/repo-atlas/ContextExportPanel";
 import { mermaidSource } from "../components/repo-atlas/mermaid-export";
 import { withEdgeKind } from "../components/repo-atlas/edge-kind";
+import "../components/repo-intelligence/repo-intelligence.css";
+
+type WorkspaceTab = "architecture" | "flows" | "context" | "video-prompt";
+
+const WORKSPACE_TABS: Array<{ id: WorkspaceTab; label: string }> = [
+  { id: "architecture", label: "Architecture Map" },
+  { id: "flows", label: "Execution Flows" },
+  { id: "context", label: "Project Context" },
+  { id: "video-prompt", label: "Claude Video Prompt" },
+];
 
 const active = (status?: string | null) => status === "QUEUED" || status === "RUNNING";
 
@@ -43,6 +53,7 @@ export default function RepoAtlasPage() {
   const queryClient = useQueryClient();
   const [exportOpen, setExportOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("architecture");
   const closeContext = useCallback(() => setContextOpen(false), []);
   const [message, setMessage] = useState("");
   const [cooldownUntil, setCooldownUntil] = useState(0);
@@ -240,6 +251,21 @@ export default function RepoAtlasPage() {
     {snapshot && snapshot.analysis_mode === "STATIC_FALLBACK" && <p role="status" className="atlas-notice">Static fallback Architecture is ready; Gemini enhancement was unavailable. This result is not AI-enhanced.</p>}
     {snapshot && snapshot.analysis_mode !== "AI_ENHANCED" && snapshot.analysis_mode !== "STATIC_FALLBACK" && <p role="status" className="atlas-notice">Static Architecture is ready without AI enhancement.{response.repository.visibility === "private" && !geminiConsent ? " No private repository content was sent to Gemini." : ""}</p>}
     {message && <div role="status" className="atlas-notice flex items-center justify-between gap-3">{message}<button onClick={() => setMessage("")} aria-label="Dismiss message"><X size={15}/></button></div>}
+    <nav className="ri-tabs" role="tablist" aria-label="Repository Intelligence outputs">
+      {WORKSPACE_TABS.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === tab.id}
+          className="ri-tab"
+          onClick={() => setActiveTab(tab.id)}
+        >
+          <span>{tab.label}</span>
+        </button>
+      ))}
+    </nav>
+    {activeTab === "architecture" && <>
     {graph && graph.schemaVersion < 7 && <div className="atlas-notice flex flex-wrap items-center justify-between gap-3">
       <span>This map uses an older snapshot. Regenerate it for detailed connection labels and line styles.</span>
       <button className="atlas-action" disabled={generate.isPending || active(job?.status) || waitSeconds > 0} onClick={() => generate.mutate()}>
@@ -265,6 +291,36 @@ export default function RepoAtlasPage() {
       {graph.warnings.map((warning) => <p className="atlas-notice" key={warning}>{warning}</p>)}
       <nav className="atlas-related" aria-label="Repository sections">{[["Tasks", "/tasks"], ["Pull requests", "/pull-requests"], ["Contributors", "/contributors"], ["Activity", "/activity"]].map(([label, path]) => <Link key={label} to={path + repoQuery}>{label}</Link>)}</nav>
     </section>}
+    </>}
+    {activeTab === "flows" && (
+      <section className="ri-panel" role="tabpanel" aria-label="Execution Flows">
+        <div className="ri-empty">
+          <p className="font-semibold text-[#17152b]">Execution Flows workspace ready</p>
+          <p className="mt-1 text-sm">Deterministic flow discovery and interactive diagrams are tracked in the next Repository Intelligence PRs.</p>
+        </div>
+      </section>
+    )}
+    {activeTab === "context" && (
+      <section className="ri-panel" role="tabpanel" aria-label="Project Context">
+        <div className="ri-panel-header">
+          <div>
+            <h2>Project Context</h2>
+            <p>Export grounded source files at the analyzed commit or use the structured Sections A–J view coming next.</p>
+          </div>
+          <button type="button" className="atlas-action atlas-primary" disabled={!graph || !snapshot} onClick={() => setContextOpen(true)}>
+            <FileDown size={15}/> Open Context Exporter
+          </button>
+        </div>
+      </section>
+    )}
+    {activeTab === "video-prompt" && (
+      <section className="ri-panel" role="tabpanel" aria-label="Claude Video Prompt">
+        <div className="ri-empty">
+          <p className="font-semibold text-[#17152b]">Claude Video Prompt workspace ready</p>
+          <p className="mt-1 text-sm">Storyboard and motion-graphics prompt generation grounded in this commit snapshot will appear here.</p>
+        </div>
+      </section>
+    )}
     {contextOpen && graph && snapshot && <ContextExportPanel graph={graph} repository={response.repository.fullName}
       commit={snapshot.commit_sha} loadFiles={loadContextFiles} onClose={closeContext}/>}
   </div>;
