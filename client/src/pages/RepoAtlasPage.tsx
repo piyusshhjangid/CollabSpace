@@ -9,11 +9,15 @@ import RepoAtlasDiagramView from "../components/repo-atlas/RepoAtlasDiagram";
 import ContextExportPanel from "../components/repo-atlas/ContextExportPanel";
 import { mermaidSource } from "../components/repo-atlas/mermaid-export";
 import { withEdgeKind } from "../components/repo-atlas/edge-kind";
+import {
+  deriveOverallStatus,
+  statusLabel,
+  type IntelligenceOutputId,
+  type OutputStatus,
+} from "../lib/repo-intelligence/types";
 import "../components/repo-intelligence/repo-intelligence.css";
 
-type WorkspaceTab = "architecture" | "flows" | "context" | "video-prompt";
-
-const WORKSPACE_TABS: Array<{ id: WorkspaceTab; label: string }> = [
+const WORKSPACE_TABS: Array<{ id: IntelligenceOutputId; label: string }> = [
   { id: "architecture", label: "Architecture Map" },
   { id: "flows", label: "Execution Flows" },
   { id: "context", label: "Project Context" },
@@ -53,7 +57,7 @@ export default function RepoAtlasPage() {
   const queryClient = useQueryClient();
   const [exportOpen, setExportOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("architecture");
+  const [activeTab, setActiveTab] = useState<IntelligenceOutputId>("architecture");
   const closeContext = useCallback(() => setContextOpen(false), []);
   const [message, setMessage] = useState("");
   const [cooldownUntil, setCooldownUntil] = useState(0);
@@ -155,6 +159,27 @@ export default function RepoAtlasPage() {
     return "https://github.com/" + encodeURIComponent(snapshot.owner_login) + "/" + encodeURIComponent(snapshot.repository_name) + "/blob/" + encodeURIComponent(snapshot.commit_sha) + "/" + path.split("/").map(encodeURIComponent).join("/");
   }, [snapshot]);
   const diagram = graph?.diagram ?? null;
+  const outputStatuses = useMemo<Record<IntelligenceOutputId, OutputStatus>>(() => {
+    const archStatus: OutputStatus = job?.status === "FAILED"
+      ? (snapshot ? "PARTIAL" : "FAILED")
+      : active(job?.status)
+        ? (job?.status === "QUEUED" ? "QUEUED" : "PROCESSING")
+        : snapshot
+          ? "READY"
+          : "NOT_GENERATED";
+    const pendingFallback: OutputStatus = active(job?.status)
+      ? "QUEUED"
+      : snapshot
+        ? "NOT_GENERATED"
+        : "NOT_GENERATED";
+    return {
+      architecture: archStatus,
+      flows: pendingFallback,
+      context: pendingFallback,
+      "video-prompt": pendingFallback,
+    };
+  }, [job?.status, snapshot]);
+  const overallStatus = useMemo(() => deriveOverallStatus(outputStatuses), [outputStatuses]);
 
   const copyMermaid = async () => {
     if (!graph) return;
@@ -214,9 +239,16 @@ export default function RepoAtlasPage() {
           </div>}
         </div>
         <button className="atlas-action" onClick={editMermaid} disabled={!graph?.diagram}><Code2 size={16}/>Edit in Mermaid<ExternalLink size={13}/></button>
-        {snapshot && <button className="atlas-action atlas-primary" onClick={() => generate.mutate()} disabled={generate.isPending || active(job?.status) || waitSeconds > 0 || !canStartSelectedMode}>{generate.isPending || active(job?.status) ? <Loader2 size={16} className="animate-spin"/> : <RefreshCw size={16}/>} {waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Regenerate"}</button>}
+        {snapshot && <button className="atlas-action atlas-primary" onClick={() => generate.mutate()} disabled={generate.isPending || active(job?.status) || waitSeconds > 0 || !canStartSelectedMode}>{generate.isPending || active(job?.status) ? <Loader2 size={16} className="animate-spin"/> : <RefreshCw size={16}/>} {waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Generate Repository Intelligence"}</button>}
       </div>
     </header>
+    {snapshot && (
+      <div className="ri-meta-strip" aria-label="Intelligence status">
+        <span>Status: <strong>{overallStatus}</strong></span>
+        <span>Commit: <code className="ri-meta-code">{snapshot.commit_sha.slice(0, 8)}</code></span>
+        <span>Mode: <strong>{snapshot.analysis_mode}</strong></span>
+      </div>
+    )}
     {generate.error instanceof Error && <p role="alert" className="atlas-notice">{generate.error.message}</p>}
     {query.isError && <div role="alert" className="atlas-notice">{query.error instanceof Error ? query.error.message : "Map updates could not be loaded."} <button className="underline" disabled={waitSeconds > 0} onClick={() => void query.refetch()}>{waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Retry updates"}</button></div>}
     {response.repository.visibility === "private" && <div className="atlas-notice">
@@ -252,18 +284,22 @@ export default function RepoAtlasPage() {
     {snapshot && snapshot.analysis_mode !== "AI_ENHANCED" && snapshot.analysis_mode !== "STATIC_FALLBACK" && <p role="status" className="atlas-notice">Static Architecture is ready without AI enhancement.{response.repository.visibility === "private" && !geminiConsent ? " No private repository content was sent to Gemini." : ""}</p>}
     {message && <div role="status" className="atlas-notice flex items-center justify-between gap-3">{message}<button onClick={() => setMessage("")} aria-label="Dismiss message"><X size={15}/></button></div>}
     <nav className="ri-tabs" role="tablist" aria-label="Repository Intelligence outputs">
-      {WORKSPACE_TABS.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          role="tab"
-          aria-selected={activeTab === tab.id}
-          className="ri-tab"
-          onClick={() => setActiveTab(tab.id)}
-        >
-          <span>{tab.label}</span>
-        </button>
-      ))}
+      {WORKSPACE_TABS.map((tab) => {
+        const st = outputStatuses[tab.id];
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            className="ri-tab"
+            onClick={() => setActiveTab(tab.id)}
+          >
+            <span>{tab.label}</span>
+            <span className={`ri-status-pill ri-status-${st.toLowerCase()}`}>{statusLabel(st)}</span>
+          </button>
+        );
+      })}
     </nav>
     {activeTab === "architecture" && <>
     {graph && graph.schemaVersion < 7 && <div className="atlas-notice flex flex-wrap items-center justify-between gap-3">
