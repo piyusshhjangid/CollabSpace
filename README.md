@@ -217,8 +217,9 @@ The Prisma schema and migrations in `server/prisma` are the source of truth for 
 Contributions, bug reports, and thoughtful feedback are welcome.
 
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
-2. Browse [open tasks and issues](https://github.com/piyusshhjangid/CollabSpace/issues) and check the acceptance criteria before starting larger work.
-3. Create your working branch from `develop` and open your contributor pull request against `develop` (not `main`). See [CONTRIBUTING.md](CONTRIBUTING.md) for the Git commands and pull request checklist.
+2. Browse [open tasks and issues](https://github.com/piyusshhjangid/CollabSpace/issues), request assignment, and wait until a maintainer assigns the issue to you before starting work (at most two open assigned issues at a time).
+3. Create your working branch from `develop` and open a focused pull request targeting `develop` (not `main`). Link the assigned issue in the PR description (for example, `Closes #123`). See [CONTRIBUTING.md](CONTRIBUTING.md) for Git commands and the pull request checklist.
+4. Automated contribution guardrails validate pull request metadata only (base branch `develop`, linked open issue assigned strictly before PR creation, and the two-open-issue limit excluding closed issues and PRs) without executing fork code. Only same-repository maintainer release PRs from `develop` to `main` are exempt.
 
 For security reports, follow [SECURITY.md](SECURITY.md). The project is licensed under the [MIT License](LICENSE).
 
