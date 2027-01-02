@@ -1,6 +1,6 @@
 # Testing GitCollab
 
-The repository has server unit and PostgreSQL integration tests, client unit tests, and Playwright browser specs. GitHub Actions runs server unit and integration tests, the server build, client tests, lint and build, and a Render image build on pull requests and pushes to `main` and `develop`. Playwright is not run in CI.
+The repository has server unit and PostgreSQL integration tests, client unit tests, and Playwright browser specs. GitHub Actions runs server unit and integration tests, the server build, client tests, lint, build and browser specs, and a Render image build on pull requests and pushes to `main` and `develop`.
 
 ## Safety requirements
 
@@ -56,7 +56,22 @@ npm run build
 
 ## Playwright browser specs
 
-The Playwright specs are not run by CI and currently include an older email/password sign-in journey. The current app routes `/login` back to the public home and uses GitHub OAuth, so those specs need updating before they can serve as verification of the current sign-in flow. Do not provide production credentials to the browser suite. The `E2E_BASE_URL`, `E2E_MAINTAINER_EMAIL`, `E2E_MAINTAINER_PASSWORD`, and `E2E_REPO_ATLAS_REPOSITORY_ID` variables used in the specs are for a dedicated local test deployment and test account only.
+The specs in `client/e2e/` open the app in Chromium and answer its API requests themselves (`fake-api.ts`). They need no server, database, account or GitHub token. Requests to other sites are blocked, and a request to the API that a test has no answer for makes it fail, so nothing goes over the network by accident.
+
+~~~bash
+cd client
+npx playwright install chromium
+npm run test:e2e
+~~~
+
+That starts the Vite dev server on port 5173, or uses the one that is running. `E2E_BASE_URL` tests another address instead. CI runs the specs in the client job.
+
+- `home.spec.ts`: the repository search, the navigation, and where old links end
+- `architecture.spec.ts`: `/:owner/:repo` without a map, while one is made, with one, and after a failure
+- `issues.spec.ts`: `/issues` with and without an account, search, filters, saving, details, and GitHub's rate limit
+- `profile.spec.ts`: `/profile` with and without an account, saving, and errors
+
+`contributor-journey.spec.ts`, `github-feeds.spec.ts` and `merge-dialog.spec.ts` are left out in `playwright.config.ts`: their pages have no route in the current app.
 
 ## Manual public-flow checklist
 

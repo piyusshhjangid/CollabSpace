@@ -179,7 +179,7 @@ npm run lint
 npm run build
 ```
 
-Integration tests use a disposable local PostgreSQL database. The [testing guide](docs/testing.md) explains safe database setup and the optional Playwright smoke journey. GitHub Actions runs database migrations, server tests and build, client tests/lint/build, and the production image build.
+Integration tests use a disposable local PostgreSQL database. The [testing guide](docs/testing.md) explains safe database setup and the Playwright browser specs. GitHub Actions runs database migrations, server tests and build, client tests/lint/build and browser specs, and the production image build.
 
 ## ☁️ Deploy
 
