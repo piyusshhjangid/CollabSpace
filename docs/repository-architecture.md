@@ -107,6 +107,7 @@ npm run build
 ## Known limitations
 
 - Static import edges are currently resolved for JavaScript and TypeScript only. Other listed languages are grouped by structure and language, without language-specific import parsing.
+- CommonJS `require()` calls are linked and labelled “requires” when the path is written in full, for example `require("./service")`. Computed paths such as `require("./" + name)` are skipped because the target cannot be known without running the code. `require.resolve()`, `module.require()` and files that declare their own `require` (bundles and AMD wrappers) are also skipped. A `require` created with `createRequire()` is supported.
 - Framework detection is based on recognized package manifest dependencies and is intentionally conservative.
 - The overview displays a bounded selection of files and key links. Source-usage labels and connection kinds are static inferences and cannot establish runtime behavior.
 - Execution Flow discovery is strictly static and bounded (`MAX_FLOWS = 8`, `MAX_STEPS_PER_FLOW = 8`) over verified `RepoAtlasGraph` nodes, edges, and HTTP contracts; unsupported relationships are never fabricated and unresolved edges are surfaced explicitly.
