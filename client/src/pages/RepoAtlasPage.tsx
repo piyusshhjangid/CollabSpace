@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, Code2, Copy, Download, ExternalLink, FileDown, Info, Loader2, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, Code2, Copy, Download, ExternalLink, FileDown, GitPullRequest, Info, Loader2, RefreshCw, X } from "lucide-react";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { advancePublicRepoAtlas, advanceRepoAtlas, exportRepositoryContext, generatePublicRepoAtlas, generateRepoAtlas, getPublicRepoAtlas, getRepoAtlas, type RepoAtlasResponse } from "../api/repoAtlas";
 import { ApiError } from "../lib/api";
 import RepoAtlasDiagramView from "../components/repo-atlas/RepoAtlasDiagram";
 import ContextExportPanel from "../components/repo-atlas/ContextExportPanel";
+import PullRequestsSection from "../components/repo-atlas/PullRequestsSection";
 import { mermaidSource } from "../components/repo-atlas/mermaid-export";
 import { withEdgeKind } from "../components/repo-atlas/edge-kind";
 
 const active = (status?: string | null) => status === "QUEUED" || status === "RUNNING";
+const PULLS_HASH = "#pull-requests";
 
 function failedJobMessage(job: { stage?: string | null; error_message?: string | null }) {
   if (job.stage === "AI_FAILED") {
@@ -44,6 +46,13 @@ export default function RepoAtlasPage() {
   const [exportOpen, setExportOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
   const closeContext = useCallback(() => setContextOpen(false), []);
+  const { search, hash } = useLocation();
+  const navigate = useNavigate();
+  const pullsButton = useRef<HTMLButtonElement>(null);
+  // The address says whether the pull requests are open. The "Info" link has an anchor of its own, which changes nothing here.
+  const [pullsHash, setPullsHash] = useState(hash);
+  if (hash !== pullsHash && (hash === "" || hash === PULLS_HASH)) setPullsHash(hash);
+  const pullsOpen = isPublic && pullsHash === PULLS_HASH;
   const [message, setMessage] = useState("");
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(Date.now);
@@ -196,6 +205,7 @@ export default function RepoAtlasPage() {
       <div className="atlas-page-actions">
         <a className="atlas-action" href="#repository-overview"><Info size={16}/>Info</a>
         <button className="atlas-action" disabled={!graph || !snapshot} onClick={() => setContextOpen(true)}><FileDown size={16}/>Context</button>
+        {isPublic && <button ref={pullsButton} className="atlas-action" onClick={() => void navigate({ search, hash: pullsOpen ? "" : PULLS_HASH }, { replace: true })} aria-expanded={pullsOpen} aria-controls="pull-requests"><GitPullRequest size={16}/>Pull requests<ChevronDown size={14}/></button>}
         <div className="relative"><button className="atlas-action" onClick={() => setExportOpen((value) => !value)} aria-expanded={exportOpen}><Download size={16}/>Export<ChevronDown size={14}/></button>
           {exportOpen && <div className="atlas-menu">
             <button onClick={() => { if (graph) downloadText(mermaidSource(graph), repoName + "-architecture.mmd", "text/plain"); setExportOpen(false); }}><Download size={15}/>Download Mermaid</button>
@@ -206,6 +216,7 @@ export default function RepoAtlasPage() {
         {snapshot && <button className="atlas-action atlas-primary" onClick={() => generate.mutate()} disabled={generate.isPending || active(job?.status) || waitSeconds > 0 || !canStartSelectedMode}>{generate.isPending || active(job?.status) ? <Loader2 size={16} className="animate-spin"/> : <RefreshCw size={16}/>} {waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Regenerate"}</button>}
       </div>
     </header>
+    {pullsOpen && <PullRequestsSection owner={owner} name={repoParam}/>}
     {generate.error instanceof Error && <p role="alert" className="atlas-notice">{generate.error.message}</p>}
     {query.isError && <div role="alert" className="atlas-notice">{query.error instanceof Error ? query.error.message : "Map updates could not be loaded."} <button className="underline" disabled={waitSeconds > 0} onClick={() => void query.refetch()}>{waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Retry updates"}</button></div>}
     {response.repository.visibility === "private" && <div className="atlas-notice">
@@ -263,7 +274,9 @@ export default function RepoAtlasPage() {
         <div className="atlas-component-group">{graph.diagram?.edges.map((edge) => <div className="atlas-connection" key={edge.id}><a href={sourceUrl(edge.source)} target="_blank" rel="noreferrer">{edge.source}</a><span>{withEdgeKind(edge.label, edge.kind)}</span><a href={sourceUrl(edge.target)} target="_blank" rel="noreferrer">{edge.target}</a></div>)}</div>
       </details>
       {graph.warnings.map((warning) => <p className="atlas-notice" key={warning}>{warning}</p>)}
-      <nav className="atlas-related" aria-label="Repository sections">{[["Tasks", "/tasks"], ["Pull requests", "/pull-requests"], ["Contributors", "/contributors"], ["Activity", "/activity"]].map(([label, path]) => <Link key={label} to={path + repoQuery}>{label}</Link>)}</nav>
+      <nav className="atlas-related" aria-label="Repository sections">{[["Tasks", "/tasks"], ["Pull requests", "/pull-requests"], ["Contributors", "/contributors"], ["Activity", "/activity"]].map(([label, path]) => isPublic && path === "/pull-requests"
+        ? <Link key={label} replace to={{ search, hash: PULLS_HASH }} onClick={() => pullsButton.current?.focus()}>{label}</Link>
+        : <Link key={label} to={path + repoQuery}>{label}</Link>)}</nav>
     </section>}
     {contextOpen && graph && snapshot && <ContextExportPanel graph={graph} repository={response.repository.fullName}
       commit={snapshot.commit_sha} loadFiles={loadContextFiles} onClose={closeContext}/>}

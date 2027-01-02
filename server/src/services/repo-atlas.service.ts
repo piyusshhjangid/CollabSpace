@@ -13,7 +13,7 @@ const isUniqueConflict = (error: unknown) => Boolean(error && typeof error === "
 const jobView = (job: { id: string; status: string; stage: string; error_message: string | null; commit_sha: string | null; created_at: Date; finished_at: Date | null; processing_mode?: string; gemini_consent?: boolean; next_retry_at?: Date | null }) => ({ id: job.id, status: job.status, stage: job.stage, error_message: job.error_message, commit_sha: job.commit_sha, created_at: job.created_at, finished_at: job.finished_at, ...(job.processing_mode ? { processing_mode: job.processing_mode } : {}), ...(typeof job.gemini_consent === "boolean" ? { gemini_consent: job.gemini_consent } : {}), ...(job.next_retry_at ? { next_retry_at: job.next_retry_at } : {}) });
 const snapshotView = (snapshot: { id: string; owner_login: string; repository_name: string; branch_name: string | null; commit_sha: string; graph: unknown; analysis_mode: string; created_at: Date } | null) => snapshot ? ({ id: snapshot.id, owner_login: snapshot.owner_login, repository_name: snapshot.repository_name, branch_name: snapshot.branch_name, commit_sha: snapshot.commit_sha, graph: snapshot.graph, analysis_mode: snapshot.analysis_mode, created_at: snapshot.created_at }) : null;
 
-function assertPublicRepositoryName(owner: string, name: string) {
+export function assertPublicRepositoryName(owner: string, name: string) {
   if (!slug.test(owner) || !slug.test(name) || owner === "." || owner === ".." || name === "." || name === "..") throw badRequest("Enter a valid GitHub owner and repository name.");
 }
 

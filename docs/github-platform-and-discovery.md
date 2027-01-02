@@ -77,3 +77,16 @@ Implemented across `server/src/routes/github-discovery.routes.ts`, `server/src/s
 - `github_contributors`, `github_repository_contributors`
 - `github_activity_events`, `github_notifications`, `github_webhook_deliveries`
 - `github_user_contributor_profiles`, `github_saved_issues`, `github_issue_feedback`
+
+---
+
+## 6. Pull Requests on the Public Repository Page
+
+Implemented in `server/src/services/public-pull-requests.service.ts`, `client/src/components/repo-atlas/PullRequestsSection.tsx`, and `client/src/lib/pullRequestReadiness.ts`:
+
+- `GET /api/github/public/:owner/:name/pull-requests?page=N` lists the open pull requests of a public repository, 20 per page and up to page 50. It needs no account, is rate limited per IP, and nothing of it is stored.
+- The list comes from GitHub's REST API and works without a token. Checks, reviews, and the expected branch come from one GraphQL request per page, which needs `GITHUB_FALLBACK_TOKEN` (or `GITHUB_TOKEN`). The list stays if the token is missing or GitHub refuses or fails: `checks` is then `unavailable` with the reason `NO_PERMISSION` or `ERROR`, `review` is `UNKNOWN`, and without any answer `targetBranch` is `null`. The reason `NO_CHECKS` means that GitHub has no checks for the pull request.
+- Private repositories get the same `404` as missing ones, even if the server's token can read them.
+- Only approvals of people with write access count. GitHub has no decision where reviews are not required, so the latest opinions are used there.
+- `targetBranch` is `develop` if the repository has that branch, otherwise its default branch. The page marks pull requests that go anywhere else.
+- The page loads the list when it is opened, at `/:owner/:repo#pull-requests`, and asks again every minute while a check is running.

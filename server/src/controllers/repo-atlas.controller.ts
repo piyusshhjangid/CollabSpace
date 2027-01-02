@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { routeParam } from "../lib/routeParam.js";
 import { badRequest } from "../lib/AppError.js";
+import { getPublicPullRequests } from "../services/public-pull-requests.service.js";
 import { advanceConnectedArchitecture, advancePublicArchitecture, exportRepositoryContext, getConnectedArchitecture, getPublicArchitecture, getPublicIssueContext, getRepoAtlasJob, getTaskCodeLinks, requestConnectedArchitecture, requestPublicArchitecture, setTaskCodeLinks } from "../services/repo-atlas.service.js";
 
 export async function getConnectedRepoAtlas(req: Request, res: Response) {
@@ -59,4 +60,8 @@ export async function getPublicIssue(req: Request, res: Response) {
   const number = Number(routeParam(req, "issueNumber"));
   if (!Number.isSafeInteger(number) || number < 1) throw badRequest("Issue number must be a positive integer.");
   res.json(await getPublicIssueContext(routeParam(req, "owner"), routeParam(req, "name"), number));
+}
+
+export async function getPublicPullRequestList(req: Request, res: Response) {
+  res.json(await getPublicPullRequests(routeParam(req, "owner"), routeParam(req, "name"), Number(req.query.page ?? 1)));
 }

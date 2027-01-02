@@ -14,6 +14,7 @@
   - `GET /api/github/public/:owner/:name/architecture`
   - `POST /api/github/public/:owner/:name/architecture/generate` (rate-limited, anonymous-safe)
   - `GET /api/github/public/:owner/:name/issues/:number` (rate-limited, public-repo-only)
+  - `GET /api/github/public/:owner/:name/pull-requests` (rate-limited, public-repo-only)
 - **Worker (`server/src/workers/repo-atlas.worker.ts`):**
   - Downloads public GitHub tarballs in memory (`archive.ts`), runs AST/import analysis (`analyzer.ts`, `relationship-labels.ts`), optionally enhances descriptions (`enhance.ts`), and caches snapshots by `(repository_id, commit_sha)` in `repo_atlas_snapshots`.
 
