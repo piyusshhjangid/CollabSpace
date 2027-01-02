@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, Code2, Copy, Download, ExternalLink, FileDown, Info, Loader2, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, Code2, Copy, Download, ExternalLink, FileDown, Info, Loader2, RefreshCw, X, Check, Link2 } from "lucide-react";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { advancePublicRepoAtlas, advanceRepoAtlas, exportRepositoryContext, generatePublicRepoAtlas, generateRepoAtlas, getPublicRepoAtlas, getRepoAtlas, type RepoAtlasResponse } from "../api/repoAtlas";
 import { ApiError } from "../lib/api";
@@ -9,6 +9,7 @@ import RepoAtlasDiagramView from "../components/repo-atlas/RepoAtlasDiagram";
 import ContextExportPanel from "../components/repo-atlas/ContextExportPanel";
 import { mermaidSource } from "../components/repo-atlas/mermaid-export";
 import { withEdgeKind } from "../components/repo-atlas/edge-kind";
+import { targetToAppPath } from "../lib/repoRoute";
 
 const active = (status?: string | null) => status === "QUEUED" || status === "RUNNING";
 
@@ -41,6 +42,7 @@ export default function RepoAtlasPage() {
   const isPublic = Boolean(owner && repoParam);
   const workspaceId = currentWorkspace?.id ?? "";
   const queryClient = useQueryClient();
+  const [linkCopied, setLinkCopied] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
   const closeContext = useCallback(() => setContextOpen(false), []);
@@ -138,6 +140,11 @@ export default function RepoAtlasPage() {
     }, 1000);
     return () => window.clearInterval(timer);
   }, [cooldownUntil]);
+  useEffect(() => {
+    if (!linkCopied) return;
+    const timer = window.setTimeout(() => setLinkCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [linkCopied]);
   const waitSeconds = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
   const sourceUrl = useCallback((path: string) => {
     if (!snapshot || path.startsWith("/") || path.split("/").includes("..") || path.includes("\\")) return "";
@@ -150,6 +157,11 @@ export default function RepoAtlasPage() {
     try { await navigator.clipboard.writeText(mermaidSource(graph)); setMessage("Mermaid diagram copied."); }
     catch { setMessage("Clipboard unavailable. Use Download Mermaid instead."); }
     setExportOpen(false);
+  };
+  const copyLink = async () => {
+    const url = window.location.origin + targetToAppPath({ kind: "repo", owner, repo: repoParam, branch: branch || undefined });
+    try { await navigator.clipboard.writeText(url); setLinkCopied(true); }
+    catch { setMessage("Clipboard unavailable. Copy this link instead: " + url); }
   };
   const editMermaid = () => {
     if (!graph) return;
@@ -195,6 +207,10 @@ export default function RepoAtlasPage() {
         <h1><span>{repoOwner} / </span>{repoName}{branch ? <span> ({branch})</span> : null}</h1></div>
       <div className="atlas-page-actions">
         <a className="atlas-action" href="#repository-overview"><Info size={16}/>Info</a>
+        {isPublic && <button type="button" className="atlas-action" onClick={() => void copyLink()}>
+          {linkCopied ? <Check size={16} /> : <Link2 size={16} />}
+          <span aria-live="polite">{linkCopied ? "Copied" : "Copy link"}</span>
+        </button>}
         <button className="atlas-action" disabled={!graph || !snapshot} onClick={() => setContextOpen(true)}><FileDown size={16}/>Context</button>
         <div className="relative"><button className="atlas-action" onClick={() => setExportOpen((value) => !value)} aria-expanded={exportOpen}><Download size={16}/>Export<ChevronDown size={14}/></button>
           {exportOpen && <div className="atlas-menu">

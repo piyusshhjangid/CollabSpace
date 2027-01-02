@@ -59,5 +59,6 @@ describe("repoRoute", () => {
     expect(targetToAppPath({ kind: "issue", owner: "facebook", repo: "react", issueNumber: 42 })).toBe(
       "/facebook/react/issues/42",
     );
+    expect(targetToAppPath({ kind: "repo", owner: "o", repo: "r", branch: "feat/x" })).toBe("/o/r/tree/feat%2Fx");
   });
 });
