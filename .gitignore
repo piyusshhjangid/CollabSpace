@@ -21,3 +21,6 @@ playwright-report/
 test-results/
 client/playwright-report/
 client/test-results/
+# Python generated files
+__pycache__/
+*.py[cod]
