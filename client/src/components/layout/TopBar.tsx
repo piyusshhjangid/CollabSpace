@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Loader2, LogOut, Menu, Star, User, X } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import { loadGitHubStarCount } from "../../lib/githubStars";
 import { NavItems } from "../../types/navigation";
 import { MascotLogo } from "../Logo";
 
@@ -30,22 +31,11 @@ const TopBar: React.FC<TopBarProps> = () => {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("https://api.github.com/repos/piyusshhjangid/CollabSpace", {
-      headers: { Accept: "application/vnd.github+json" },
-      signal: controller.signal,
-    })
-      .then((response) => {
-        if (!response.ok) throw new Error("GitHub star count is unavailable.");
-        return response.json() as Promise<{ stargazers_count?: unknown }>;
-      })
-      .then((repository) => {
-        if (typeof repository.stargazers_count === "number") {
-          setStarCount(repository.stargazers_count);
-        }
-      })
-      .catch(() => {
-        // Keep the compact loading state if GitHub is unavailable.
-      });
+    void loadGitHubStarCount({ signal: controller.signal }).then((result) => {
+      if (!controller.signal.aborted && result.status !== "unavailable") {
+        setStarCount(result.count);
+      }
+    });
     return () => controller.abort();
   }, []);
 
