@@ -14,6 +14,8 @@ Closes #
 - [ ] I ran the relevant checks and listed the results below.
 - [ ] I updated documentation or configuration instructions if needed.
 - [ ] I reviewed workspace authorization and tenant isolation for server-side changes.
+- [ ] I selected `develop` as the base branch (contributor PRs must not target `main`).
+- [ ] I linked the assigned issue above (for example, `Closes #123`).
 
 Checks run:
 

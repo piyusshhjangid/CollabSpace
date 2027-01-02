@@ -218,7 +218,7 @@ Contributions, bug reports, and thoughtful feedback are welcome.
 
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 2. Browse [open tasks and issues](https://github.com/piyusshhjangid/CollabSpace/issues) and check the acceptance criteria before starting larger work.
-3. Open a focused pull request with a clear summary and verification notes.
+3. Create your working branch from `develop` and open your contributor pull request against `develop` (not `main`). See [CONTRIBUTING.md](CONTRIBUTING.md) for the Git commands and pull request checklist.
 
 For security reports, follow [SECURITY.md](SECURITY.md). The project is licensed under the [MIT License](LICENSE).
 

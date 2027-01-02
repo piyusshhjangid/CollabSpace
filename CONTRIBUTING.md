@@ -58,6 +58,13 @@ The Render container starts only the API after applying migrations. To run the A
 ## Make and verify a change
 
 - Create a focused branch from upstream `develop`. Use a prefix such as `feat/`, `fix/`, `docs/`, or `test/`.
+- Create your working branch from the latest upstream `develop` branch. For a fork-based workflow, run these commands from your local repository:
+
+  ```bash
+  git fetch upstream
+  git switch develop
+  git pull --ff-only upstream develop
+  git switch -c docs/your-change
 - Keep each pull request limited to one assigned issue. Include the issue number in the pull request description.
 - Do not open a pull request until the related issue is assigned to you. Keep no more than two open assigned issues at once.
 - Preserve workspace isolation and permission checks on every server-side resource path. Do not trust a workspace or user ID supplied by the client as authorization.
