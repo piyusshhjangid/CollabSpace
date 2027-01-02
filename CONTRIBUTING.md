@@ -88,4 +88,30 @@ If a check cannot run because a local service or credential is unavailable, say 
 - Call out database migrations, configuration changes, security impact, and follow-up work.
 - Keep the pull request focused and update it in response to review.
 
+## Automated contribution guardrails
+
+Every pull request runs the read-only **Contribution guardrails** GitHub Actions workflow (`.github/workflows/contribution-guardrails.yml`) using GitHub API metadata only. It checks out only the validator script from the trusted default branch with persisted credentials disabled (`persist-credentials: false`), requests minimal read permissions (`contents: read`, `issues: read`, `pull-requests: read`), never executes untrusted fork code, and never modifies issues, labels, assignees, or repository contents.
+
+The workflow checks the following rules:
+
+- **Base branch:** Contributor pull requests must target `develop`.
+- **Linked issue:** The PR description must reference at least one valid issue using `#123`, closing keywords (`Closes #123`, `Fixes #123`, `Resolves #123`), cross-repository syntax (`owner/repo#123`), or a GitHub issue URL. Comments, code blocks, and pull request links are ignored.
+- **Issue existence and status:** Every referenced issue must exist, must be an issue (not a PR), and must be `open`.
+- **Issue assignment:** Every referenced issue must currently be assigned to the PR author.
+- **Assignment timing:** Historical GitHub issue assignment events are checked chronologically. Your active assignment must have occurred **strictly before** the PR creation timestamp (assignment at the exact same second or after PR creation fails).
+- **Active assigned issue limit:** You may have at most **two** open issues assigned to you in the target repository (closed issues and pull requests are excluded). Three or more fails.
+- **Maintainer release exemption:** Only same-repository release PRs from `develop` to `main` opened by an explicitly configured maintainer (`MAINTAINERS` repository variable or trusted `.github/maintainers.json` on the default branch) are exempt. Ordinary contributor PRs targeting `main` and fork `develop` branches are never exempt.
+
+### Troubleshooting failed checks
+
+| Failure | What it means | How to resolve |
+| --- | --- | --- |
+| Base branch | The PR targets `main` or another branch instead of `develop`. | Change the PR base branch to `develop`. |
+| Linked issue | No valid issue reference was found in the PR description. | Add a reference such as `Closes #123` to the PR description. |
+| Issue exists / status | A referenced issue is missing, closed, inaccessible, or is actually a PR. | Replace it with a valid open issue assigned to you. |
+| Issue assignment | A referenced issue is unassigned or assigned to someone else. | Ask a maintainer to assign the issue to you before contributing. |
+| Assignment timing | You were assigned at or after PR creation, or assignment history could not be verified. | Wait until an issue is assigned before opening a new PR, or coordinate with a maintainer. |
+| Active assigned issue limit | You currently have three or more open issues assigned in this repository. | Finish/close an issue or ask a maintainer to unassign one, then re-run the check. |
+| API / permission error | GitHub API metadata could not be read (for example, rate limit, HTTP 403/429, or unexpected response). | Wait if rate limited and re-run the workflow. Checks fail closed when metadata cannot be verified. |
+
 By submitting a contribution, you agree that it will be distributed under the repository's MIT license. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
