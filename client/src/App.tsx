@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
 import HomePage from "./pages/HomePage";
@@ -8,10 +9,20 @@ import ContextPage from "./pages/ContextPage";
 import IssuesPage from "./pages/IssuesPage";
 import ProfilePage from "./pages/ProfilePage";
 import { isReservedAppSegment, isValidGithubSegment } from "./lib/repoRoute";
+import { recordRecentRepo } from "./lib/recentRepos";
 
 function PublicRepoRoute() {
   const { owner, repo } = useParams();
-  if (isReservedAppSegment(owner) || !isValidGithubSegment(owner) || !isValidGithubSegment(repo)) {
+  const isValidRepo =
+    !isReservedAppSegment(owner) &&
+    isValidGithubSegment(owner) &&
+    isValidGithubSegment(repo);
+  useEffect(() => {
+    if (isValidRepo && owner && repo) {
+      recordRecentRepo(owner, repo);
+    }
+  }, [isValidRepo, owner, repo]);
+  if (!isValidRepo) {
     return <Navigate to="/" replace />;
   }
   return <RepoAtlasPage />;
