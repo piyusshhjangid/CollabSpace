@@ -69,7 +69,11 @@ export default function PublicIssueContextPage() {
 
   if (query.isLoading) {
     return (
-      <div className="gc-context-result-page flex flex-col items-center justify-center py-20 text-center">
+      <div
+        role="status"
+        aria-live="polite"
+        className="gc-context-result-page flex flex-col items-center justify-center py-20 text-center"
+      >
         <Loader2 className="h-7 w-7 animate-spin text-orange-800" />
         <p className="mt-3 text-sm text-slate-500">Loading issue context…</p>
       </div>
@@ -78,8 +82,12 @@ export default function PublicIssueContextPage() {
 
   if (query.isError || !query.data) {
     return (
-      <div className="gc-context-result-page rounded-2xl border border-[#EAE7F2] bg-white p-6 shadow-sm">
-        <p role="alert" className="text-sm font-medium text-rose-700">
+        <div
+          role="alert"
+          className="gc-context-result-page rounded-2xl border border-[#EAE7F2] bg-white p-6 shadow-sm"
+        >
+          <p className="text-sm font-medium text-rose-700">
+
           {query.error instanceof Error ? query.error.message : "Could not load issue context."}
         </p>
         <button

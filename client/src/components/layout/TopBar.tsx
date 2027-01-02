@@ -5,6 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { loadGitHubStarCount } from "../../lib/githubStars";
 import { NavItems } from "../../types/navigation";
 import { MascotLogo } from "../Logo";
+import { handleTopBarEscape } from "./topBarEscape";
 
 
 interface TopBarProps {
@@ -28,6 +29,18 @@ const TopBar: React.FC<TopBarProps> = () => {
   const [starCount, setStarCount] = useState<number | null>(null);
 
   const accountRef = useRef<HTMLDivElement>(null);
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileNavTriggerRef = useRef<HTMLButtonElement>(null);
+  const accountOpenRef = useRef(accountOpen);
+  const mobileNavOpenRef = useRef(mobileNavOpen);
+
+  useEffect(() => {
+    accountOpenRef.current = accountOpen;
+  }, [accountOpen]);
+
+  useEffect(() => {
+    mobileNavOpenRef.current = mobileNavOpen;
+  }, [mobileNavOpen]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,8 +61,14 @@ const TopBar: React.FC<TopBarProps> = () => {
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setAccountOpen(false);
-        setMobileNavOpen(false);
+        handleTopBarEscape({
+          wasAccountOpen: accountOpenRef.current,
+          wasMobileNavOpen: mobileNavOpenRef.current,
+          closeAccount: () => setAccountOpen(false),
+          closeMobileNav: () => setMobileNavOpen(false),
+          focusAccountTrigger: () => accountTriggerRef.current?.focus(),
+          focusMobileNavTrigger: () => mobileNavTriggerRef.current?.focus(),
+        });
       }
     };
     document.addEventListener("mousedown", handlePointerDown);
@@ -87,6 +106,7 @@ const TopBar: React.FC<TopBarProps> = () => {
       <div className="relative mx-auto flex min-h-[66px] max-w-[1240px] items-center justify-between gap-3 rounded-b-[12px] border-2 border-[#17213F] bg-[#FFF8F0] px-3 shadow-[3px_3px_0_#17213F] sm:gap-4 sm:px-5">
         <div className="flex shrink-0 items-center gap-2.5">
           <button
+            ref={mobileNavTriggerRef}
             type="button"
             onClick={() => setMobileNavOpen((open) => !open)}
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#17213F] bg-white text-[#17213F] transition hover:bg-[#F7EAFB] lg:hidden"
@@ -153,6 +173,7 @@ const TopBar: React.FC<TopBarProps> = () => {
           {isAuthenticated ? (
             <div ref={accountRef} className="relative">
               <button
+                ref={accountTriggerRef}
                 type="button"
                 onClick={() => setAccountOpen((open) => !open)}
                 aria-label="Account menu"
