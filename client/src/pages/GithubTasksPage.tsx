@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
@@ -15,6 +15,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useWorkspace } from "../context/WorkspaceContext";
+import { useAuth } from "../hooks/useAuth";
+import { applyPlan, loadPlan, savePlan, type ProjectPlan } from "../lib/projectPlan";
+import { ProjectPlanPanel } from "../components/github/ProjectPlanPanel";
 import {
   createGithubTask,
   getConnectedGithubRepositories,
@@ -36,31 +39,46 @@ import { IssueCard } from "../components/github/IssueCard";
 import { IssueDetailDrawer } from "../components/github/IssueDetailDrawer";
 import { ContributorProfileModal } from "../components/github/ContributorProfileModal";
 import { IssueFiltersBar } from "../components/github/IssueFiltersBar";
+import {
+  DEFAULT_ISSUE_FILTERS,
+  ISSUE_FILTER_PARAM_KEYS,
+  parseIssueFilterParams,
+  serializeIssueFilterParams,
+} from "../lib/issueFilterParams";
 
 export default function GithubTasksPage() {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id ?? "";
   const queryClient = useQueryClient();
+  const userId = useAuth().user?.id ?? "";
+  const [plan, setPlan] = useState(() => loadPlan(userId));
 
-  // Navigation & View State
-  const [currentTab, setCurrentTab] = useState<DiscoveryTab>("for-you");
+  // Navigation & View State, initialised from the URL so a refresh or a
+  // shared link restores the same discovery view.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [initialFilters] = useState(() => parseIssueFilterParams(searchParams));
+  const [currentTab, setCurrentTab] = useState<DiscoveryTab>(initialFilters.tab);
   const [selectedIssue, setSelectedIssue] = useState<DiscoveryIssue | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
   // Discovery Filters State
-  const [discoveryFilters, setDiscoveryFilters] = useState<SearchIssuesParams>({
-    tab: "for-you",
-    query: "",
-    language: "",
-    label: "",
-    difficulty: "ALL",
-    assignment: "all",
-    relationship: "all",
-    sort: "best-match",
-    page: 1,
-    limit: 20,
-  });
+  const [discoveryFilters, setDiscoveryFilters] = useState<SearchIssuesParams>(initialFilters.filters);
+
+  // Keep the URL in sync with the tab/filters (tab change, filter change,
+  // pagination, and reset all flow through here). Replace rather than push
+  // so typing in search does not spam history, and preserve any unrelated
+  // query params already in the URL.
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    for (const key of ISSUE_FILTER_PARAM_KEYS) next.delete(key);
+    for (const [key, value] of serializeIssueFilterParams(currentTab, discoveryFilters)) {
+      next.set(key, value);
+    }
+    if (next.toString() !== searchParams.toString()) {
+      setSearchParams(next, { replace: true });
+    }
+  }, [currentTab, discoveryFilters, searchParams, setSearchParams]);
 
   // Workspace-Specific Tasks State (Existing feature preservation)
   const [repositoryId, setRepositoryId] = useState("");
@@ -212,6 +230,13 @@ export default function GithubTasksPage() {
     },
   });
 
+  const handlePlanChange = (next: ProjectPlan) => {
+    setPlan(next);
+    if (!savePlan(userId, next)) setNotice("Your browser blocked saving the plan, so it will be lost when you leave this page.");
+  };
+
+  const programFiltered = Boolean(discoveryFilters.program && discoveryFilters.program !== "all");
+
   const handleTabChange = (tab: DiscoveryTab) => {
     setCurrentTab(tab);
     setDiscoveryFilters((prev) => ({ ...prev, tab, page: 1 }));
@@ -222,18 +247,9 @@ export default function GithubTasksPage() {
   };
 
   const handleResetFilters = () => {
-    setDiscoveryFilters({
-      tab: currentTab,
-      query: "",
-      language: "",
-      label: "",
-      difficulty: "ALL",
-      assignment: "all",
-      relationship: "all",
-      sort: "best-match",
-      page: 1,
-      limit: 20,
-    });
+    // Back to defaults (keeping the current tab); the URL sync above then
+    // clears the filter params.
+    setDiscoveryFilters({ ...DEFAULT_ISSUE_FILTERS, tab: currentTab });
   };
 
   return (
@@ -277,6 +293,8 @@ export default function GithubTasksPage() {
         onResetFilters={handleResetFilters}
         savedCount={savedIssuesCountQuery.data?.total}
       />
+
+      {currentTab !== "workspace-tasks" && <ProjectPlanPanel plan={plan} sort={discoveryFilters.sort} onChange={handlePlanChange} />}
 
       {/* Content Section: Workspace Tasks vs GitHub Discovery */}
       {currentTab === "workspace-tasks" ? (
@@ -565,10 +583,11 @@ export default function GithubTasksPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {discoveryQuery.data.items.map((issue) => (
+                {applyPlan(discoveryQuery.data.items, plan, discoveryFilters.sort).map(({ issue, planMatch }) => (
                   <IssueCard
                     key={`${issue.repository_full_name}#${issue.number}`}
                     issue={issue}
+                    planMatch={planMatch}
                     onSelect={(i) => setSelectedIssue(i)}
                     onToggleSave={(i) => toggleSaveMutation.mutate(i)}
                     onHide={(i) => hideIssueMutation.mutate(i)}
@@ -619,7 +638,9 @@ export default function GithubTasksPage() {
             // Empty State
             <GithubEmpty
               title={
-                currentTab === "saved"
+                programFiltered
+                  ? "No issues match this program filter"
+                  : currentTab === "saved"
                   ? "No saved issues yet"
                   : currentTab === "my-repositories"
                   ? "No issues in your repositories"
@@ -628,14 +649,16 @@ export default function GithubTasksPage() {
                   : "No issues match these discovery criteria"
               }
               detail={
-                currentTab === "saved"
+                programFiltered
+                  ? "Programs come only from an issue's gsoc or swoc label. Try another program or fewer filters."
+                  : currentTab === "saved"
                   ? "Click the 'Save' button on any issue across the discovery tabs to bookmark it here."
                   : currentTab === "for-you"
                   ? "Try updating your AI Contributor Profile to broaden the technologies or difficulty level."
                   : "Try clearing filters or searching with different keywords."
               }
               action={
-                currentTab === "for-you" ? (
+                currentTab === "for-you" && !programFiltered ? (
                   <button
                     onClick={() => setIsProfileModalOpen(true)}
                     className={button}

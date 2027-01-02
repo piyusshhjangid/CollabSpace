@@ -6,6 +6,8 @@ import { Server } from "socket.io";
 import { io as createClient, type Socket } from "socket.io-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { removePresence, touchPresence } from "../../src/realtime/presence.js";
+import { hasLiveRefreshToken } from "../../src/repositories/refreshToken.repository.js";
+import { issueUserSession, logoutUser } from "../../src/services/auth.service.js";
 import { configureRealtimeAuth, publishExecutionEvent, setRealtimeServer } from "../../src/realtime/server.js";
 import { addMember, createUser, createWorkspace, issueAccessToken } from "../factories.js";
 
@@ -14,6 +16,11 @@ vi.mock("../../src/realtime/presence.js", () => ({
   touchPresence: vi.fn(async (_workspaceId: string, userId: string) => [userId]),
   removePresence: vi.fn(async () => []),
 }));
+
+vi.mock("../../src/repositories/refreshToken.repository.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../src/repositories/refreshToken.repository.js")>();
+  return { ...original, hasLiveRefreshToken: vi.fn(original.hasLiveRefreshToken) };
+});
 
 const DENIED = { ok: false, message: "Workspace access denied" };
 const INVALID = { ok: false, message: "Invalid workspace" };
@@ -114,9 +121,36 @@ describe("socket handshake", () => {
     ["an unsigned token", () => ({ token: jwt.sign({ sub: users.ownerB }, "", { algorithm: "none" }) }), "Invalid or expired token"],
     ["an expired token", () => ({ token: issueAccessToken(users.ownerB, -10) }), "Invalid or expired token"],
     ["a token without a subject", () => ({ token: jwt.sign({ user: users.ownerB }, secret()) }), "Invalid token"],
+    ["a token with a malformed session id", () => ({ token: jwt.sign({ sub: users.ownerB, sid: "not-a-uuid" }, secret()) }), "Invalid or expired token"],
+    ["a token with a null session id", () => ({ token: jwt.sign({ sub: users.ownerB, sid: null }, secret()) }), "Invalid or expired token"],
   ])("rejects %s", async (_case, auth, message) => {
     const { client, error } = await open(auth());
     expect(error).toBe(message);
+    expect(client.socket.connected).toBe(false);
+  });
+});
+
+describe("socket handshake and sessions", () => {
+  const session = () => issueUserSession({ id: users.outsider, name: "Outsider", email: null });
+
+  it("accepts a live session and refuses it once it has ended", async () => {
+    const { accessToken, refreshToken } = await session();
+    expect((await open({ token: accessToken })).error).toBeNull();
+
+    await logoutUser(refreshToken);
+
+    const { client, error } = await open({ token: accessToken });
+    expect(error).toBe("Invalid or expired token");
+    expect(client.socket.connected).toBe(false);
+  });
+
+  it("reports a failed session lookup without calling the token invalid", async () => {
+    const { accessToken } = await session();
+    vi.mocked(hasLiveRefreshToken).mockRejectedValueOnce(new Error("database unavailable"));
+
+    const { client, error } = await open({ token: accessToken });
+
+    expect(error).toBe("Authentication unavailable");
     expect(client.socket.connected).toBe(false);
   });
 });

@@ -348,7 +348,8 @@ export type WorkspacesScalarFieldEnum = (typeof WorkspacesScalarFieldEnum)[keyof
 export const Refresh_tokensScalarFieldEnum = {
   id: 'id',
   user_id: 'user_id',
-  token: 'token',
+  token_hash: 'token_hash',
+  family_id: 'family_id',
   expires_at: 'expires_at',
   created_at: 'created_at',
   revoked_at: 'revoked_at'

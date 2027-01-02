@@ -2,6 +2,7 @@ import type { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db/prisma.js";
 import { removePresence, touchPresence } from "./presence.js";
+import { isSessionLive } from "../services/auth.service.js";
 
 let io: Server | undefined;
 
@@ -29,14 +30,19 @@ export function configureRealtimeAuth(server: Server) {
     const token = socket.handshake.auth?.token;
     const secret = process.env.JWT_SECRET;
     if (typeof token !== "string" || !secret) return next(new Error("Authentication required"));
+    let sid: unknown;
     try {
       const decoded = jwt.verify(token, secret);
       if (typeof decoded === "string" || typeof decoded.sub !== "string") return next(new Error("Invalid token"));
       socket.data.userId = decoded.sub;
-      next();
+      sid = decoded.sid;
     } catch {
-      next(new Error("Invalid or expired token"));
+      return next(new Error("Invalid or expired token"));
     }
+    isSessionLive(sid).then(
+      (live) => next(live ? undefined : new Error("Invalid or expired token")),
+      () => next(new Error("Authentication unavailable")),
+    );
   });
 
   server.on("connection", (socket) => {

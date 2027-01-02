@@ -1,3 +1,4 @@
+import { issuePrograms, type IssueProgram } from "../lib/issue-programs.js";
 import type { ContributorProfileData } from "./github-contributor-profile.service.js";
 
 export interface CandidateIssue {
@@ -27,6 +28,7 @@ export interface ScoredIssue extends CandidateIssue {
   estimatedDifficulty: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
   whyItMatches: string;
   technologiesInvolved: string[];
+  programs: IssueProgram[];
   learningValue: string;
   requirements: string[];
   blockers: string[];
@@ -64,6 +66,15 @@ const KNOWN_LANGUAGES = [
   "GraphQL", "Ruby", "PHP", "Swift", "Kotlin",
 ];
 
+// Match whole names, so "JavaScript" is not read as Java. Versions such as "Python3" still match.
+// "Go" is also a common verb, so it needs its capital letter and must not start "Go to".
+const LANGUAGE_PATTERNS = KNOWN_LANGUAGES.map((name) => ({
+  name,
+  pattern: name === "Go"
+    ? /(?<![A-Za-z0-9])(?:Go(?! to\b)|[Gg]olang)(?![A-Za-z])/
+    : new RegExp(`(?<![a-z0-9])${name.replace(/[.+]/g, "\\$&")}(?![a-z+#])`, "i"),
+}));
+
 export function scoreAndRankIssues(
   issues: CandidateIssue[],
   profile: ContributorProfileData,
@@ -73,15 +84,13 @@ export function scoreAndRankIssues(
   const scored = issues.map((issue) => {
     const isUnassigned = !issue.assignees || issue.assignees.length === 0;
     const labelNames = (issue.labels || []).map((l) => l.name.toLowerCase());
-    const titleAndBody = `${issue.title} ${issue.body || ""}`.toLowerCase();
+    const titleAndBody = `${issue.title} ${issue.body || ""}`;
 
     // 1. Detect technologies involved
     const detectedTech = new Set<string>();
     if (issue.language) detectedTech.add(issue.language);
-    for (const lang of KNOWN_LANGUAGES) {
-      if (titleAndBody.includes(lang.toLowerCase())) {
-        detectedTech.add(lang);
-      }
+    for (const { name, pattern } of LANGUAGE_PATTERNS) {
+      if (pattern.test(titleAndBody)) detectedTech.add(name);
     }
     const techList = Array.from(detectedTech);
 
@@ -192,6 +201,7 @@ export function scoreAndRankIssues(
       estimatedDifficulty,
       whyItMatches,
       technologiesInvolved: techList,
+      programs: issuePrograms(issue.labels),
       learningValue,
       requirements,
       blockers,

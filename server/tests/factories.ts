@@ -170,20 +170,22 @@ export async function createRefreshToken(
     token: string;
     expiresAt: Date;
     revokedAt: Date | null;
+    familyId: string;
   }> = {},
 ) {
-  return prisma.refresh_tokens.create({
+  const token = overrides.token ?? crypto.randomBytes(32).toString("hex");
+  const stored = await prisma.refresh_tokens.create({
     data: {
       user_id: userId,
-      token:
-        overrides.token ??
-        crypto.randomBytes(32).toString("hex"),
+      token_hash: crypto.createHash("sha256").update(token).digest("hex"),
+      family_id: overrides.familyId,
       expires_at:
         overrides.expiresAt ??
         new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       revoked_at: overrides.revokedAt ?? null,
     },
   });
+  return { ...stored, token };
 }
 
 export function issueAccessToken(

@@ -15,7 +15,7 @@ Connected GitHub repository routes add repository membership checks. Workspace m
 
 ## Test coverage
 
-The database-backed suite includes the security, token, audit, workspace, and task tests under `tests/security` and `tests/`. It exercises cross-workspace reads and writes, role checks, invalid identifiers, refresh-token replay, and rejected operations that must leave data unchanged. The suite is part of `npm run test:integration`.
+The database-backed suite includes the security, token, audit, workspace, and task tests under `tests/security` and `tests/`. It exercises cross-workspace reads and writes, role checks, invalid identifiers, refresh-token rotation, reuse, logout and expiry, and rejected operations that must leave data unchanged. The suite is part of `npm run test:integration`.
 
 The test bootstrap is `tests/setup.ts`. It refuses to run unless `DATABASE_URL_TEST` points to PostgreSQL database `gitcollab_it_20261226_gemini_01` over loopback, and it verifies the PostgreSQL and client addresses before clearing test rows. Never point it at a development, shared, or production database.
 
@@ -26,6 +26,7 @@ The test bootstrap is `tests/setup.ts`. It refuses to run unless `DATABASE_URL_T
 | `github-isolation.test.ts` | Every workspace-scoped GitHub and RepoAtlas route, maintainer and admin boundaries, and mixed parent and child IDs |
 | `discovery-isolation.test.ts` | Discovery, saved issues, notifications, contributor codes and public RepoAtlas maps |
 | `discovery-detail-isolation.test.ts` | The repository connection shown in public issue detail |
+| `public-cache-isolation.test.ts` | Signed-in issue detail, connected architecture and job processing, which must not use the public GitHub cache |
 | `ai-isolation.test.ts` | AI analysis, proposals, decisions and cited evidence |
 | `realtime-isolation.test.ts` | Socket.IO sign-in, workspace joins, heartbeats, leaves and event delivery |
 
