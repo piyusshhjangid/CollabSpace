@@ -1,0 +1,48 @@
+name: Contribution guardrails
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: contribution-guardrails-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guardrails:
+    name: Validate contribution policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Security: check out ONLY the trusted default branch's validator script
+      # and optional maintainer config. Never check out or execute fork PR code.
+      - name: Check out trusted guardrails script
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            .github/scripts/contribution_guardrails.py
+            .github/maintainers.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate pull request metadata
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_API_URL: ${{ github.api_url }}
+          MAINTAINERS: ${{ vars.MAINTAINERS }}
+          MAINTAINERS_CONFIG_PATH: .github/maintainers.json
+        run: python .github/scripts/contribution_guardrails.py

@@ -7,6 +7,11 @@ import {
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { parseGithubInput, targetToAppPath } from "../lib/repoRoute";
+import {
+  clearRecentRepos,
+  loadRecentRepos,
+  recordRecentRepo,
+} from "../lib/recentRepos";
 
 const EXAMPLES = [
   { label: "facebook/react", owner: "facebook", repo: "react" },
@@ -28,6 +33,7 @@ export default function HomePage() {
   const [error, setError] = useState("");
   const [authError, setAuthError] = useState("");
   const [connecting, setConnecting] = useState(false);
+  const [recentRepos, setRecentRepos] = useState(loadRecentRepos);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -37,6 +43,7 @@ export default function HomePage() {
       return;
     }
     setError("");
+    setRecentRepos(recordRecentRepo(parsed.owner, parsed.repo));
     navigate(targetToAppPath(parsed));
   };
 
@@ -72,8 +79,34 @@ export default function HomePage() {
             {error && <p className="mt-2 text-sm font-semibold text-rose-700" role="alert">{error}</p>}
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="mr-1 text-xs font-semibold text-[#68718b]">TRY A PUBLIC REPO</span>
-              {EXAMPLES.map((example) => <Link key={example.label} to={`/${example.owner}/${example.repo}`} className="gc-repo-chip"><GitBranch size={13} />{example.label}</Link>)}
+              {EXAMPLES.map((example) => <Link key={example.label} to={`/${example.owner}/${example.repo}`} className="gc-repo-chip" onClick={() => setRecentRepos(recordRecentRepo(example.owner, example.repo))}><GitBranch size={13} />{example.label}</Link>)}
             </div>
+            {recentRepos.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-xs font-semibold text-[#68718b]">RECENTLY EXPLORED</span>
+                {recentRepos.map((item) => (
+                  <Link
+                    key={`${item.owner}/${item.repo}`}
+                    to={`/${item.owner}/${item.repo}`}
+                    className="gc-repo-chip"
+                    onClick={() => setRecentRepos(recordRecentRepo(item.owner, item.repo))}
+                  >
+                    <GitBranch size={13} />
+                    {item.owner}/{item.repo}
+                  </Link>
+                ))}
+                <button
+                  type="button"
+                  className="gc-text-link"
+                  onClick={() => {
+                    clearRecentRepos();
+                    setRecentRepos([]);
+                  }}
+                >
+                  Clear
+                </button>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link to="/context" className="gc-text-link">Look up issue context <ArrowRight size={15} /></Link>
               {!isAuthenticated && <button onClick={() => void handleConnect()} disabled={connecting} className="gc-text-link" type="button"><Code2 size={15} />{connecting ? "Connecting…" : "Sign in with GitHub"}</button>}
