@@ -150,9 +150,10 @@ export default function RepoAtlasPage() {
     return () => window.clearInterval(timer);
   }, [cooldownUntil]);
   const waitSeconds = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
-  const sourceUrl = useCallback((path: string) => {
+  const sourceUrl = useCallback((path: string, line?: number) => {
     if (!snapshot || path.startsWith("/") || path.split("/").includes("..") || path.includes("\\")) return "";
-    return "https://github.com/" + encodeURIComponent(snapshot.owner_login) + "/" + encodeURIComponent(snapshot.repository_name) + "/blob/" + encodeURIComponent(snapshot.commit_sha) + "/" + path.split("/").map(encodeURIComponent).join("/");
+    const lineFragment = typeof line === "number" && Number.isSafeInteger(line) && line > 0 ? `#L${line}` : "";
+    return "https://github.com/" + encodeURIComponent(snapshot.owner_login) + "/" + encodeURIComponent(snapshot.repository_name) + "/blob/" + encodeURIComponent(snapshot.commit_sha) + "/" + path.split("/").map(encodeURIComponent).join("/") + lineFragment;
   }, [snapshot]);
   const diagram = graph?.diagram ?? null;
 
@@ -217,6 +218,13 @@ export default function RepoAtlasPage() {
         {snapshot && <button className="atlas-action atlas-primary" onClick={() => generate.mutate()} disabled={generate.isPending || active(job?.status) || waitSeconds > 0 || !canStartSelectedMode}>{generate.isPending || active(job?.status) ? <Loader2 size={16} className="animate-spin"/> : <RefreshCw size={16}/>} {waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Regenerate"}</button>}
       </div>
     </header>
+    {snapshot && (
+      <div className="ri-meta-strip" aria-label="Analyzed commit freshness">
+        <span>Analyzed commit: <code className="ri-meta-code">{snapshot.commit_sha.slice(0, 8)}</code></span>
+        {(snapshot.branch_name || branch) && <span>Branch: <strong>{snapshot.branch_name || branch}</strong></span>}
+        <span>Mode: <strong>{snapshot.analysis_mode}</strong></span>
+      </div>
+    )}
     {generate.error instanceof Error && <p role="alert" className="atlas-notice">{generate.error.message}</p>}
     {query.isError && <div role="alert" className="atlas-notice">{query.error instanceof Error ? query.error.message : "Map updates could not be loaded."} <button className="underline" disabled={waitSeconds > 0} onClick={() => void query.refetch()}>{waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Retry updates"}</button></div>}
     {response.repository.visibility === "private" && <div className="atlas-notice">
