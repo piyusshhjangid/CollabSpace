@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronDown, Code2, Copy, Download, ExternalLink, FileDown, ImageDown, Info, Loader2, RefreshCw, X } from "lucide-react";
@@ -62,6 +62,23 @@ export default function RepoAtlasPage() {
   const [currentLayout, setCurrentLayout] = useState<DiagramLayout | null>(null);
   const [contextOpen, setContextOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<IntelligenceOutputId>("architecture");
+  function navigateTab(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const count = WORKSPACE_TABS.length;
+    let next: number;
+    switch (event.key) {
+      case "ArrowRight": next = (index + 1) % count; break;
+      case "ArrowLeft": next = (index - 1 + count) % count; break;
+      case "Home": next = 0; break;
+      case "End": next = count - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    const target = WORKSPACE_TABS[next].id;
+    setActiveTab(target);
+    event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`#ri-tab-${target}`)?.focus();
+  }
   const closeContext = useCallback(() => setContextOpen(false), []);
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
@@ -408,17 +425,21 @@ export default function RepoAtlasPage() {
     {snapshot && snapshot.analysis_mode === "STATIC_FALLBACK" && <p role="status" className="atlas-notice">Static fallback Architecture is ready; Gemini enhancement was unavailable. This result is not AI-enhanced.</p>}
     {snapshot && snapshot.analysis_mode !== "AI_ENHANCED" && snapshot.analysis_mode !== "STATIC_FALLBACK" && <p role="status" className="atlas-notice">Static Architecture is ready without AI enhancement.{response.repository.visibility === "private" && !geminiConsent ? " No private repository content was sent to Gemini." : ""}</p>}
     {message && <div role={messageIsError ? "alert" : "status"} className={"atlas-notice flex items-center justify-between gap-3" + (messageIsError ? " atlas-notice-error" : "")}>{message}<button onClick={() => { setMessage(""); setMessageIsError(false); }} aria-label="Dismiss message"><X size={15}/></button></div>}
-    <nav className="ri-tabs" role="tablist" aria-label="Repository Intelligence outputs">
-      {WORKSPACE_TABS.map((tab) => {
+    <nav className="ri-tabs" role="tablist" aria-label="Repository Intelligence outputs" aria-orientation="horizontal">
+      {WORKSPACE_TABS.map((tab, index) => {
         const st = outputStatuses[tab.id];
         return (
           <button
             key={tab.id}
             type="button"
             role="tab"
+            id={`ri-tab-${tab.id}`}
+            aria-controls={`ri-panel-${tab.id}`}
             aria-selected={activeTab === tab.id}
+            tabIndex={activeTab === tab.id ? 0 : -1}
             className="ri-tab"
             onClick={() => setActiveTab(tab.id)}
+            onKeyDown={(event) => navigateTab(event, index)}
           >
             <span>{tab.label}</span>
             <span className={`ri-status-pill ri-status-${st.toLowerCase()}`}>{statusLabel(st)}</span>
@@ -426,6 +447,7 @@ export default function RepoAtlasPage() {
         );
       })}
     </nav>
+    <div id="ri-panel-architecture" role="tabpanel" aria-labelledby="ri-tab-architecture" hidden={activeTab !== "architecture"} tabIndex={0}>
     {activeTab === "architecture" && <>
     {graph && graph.schemaVersion < 7 && <div className="atlas-notice flex flex-wrap items-center justify-between gap-3">
       <span>This map uses an older snapshot. Regenerate it for detailed connection labels and line styles.</span>
@@ -453,16 +475,17 @@ export default function RepoAtlasPage() {
       <nav className="atlas-related" aria-label="Repository sections">{[["Tasks", "/tasks"], ["Pull requests", "/pull-requests"], ["Contributors", "/contributors"], ["Activity", "/activity"]].map(([label, path]) => <Link key={label} to={path + repoQuery}>{label}</Link>)}</nav>
     </section>}
     </>}
-    {activeTab === "flows" && (
-      <section className="ri-panel" role="tabpanel" aria-label="Execution Flows">
+    </div>
+    <section className="ri-panel" id="ri-panel-flows" role="tabpanel" aria-labelledby="ri-tab-flows" hidden={activeTab !== "flows"} tabIndex={0}>
+      {activeTab === "flows" && (
         <div className="ri-empty">
           <p className="font-semibold text-[#17152b]">Execution Flows workspace ready</p>
           <p className="mt-1 text-sm">Deterministic flow discovery and interactive diagrams are tracked in the next Repository Intelligence PRs.</p>
         </div>
-      </section>
-    )}
-    {activeTab === "context" && (
-      <section className="ri-panel" role="tabpanel" aria-label="Project Context">
+      )}
+    </section>
+    <section className="ri-panel" id="ri-panel-context" role="tabpanel" aria-labelledby="ri-tab-context" hidden={activeTab !== "context"} tabIndex={0}>
+      {activeTab === "context" && (
         <div className="ri-panel-header">
           <div>
             <h2>Project Context</h2>
@@ -472,16 +495,16 @@ export default function RepoAtlasPage() {
             <FileDown size={15}/> Open Context Exporter
           </button>
         </div>
-      </section>
-    )}
-    {activeTab === "video-prompt" && (
-      <section className="ri-panel" role="tabpanel" aria-label="Claude Video Prompt">
+      )}
+    </section>
+    <section className="ri-panel" id="ri-panel-video-prompt" role="tabpanel" aria-labelledby="ri-tab-video-prompt" hidden={activeTab !== "video-prompt"} tabIndex={0}>
+      {activeTab === "video-prompt" && (
         <div className="ri-empty">
           <p className="font-semibold text-[#17152b]">Claude Video Prompt workspace ready</p>
           <p className="mt-1 text-sm">Storyboard and motion-graphics prompt generation grounded in this commit snapshot will appear here.</p>
         </div>
-      </section>
-    )}
+      )}
+    </section>
     {contextOpen && graph && snapshot && <ContextExportPanel graph={graph} repository={response.repository.fullName}
       commit={snapshot.commit_sha} loadFiles={loadContextFiles} onClose={closeContext}/>}
   </div>;
