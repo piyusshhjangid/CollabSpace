@@ -20,6 +20,20 @@ import {
 } from "../components/repo-atlas/diagram-export";
 import ContextExportPanel from "../components/repo-atlas/ContextExportPanel";
 import { withEdgeKind } from "../components/repo-atlas/edge-kind";
+import {
+  deriveOverallStatus,
+  statusLabel,
+  type IntelligenceOutputId,
+  type OutputStatus,
+} from "../lib/repo-intelligence/types";
+import "../components/repo-intelligence/repo-intelligence.css";
+
+const WORKSPACE_TABS: Array<{ id: IntelligenceOutputId; label: string }> = [
+  { id: "architecture", label: "Architecture Map" },
+  { id: "flows", label: "Execution Flows" },
+  { id: "context", label: "Project Context" },
+  { id: "video-prompt", label: "Claude Video Prompt" },
+];
 
 const active = (status?: string | null) => status === "QUEUED" || status === "RUNNING";
 
@@ -47,6 +61,7 @@ export default function RepoAtlasPage() {
   const [exportingPng, setExportingPng] = useState(false);
   const [currentLayout, setCurrentLayout] = useState<DiagramLayout | null>(null);
   const [contextOpen, setContextOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<IntelligenceOutputId>("architecture");
   const closeContext = useCallback(() => setContextOpen(false), []);
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
@@ -152,6 +167,25 @@ export default function RepoAtlasPage() {
     return "https://github.com/" + encodeURIComponent(snapshot.owner_login) + "/" + encodeURIComponent(snapshot.repository_name) + "/blob/" + encodeURIComponent(snapshot.commit_sha) + "/" + path.split("/").map(encodeURIComponent).join("/");
   }, [snapshot]);
   const diagram = graph?.diagram ?? null;
+  const outputStatuses = useMemo<Record<IntelligenceOutputId, OutputStatus>>(() => {
+    const archStatus: OutputStatus = job?.status === "FAILED"
+      ? (snapshot ? "PARTIAL" : "FAILED")
+      : active(job?.status)
+        ? (job?.status === "QUEUED" ? "QUEUED" : "PROCESSING")
+        : snapshot
+          ? "READY"
+          : "NOT_GENERATED";
+    const pendingFallback: OutputStatus = active(job?.status)
+      ? "QUEUED"
+      : "NOT_GENERATED";
+    return {
+      architecture: archStatus,
+      flows: pendingFallback,
+      context: pendingFallback,
+      "video-prompt": pendingFallback,
+    };
+  }, [job?.status, snapshot]);
+  const overallStatus = useMemo(() => deriveOverallStatus(outputStatuses), [outputStatuses]);
   const hasDiagram = Boolean(diagram && diagram.nodes.length > 0);
   const activeLayout = hasDiagram ? currentLayout : null;
   const closeExportMenu = useCallback((returnFocus = false) => {
@@ -330,9 +364,16 @@ export default function RepoAtlasPage() {
           </div>}
         </div>
         <button className="atlas-action" onClick={editMermaid} disabled={!hasDiagram}><Code2 size={16}/>Edit in Mermaid<ExternalLink size={13}/></button>
-        {snapshot && <button className="atlas-action atlas-primary" onClick={() => generate.mutate()} disabled={generate.isPending || active(job?.status) || waitSeconds > 0 || !canStartSelectedMode}>{generate.isPending || active(job?.status) ? <Loader2 size={16} className="animate-spin"/> : <RefreshCw size={16}/>} {waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Regenerate"}</button>}
+        {snapshot && <button className="atlas-action atlas-primary" onClick={() => generate.mutate()} disabled={generate.isPending || active(job?.status) || waitSeconds > 0 || !canStartSelectedMode}>{generate.isPending || active(job?.status) ? <Loader2 size={16} className="animate-spin"/> : <RefreshCw size={16}/>} {waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Generate Repository Intelligence"}</button>}
       </div>
     </header>
+    {snapshot && (
+      <div className="ri-meta-strip" aria-label="Intelligence status">
+        <span>Status: <strong>{overallStatus}</strong></span>
+        <span>Commit: <code className="ri-meta-code">{snapshot.commit_sha.slice(0, 8)}</code></span>
+        <span>Mode: <strong>{snapshot.analysis_mode}</strong></span>
+      </div>
+    )}
     {generate.error instanceof Error && <p role="alert" className="atlas-notice">{generate.error.message}</p>}
     {query.isError && <div role="alert" className="atlas-notice">{query.error instanceof Error ? query.error.message : "Map updates could not be loaded."} <button className="underline" disabled={waitSeconds > 0} onClick={() => void query.refetch()}>{waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Retry updates"}</button></div>}
     {response.repository.visibility === "private" && <div className="atlas-notice">
@@ -367,6 +408,25 @@ export default function RepoAtlasPage() {
     {snapshot && snapshot.analysis_mode === "STATIC_FALLBACK" && <p role="status" className="atlas-notice">Static fallback Architecture is ready; Gemini enhancement was unavailable. This result is not AI-enhanced.</p>}
     {snapshot && snapshot.analysis_mode !== "AI_ENHANCED" && snapshot.analysis_mode !== "STATIC_FALLBACK" && <p role="status" className="atlas-notice">Static Architecture is ready without AI enhancement.{response.repository.visibility === "private" && !geminiConsent ? " No private repository content was sent to Gemini." : ""}</p>}
     {message && <div role={messageIsError ? "alert" : "status"} className={"atlas-notice flex items-center justify-between gap-3" + (messageIsError ? " atlas-notice-error" : "")}>{message}<button onClick={() => { setMessage(""); setMessageIsError(false); }} aria-label="Dismiss message"><X size={15}/></button></div>}
+    <nav className="ri-tabs" role="tablist" aria-label="Repository Intelligence outputs">
+      {WORKSPACE_TABS.map((tab) => {
+        const st = outputStatuses[tab.id];
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            className="ri-tab"
+            onClick={() => setActiveTab(tab.id)}
+          >
+            <span>{tab.label}</span>
+            <span className={`ri-status-pill ri-status-${st.toLowerCase()}`}>{statusLabel(st)}</span>
+          </button>
+        );
+      })}
+    </nav>
+    {activeTab === "architecture" && <>
     {graph && graph.schemaVersion < 7 && <div className="atlas-notice flex flex-wrap items-center justify-between gap-3">
       <span>This map uses an older snapshot. Regenerate it for detailed connection labels and line styles.</span>
       <button className="atlas-action" disabled={generate.isPending || active(job?.status) || waitSeconds > 0} onClick={() => generate.mutate()}>
@@ -392,6 +452,36 @@ export default function RepoAtlasPage() {
       {graph.warnings.map((warning) => <p className="atlas-notice" key={warning}>{warning}</p>)}
       <nav className="atlas-related" aria-label="Repository sections">{[["Tasks", "/tasks"], ["Pull requests", "/pull-requests"], ["Contributors", "/contributors"], ["Activity", "/activity"]].map(([label, path]) => <Link key={label} to={path + repoQuery}>{label}</Link>)}</nav>
     </section>}
+    </>}
+    {activeTab === "flows" && (
+      <section className="ri-panel" role="tabpanel" aria-label="Execution Flows">
+        <div className="ri-empty">
+          <p className="font-semibold text-[#17152b]">Execution Flows workspace ready</p>
+          <p className="mt-1 text-sm">Deterministic flow discovery and interactive diagrams are tracked in the next Repository Intelligence PRs.</p>
+        </div>
+      </section>
+    )}
+    {activeTab === "context" && (
+      <section className="ri-panel" role="tabpanel" aria-label="Project Context">
+        <div className="ri-panel-header">
+          <div>
+            <h2>Project Context</h2>
+            <p>Export grounded source files at the analyzed commit or use the structured Sections A–J view coming next.</p>
+          </div>
+          <button type="button" className="atlas-action atlas-primary" disabled={!graph || !snapshot} onClick={() => setContextOpen(true)}>
+            <FileDown size={15}/> Open Context Exporter
+          </button>
+        </div>
+      </section>
+    )}
+    {activeTab === "video-prompt" && (
+      <section className="ri-panel" role="tabpanel" aria-label="Claude Video Prompt">
+        <div className="ri-empty">
+          <p className="font-semibold text-[#17152b]">Claude Video Prompt workspace ready</p>
+          <p className="mt-1 text-sm">Storyboard and motion-graphics prompt generation grounded in this commit snapshot will appear here.</p>
+        </div>
+      </section>
+    )}
     {contextOpen && graph && snapshot && <ContextExportPanel graph={graph} repository={response.repository.fullName}
       commit={snapshot.commit_sha} loadFiles={loadContextFiles} onClose={closeContext}/>}
   </div>;
