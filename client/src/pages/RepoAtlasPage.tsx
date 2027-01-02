@@ -23,12 +23,9 @@ import { withEdgeKind } from "../components/repo-atlas/edge-kind";
 import {
   deriveOverallStatus,
   statusLabel,
-  type ExecutionFlowsResult,
   type IntelligenceOutputId,
   type OutputStatus,
 } from "../lib/repo-intelligence/types";
-import { deriveExecutionFlows } from "../lib/repo-intelligence/execution-flows";
-import ExecutionFlowsTab from "../components/repo-intelligence/ExecutionFlowsTab";
 import "../components/repo-intelligence/repo-intelligence.css";
 
 const WORKSPACE_TABS: Array<{ id: IntelligenceOutputId; label: string }> = [
@@ -65,7 +62,6 @@ export default function RepoAtlasPage() {
   const [currentLayout, setCurrentLayout] = useState<DiagramLayout | null>(null);
   const [contextOpen, setContextOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<IntelligenceOutputId>("architecture");
-  const [flowsOverride, setFlowsOverride] = useState<{ key: string; value: ExecutionFlowsResult } | null>(null);
   const closeContext = useCallback(() => setContextOpen(false), []);
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
@@ -171,29 +167,6 @@ export default function RepoAtlasPage() {
     return "https://github.com/" + encodeURIComponent(snapshot.owner_login) + "/" + encodeURIComponent(snapshot.repository_name) + "/blob/" + encodeURIComponent(snapshot.commit_sha) + "/" + path.split("/").map(encodeURIComponent).join("/");
   }, [snapshot]);
   const diagram = graph?.diagram ?? null;
-  const intelligenceInput = useMemo(() => {
-    if (!snapshot || !graph || !response) return null;
-    return {
-      repository: response.repository.fullName,
-      commitSha: snapshot.commit_sha,
-      branch: snapshot.branch_name ?? response.repository.branch ?? null,
-      defaultBranch: response.repository.defaultBranch ?? null,
-      visibility: response.repository.visibility,
-      analysisMode: snapshot.analysis_mode,
-      graph,
-    };
-  }, [snapshot, graph, response]);
-  const intelligenceKey = intelligenceInput ? `${intelligenceInput.repository}:${intelligenceInput.commitSha}` : "";
-  const flowsResult = useMemo<ExecutionFlowsResult | null>(() => {
-    if (!intelligenceInput) return null;
-    if (flowsOverride && flowsOverride.key === intelligenceKey) return flowsOverride.value;
-    return deriveExecutionFlows(intelligenceInput);
-  }, [intelligenceInput, intelligenceKey, flowsOverride]);
-  const handleRegenerateFlows = useCallback(() => {
-    if (!intelligenceInput) return;
-    setFlowsOverride({ key: intelligenceKey, value: deriveExecutionFlows(intelligenceInput) });
-    setMessage("Execution Flows re-analyzed from current commit.");
-  }, [intelligenceInput, intelligenceKey]);
   const outputStatuses = useMemo<Record<IntelligenceOutputId, OutputStatus>>(() => {
     const archStatus: OutputStatus = job?.status === "FAILED"
       ? (snapshot ? "PARTIAL" : "FAILED")
@@ -207,11 +180,11 @@ export default function RepoAtlasPage() {
       : "NOT_GENERATED";
     return {
       architecture: archStatus,
-      flows: flowsResult ? (flowsResult.flows.length > 0 ? "READY" : "PARTIAL") : pendingFallback,
+      flows: pendingFallback,
       context: pendingFallback,
       "video-prompt": pendingFallback,
     };
-  }, [job?.status, snapshot, flowsResult]);
+  }, [job?.status, snapshot]);
   const overallStatus = useMemo(() => deriveOverallStatus(outputStatuses), [outputStatuses]);
   const hasDiagram = Boolean(diagram && diagram.nodes.length > 0);
   const activeLayout = hasDiagram ? currentLayout : null;
@@ -481,14 +454,12 @@ export default function RepoAtlasPage() {
     </section>}
     </>}
     {activeTab === "flows" && (
-      <div role="tabpanel" aria-label="Execution Flows">
-        <ExecutionFlowsTab
-          result={flowsResult}
-          sourceUrl={sourceUrl}
-          onRegenerate={handleRegenerateFlows}
-          onNotify={setMessage}
-        />
-      </div>
+      <section className="ri-panel" role="tabpanel" aria-label="Execution Flows">
+        <div className="ri-empty">
+          <p className="font-semibold text-[#17152b]">Execution Flows workspace ready</p>
+          <p className="mt-1 text-sm">Deterministic flow discovery and interactive diagrams are tracked in the next Repository Intelligence PRs.</p>
+        </div>
+      </section>
     )}
     {activeTab === "context" && (
       <section className="ri-panel" role="tabpanel" aria-label="Project Context">
