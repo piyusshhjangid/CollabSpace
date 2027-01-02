@@ -1,12 +1,14 @@
 import type { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import { unauthorized } from "../lib/AppError.js";
+import { isSessionLive } from "../services/auth.service.js";
 
 interface JwtPayload {
   sub: string;
+  sid?: unknown;
 }
 
-export const requireAuth: RequestHandler = (req, _res, next) => {
+export const requireAuth: RequestHandler = async (req, _res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -21,19 +23,25 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
     throw new Error("JWT_SECRET is not configured");
   }
 
+  let decoded: JwtPayload;
+
   try {
-    const decoded = jwt.verify(token, jwtSecret) as JwtPayload;
+    decoded = jwt.verify(token, jwtSecret) as JwtPayload;
 
     if (!decoded.sub) {
       throw unauthorized("Invalid token");
     }
-
-    req.user = {
-      id: decoded.sub,
-    };
-
-    next();
   } catch {
     throw unauthorized("Invalid or expired token");
   }
+
+  if (!(await isSessionLive(decoded.sid))) {
+    throw unauthorized("Invalid or expired token");
+  }
+
+  req.user = {
+    id: decoded.sub,
+  };
+
+  next();
 };

@@ -91,6 +91,12 @@ export type GithubTaskDetail = GithubIssue & {
   linkedPullRequests: Array<{ id: string; number: number; title: string; state: "open" | "closed"; is_draft: boolean; is_merged: boolean; review_status: string; html_url: string; updated_at: string }>;
 };
 
+export type ContributionTimeline = {
+  events: Array<{ id: string; kind: "assigned" | "pr_opened" | "review_requested" | "changes_requested" | "review" | "checks_completed" | "merged"; at: string; url: string; label: string; pullNumber: number | null }>;
+  partial: boolean;
+  pullNumbers: number[];
+};
+
 export type GithubIssueClaim = {
   id: string;
   status: "PENDING" | "APPROVED" | "DECLINED";
@@ -202,6 +208,7 @@ export const getGithubTasks = (workspaceId: string, filters: { repositoryId?: st
 export const createGithubTask = (workspaceId: string, input: { repositoryId: string; title: string; body?: string; labels?: string[]; assignees?: string[] }) => apiFetch<{ issue: GithubIssue }>(`${root(workspaceId)}/issues`, { method: "POST", body: JSON.stringify(input) }).then((result) => result.issue);
 export const resolveGithubTask = (workspaceId: string, taskId: string) => apiFetch<{ issue: GithubIssue }>(`${root(workspaceId)}/issues/${encodeURIComponent(taskId)}/resolve`, { method: "POST" }).then((result) => result.issue);
 export const getGithubTaskDetail = (workspaceId: string, taskId: string) => apiFetch<{ issue: GithubTaskDetail }>(`${root(workspaceId)}/issues/${encodeURIComponent(taskId)}`).then((result) => result.issue);
+export const getGithubTaskTimeline = (workspaceId: string, taskId: string) => apiFetch<ContributionTimeline>(`${root(workspaceId)}/issues/${encodeURIComponent(taskId)}/timeline`);
 export const createGithubTaskComment = (workspaceId: string, taskId: string, body: string) => apiFetch<{ comment: GithubIssueComment }>(`${root(workspaceId)}/issues/${encodeURIComponent(taskId)}/comments`, { method: "POST", body: JSON.stringify({ body }) }).then((result) => result.comment);
 export const getGithubTaskClaims = (workspaceId: string, taskId: string) => apiFetch<{ claims: GithubIssueClaim[] }>(`${root(workspaceId)}/issues/${encodeURIComponent(taskId)}/claims`).then((result) => result.claims);
 export const requestGithubTaskClaim = (workspaceId: string, taskId: string, message?: string) => apiFetch<{ claim: GithubIssueClaim }>(`${root(workspaceId)}/issues/${encodeURIComponent(taskId)}/claims`, { method: "POST", body: JSON.stringify({ message }) }).then((result) => result.claim);

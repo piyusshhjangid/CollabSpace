@@ -37,6 +37,50 @@ Project Analysis, Architecture enhancement, and knowledge embeddings use the cen
 
 Provider integrations and email notifications need their own OAuth or SMTP configuration. Missing optional credentials should leave those integrations unavailable; do not use production credentials in local development.
 
+## Refresh tokens
+
+Refresh tokens are stored as SHA-256 digests. Each sign-in starts one session, and every rotation stays in that session. Using a rotated or logged-out refresh token again ends that session. Other sessions of the same user keep working.
+
+When a session ends, its access tokens stop working at once. Access tokens issued before the upgrade, or by an old instance, name no session. They work until they expire, at most 15 minutes. Old instances do not check whether a session has ended.
+
+A temporary server failure during refresh keeps the user signed in, and the next request tries again. If the server replaced the refresh token but the reply was lost, that next try is refused and the user signs in again. Deploy the client before or together with the server. Tabs that are already open keep the old client code until they are reloaded.
+
+### Upgrading to hashed refresh tokens
+
+The migration `20261229_refresh_token_families` hashes the tokens that are already stored, so signed-in users stay signed in. Tokens rotated before the upgrade are not linked to their replacements. Replaying one of them is rejected but does not end a session.
+
+Old instances cannot log in, refresh or log out once the migration has run. Keep the time they run beside it short.
+
+### Rolling back the upgrade
+
+Rolling back deletes every refresh token, because digests cannot be turned back into tokens. Everyone is signed out. Access tokens already issued keep working until they expire, at most 15 minutes.
+
+1. Stop all new instances. When one starts, it runs `prisma migrate deploy` and applies the migration again.
+2. Run this SQL on the database:
+
+```sql
+BEGIN;
+DELETE FROM "refresh_tokens";
+DROP INDEX "idx_refresh_tokens_family_id";
+ALTER TABLE "refresh_tokens" DROP COLUMN "family_id";
+ALTER TABLE "refresh_tokens" RENAME COLUMN "token_hash" TO "token";
+ALTER TABLE "refresh_tokens" ALTER COLUMN "token" TYPE TEXT;
+ALTER INDEX "refresh_tokens_token_hash_key" RENAME TO "refresh_tokens_token_key";
+CREATE INDEX "idx_refresh_tokens_token" ON "refresh_tokens"("token");
+DELETE FROM "_prisma_migrations" WHERE "migration_name" = '20261229_refresh_token_families';
+COMMIT;
+```
+
+3. Deploy the previous version.
+
+### If the migration fails
+
+`prisma migrate deploy` does not wrap a migration file in a transaction. This file has its own, so a failure leaves the table as it was. The deploy log may show only `current transaction is aborted`. Later deploys stop with error `P3009` until the failed record is cleared. Fix the cause, then run this from `server/` with `DATABASE_URL` set to the affected database, and deploy again:
+
+```sh
+npx prisma migrate resolve --rolled-back 20261229_refresh_token_families
+```
+
 ## Verification checklist
 
 After deployment, confirm:

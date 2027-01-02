@@ -24,6 +24,7 @@ import {
   getGithubNotifications,
   getGithubIssueClaims,
   getGithubIssueDetail,
+  getGithubIssueTimeline,
   getGithubIssues,
   getGithubOverview,
   getGithubPullRequests,
@@ -70,6 +71,7 @@ router.delete(`${base}/repositories/:repositoryId/invite-codes/:codeId`, require
 router.get(`${base}/issues`, requireAuth, workspaceContext, getGithubIssues);
 router.post(`${base}/issues`, requireAuth, workspaceContext, requirePermission("CREATE_GITHUB_ISSUE"), validateBody(CreateGithubIssueSchema), postGithubIssue);
 router.get(`${base}/issues/:issueId`, requireAuth, workspaceContext, getGithubIssueDetail);
+router.get(`${base}/issues/:issueId/timeline`, requireAuth, workspaceContext, getGithubIssueTimeline);
 router.post(`${base}/issues/:issueId/comments`, requireAuth, workspaceContext, requirePermission("COMMENT_GITHUB_ISSUE"), validateBody(CreateGithubIssueCommentSchema), postGithubIssueComment);
 router.get(`${base}/issues/:issueId/claims`, requireAuth, workspaceContext, getGithubIssueClaims);
 router.post(`${base}/issues/:issueId/claims`, requireAuth, workspaceContext, validateBody(RequestGithubIssueClaimSchema), postGithubIssueClaim);
