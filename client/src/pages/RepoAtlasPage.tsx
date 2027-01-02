@@ -65,6 +65,12 @@ export default function RepoAtlasPage() {
   const closeContext = useCallback(() => setContextOpen(false), []);
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState<{ text: string; isError: boolean } | null>(null);
+  useEffect(() => {
+    if (!copyFeedback) return;
+    const timer = window.setTimeout(() => setCopyFeedback(null), copyFeedback.isError ? 8000 : 3000);
+    return () => window.clearTimeout(timer);
+  }, [copyFeedback]);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(Date.now);
   const [geminiConsentChoice, setGeminiConsentChoice] = useState<{ scope: string; allowed: boolean } | null>(null);
@@ -289,9 +295,9 @@ export default function RepoAtlasPage() {
     if (!diagram) return;
     try {
       await copyTextToClipboard(serializeDiagramMermaid(diagram));
-      showStatus("Mermaid diagram copied.");
+      setCopyFeedback({ text: "Mermaid diagram copied.", isError: false });
     } catch (error) {
-      showStatus(error instanceof Error ? error.message : "Clipboard unavailable. Use Download .mmd instead.", true);
+      setCopyFeedback({ text: error instanceof Error ? error.message : "Clipboard unavailable. Use Download .mmd instead.", isError: true });
     } finally {
       closeExportMenu(true);
     }
@@ -482,6 +488,13 @@ export default function RepoAtlasPage() {
         </div>
       </section>
     )}
+    <div
+      role="status"
+      aria-atomic="true"
+      className={copyFeedback ? "ri-copy-toast" + (copyFeedback.isError ? " ri-copy-toast-error" : "") : "sr-only"}
+    >
+      {copyFeedback?.text}
+    </div>
     {contextOpen && graph && snapshot && <ContextExportPanel graph={graph} repository={response.repository.fullName}
       commit={snapshot.commit_sha} loadFiles={loadContextFiles} onClose={closeContext}/>}
   </div>;

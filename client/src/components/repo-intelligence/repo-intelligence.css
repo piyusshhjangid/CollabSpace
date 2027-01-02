@@ -299,3 +299,141 @@
     transition: none;
   }
 }
+
+/* Keep copy feedback in the viewport even when the page is scrolled. */
+.ri-copy-toast {
+  position: fixed;
+  z-index: 120;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  max-width: min(24rem, calc(100% - 2rem));
+  padding: 0.85rem 1rem;
+  border: 1px solid #047857;
+  border-radius: 12px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 16px rgb(23 21 43 / 15%);
+  pointer-events: none;
+}
+
+.ri-copy-toast-error {
+  border-color: #be123c;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+@media (max-width: 640px) {
+  .atlas-page {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .atlas-page-header {
+    align-items: stretch;
+  }
+
+  .atlas-page-header > div {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .atlas-page-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .atlas-page-actions > .atlas-action,
+  .atlas-page-actions > div > .atlas-action {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.5rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .atlas-page-actions > .atlas-primary {
+    grid-column: 1 / -1;
+  }
+
+  .atlas-page-actions svg,
+  .ri-panel-header .atlas-action svg {
+    flex-shrink: 0;
+  }
+
+  .atlas-page-actions .atlas-menu {
+    left: 0;
+    right: auto;
+    width: min(220px, calc(100vw - 3rem));
+    min-width: 0;
+  }
+
+  .ri-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ri-tab {
+    min-width: 0;
+    min-height: 44px;
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    padding: 0.55rem 0.4rem;
+  }
+
+  .ri-status-pill {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .ri-panel {
+    min-width: 0;
+    padding: 1rem;
+  }
+
+  .ri-panel-header > *,
+  .ri-flow-canvas {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ri-panel-header .atlas-action {
+    white-space: normal;
+  }
+
+  .ri-flow-steps,
+  .ri-scene-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atlas-entry-points a,
+  .atlas-component-group > a {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ri-copy-toast {
+    left: max(1rem, env(safe-area-inset-left));
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-page .atlas-action:hover {
+    transform: none;
+  }
+
+  .atlas-page .animate-spin {
+    animation: none;
+  }
+
+  .atlas-page .atlas-accordion summary svg {
+    transition: none;
+  }
+}
