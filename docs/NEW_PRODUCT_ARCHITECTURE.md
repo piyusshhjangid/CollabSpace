@@ -6,7 +6,11 @@
 
 - **Routes:**
   - `/` (`HomePage.tsx`): Repository search (`owner/repository` or GitHub URL) + example repositories.
-  - `/:owner/:repo` and `/:owner/:repo/tree/:branch` (`RepoAtlasPage.tsx`): Public Architecture visualization, module/file explorer, Mermaid export, and Context text export (`context-export.ts`).
+  - `/:owner/:repo` and `/:owner/:repo/tree/:branch` (`RepoAtlasPage.tsx`): Unified **Repository Intelligence** workspace with four commit-pinned outputs under the single Architecture navigation entry:
+    - **Architecture Map:** Interactive module/file explorer, dependency relationships, Mermaid/SVG/PNG export (`RepoAtlasDiagram.tsx`).
+    - **Execution Flows:** Deterministic static execution-flow tracer (`execution-flows.ts`, `ExecutionFlowsTab.tsx`) with grounded source line links and Mermaid/SVG/PNG export.
+    - **Project Context:** Structured Sections A–J summary (`project-context.ts`, `ProjectContextTab.tsx`) plus raw file-picker export (`ContextExportPanel.tsx`, `context-export.ts`).
+    - **Claude Video Prompt:** Evidence-backed 60s/90s/120s storyboard and motion-graphics prompt generator (`video-prompt.ts`, `VideoPromptTab.tsx`).
   - `/:owner/:repo/issues/:number` (`PublicIssueContextPage.tsx`): Public issue details + heuristic Architecture module/file matching.
   - `/context` (`ContextPage.tsx`): Direct lookup for `owner/repository#number` or GitHub issue URLs.
   - `/repositories/public/:owner/:name/architecture`: Compatibility route.
