@@ -73,7 +73,7 @@ async function publicRepositoryDefaultBranch(owner: string, name: string) {
     const response = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`, {
       headers: { accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "GitCollab-Architecture", ...(fallbackToken ? { authorization: `Bearer ${fallbackToken}` } : {}) },
       signal: AbortSignal.timeout(8_000),
-      redirect: "error",
+      redirect: "follow",
     }).catch(() => { throw serviceUnavailable("GitHub could not be reached to verify that this repository is public."); });
     if (response.status === 404) throw notFound("Public repository not found on GitHub.");
     if (!response.ok) throw serviceUnavailable(`GitHub repository check failed (${response.status}).`);

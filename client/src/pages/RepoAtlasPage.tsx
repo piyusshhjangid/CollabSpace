@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronDown, Code2, Copy, Download, ExternalLink, FileDown, ImageDown, Info, Loader2, RefreshCw, X } from "lucide-react";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { advancePublicRepoAtlas, advanceRepoAtlas, exportRepositoryContext, generatePublicRepoAtlas, generateRepoAtlas, getPublicRepoAtlas, getRepoAtlas, type RepoAtlasResponse } from "../api/repoAtlas";
 import { ApiError } from "../lib/api";
+import { branchToAppPath, normalizeBranchName } from "../lib/repoRoute";
 import RepoAtlasDiagramView from "../components/repo-atlas/RepoAtlasDiagram";
 import type { DiagramLayout } from "../components/repo-atlas/diagram-layout";
 import {
@@ -37,12 +38,17 @@ function failedJobMessage(job: { stage?: string | null; error_message?: string |
 }
 
 export default function RepoAtlasPage() {
+  const navigate = useNavigate();
   const { currentWorkspace } = useWorkspace();
   const { repositoryId = "", owner = "", name = "", repo = "", branch = "" } = useParams();
   const repoParam = name || repo;
   const isPublic = Boolean(owner && repoParam);
   const workspaceId = currentWorkspace?.id ?? "";
   const queryClient = useQueryClient();
+  const [branchInput, setBranchInput] = useState(branch);
+  useEffect(() => {
+    setBranchInput(branch);
+  }, [branch]);
   const [exportOpen, setExportOpen] = useState(false);
   const [exportingPng, setExportingPng] = useState(false);
   const [currentLayout, setCurrentLayout] = useState<DiagramLayout | null>(null);
@@ -92,7 +98,31 @@ export default function RepoAtlasPage() {
     onError: () => { void queryClient.invalidateQueries({ queryKey }); },
   });
   const response = query.data;
-  const snapshot = response?.snapshot;
+
+const handleBranchSwitch = () => {
+  const normalizedBranch = normalizeBranchName(branchInput);
+
+  if (!normalizedBranch) {
+    setMessage("Please enter a valid branch name.");
+    return;
+  }
+
+  const targetPath = branchToAppPath(
+    owner,
+    repoParam,
+    normalizedBranch,
+    response?.repository.defaultBranch,
+  );
+
+  if (!targetPath) {
+    setMessage("Please enter a valid branch name.");
+    return;
+  }
+
+  navigate(targetPath);
+};
+
+const snapshot = response?.snapshot;
   const graph = snapshot?.graph;
   const job = response?.job;
   const effectiveGeminiConsent = active(job?.status) ? job?.gemini_consent === true : geminiConsent;
@@ -333,6 +363,34 @@ export default function RepoAtlasPage() {
         {snapshot && <button className="atlas-action atlas-primary" onClick={() => generate.mutate()} disabled={generate.isPending || active(job?.status) || waitSeconds > 0 || !canStartSelectedMode}>{generate.isPending || active(job?.status) ? <Loader2 size={16} className="animate-spin"/> : <RefreshCw size={16}/>} {waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Regenerate"}</button>}
       </div>
     </header>
+{isPublic && (
+  <form
+    className="atlas-notice flex flex-wrap items-center gap-2"
+    onSubmit={(event) => {
+      event.preventDefault();
+      handleBranchSwitch();
+    }}
+  >
+    <label htmlFor="branch-input">
+      Branch:
+    </label>
+
+    <input
+      id="branch-input"
+      type="text"
+      value={branchInput}
+      onChange={(event) => setBranchInput(event.target.value)}
+      placeholder="Enter branch name"
+      className="rounded border px-3 py-2"
+    />
+
+    <button type="submit" className="atlas-action atlas-primary">
+      Switch Branch
+    </button>
+  </form>
+)}
+
+
     {generate.error instanceof Error && <p role="alert" className="atlas-notice">{generate.error.message}</p>}
     {query.isError && <div role="alert" className="atlas-notice">{query.error instanceof Error ? query.error.message : "Map updates could not be loaded."} <button className="underline" disabled={waitSeconds > 0} onClick={() => void query.refetch()}>{waitSeconds > 0 ? "Retry in " + waitSeconds + "s" : "Retry updates"}</button></div>}
     {response.repository.visibility === "private" && <div className="atlas-notice">
