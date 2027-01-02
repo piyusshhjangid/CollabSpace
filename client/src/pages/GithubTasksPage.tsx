@@ -256,8 +256,8 @@ export default function GithubTasksPage() {
     <div className="gc-discovery-page space-y-6 pb-12">
       <div className="gc-issue-actions">
         {currentTab === "workspace-tasks" && <LiveStatus />}
-        <button type="button" onClick={() => setIsProfileModalOpen(true)}>
-          <Sparkles size={14} />
+        <button type="button" className={button} onClick={() => setIsProfileModalOpen(true)}>
+          <Sparkles size={14} aria-hidden="true" className="shrink-0" />
           <span>Edit contributor profile</span>
         </button>
         {currentTab === "workspace-tasks" && canCreate && repositories.data?.length ? (
