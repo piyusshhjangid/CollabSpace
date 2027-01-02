@@ -44,9 +44,9 @@ The repository also retains workspace delivery, knowledge, and provider-integrat
 
 ### Repository contribution flow
 
-1. A visitor opens a public repository's Architecture or Context page.
+1. A visitor opens a public repository's Architecture or Context page. On `/context`, select an example repository or issue to explore it without typing a URL or signing in.
 2. GitCollab analyzes public source files and pins the map to a specific commit.
-3. The visitor opens an issue to see its details and relevant code context.
+3. The visitor opens an issue to see its details and relevant code context. **Copy Context (Markdown)** exports the returned GitHub issue information, snapshot file candidates and separately labelled summaries (which may be AI-enhanced). The file candidates are heuristic starting points, not verified fixes.
 4. A contributor signs in with GitHub to access personalized issue discovery and profile features.
 
 GitCollab does not grant GitHub repository write access. Contributors still need the repository owner's normal GitHub permissions to push or merge code.
@@ -217,8 +217,9 @@ The Prisma schema and migrations in `server/prisma` are the source of truth for 
 Contributions, bug reports, and thoughtful feedback are welcome.
 
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
-2. Browse [open tasks and issues](https://github.com/piyusshhjangid/CollabSpace/issues) and check the acceptance criteria before starting larger work.
-3. Open a focused pull request with a clear summary and verification notes.
+2. Browse [open tasks and issues](https://github.com/piyusshhjangid/CollabSpace/issues), request assignment, and wait until a maintainer assigns the issue to you before starting work (at most two open assigned issues at a time).
+3. Open a focused pull request targeting `develop` and link the assigned issue in the PR description (for example, `Closes #123`).
+4. Automated contribution guardrails validate pull request metadata only (base branch `develop`, linked open issue assigned strictly before PR creation, and the two-open-issue limit excluding closed issues and PRs) without executing fork code. Only same-repository maintainer release PRs from `develop` to `main` are exempt.
 
 For security reports, follow [SECURITY.md](SECURITY.md). The project is licensed under the [MIT License](LICENSE).
 
