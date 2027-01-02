@@ -14,7 +14,10 @@ import {
   statusLabel,
   type IntelligenceOutputId,
   type OutputStatus,
+  type ProjectContextDocument,
 } from "../lib/repo-intelligence/types";
+import { buildProjectContextDocument } from "../lib/repo-intelligence/project-context";
+import ProjectContextTab from "../components/repo-intelligence/ProjectContextTab";
 import "../components/repo-intelligence/repo-intelligence.css";
 
 const WORKSPACE_TABS: Array<{ id: IntelligenceOutputId; label: string }> = [
@@ -58,6 +61,7 @@ export default function RepoAtlasPage() {
   const [exportOpen, setExportOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<IntelligenceOutputId>("architecture");
+  const [contextOverride, setContextOverride] = useState<{ key: string; value: ProjectContextDocument } | null>(null);
   const closeContext = useCallback(() => setContextOpen(false), []);
   const [message, setMessage] = useState("");
   const [cooldownUntil, setCooldownUntil] = useState(0);
@@ -159,6 +163,29 @@ export default function RepoAtlasPage() {
     return "https://github.com/" + encodeURIComponent(snapshot.owner_login) + "/" + encodeURIComponent(snapshot.repository_name) + "/blob/" + encodeURIComponent(snapshot.commit_sha) + "/" + path.split("/").map(encodeURIComponent).join("/");
   }, [snapshot]);
   const diagram = graph?.diagram ?? null;
+  const intelligenceInput = useMemo(() => {
+    if (!snapshot || !graph || !response) return null;
+    return {
+      repository: response.repository.fullName,
+      commitSha: snapshot.commit_sha,
+      branch: snapshot.branch_name ?? response.repository.branch ?? null,
+      defaultBranch: response.repository.defaultBranch ?? null,
+      visibility: response.repository.visibility,
+      analysisMode: snapshot.analysis_mode,
+      graph,
+    };
+  }, [snapshot, graph, response]);
+  const intelligenceKey = intelligenceInput ? `${intelligenceInput.repository}:${intelligenceInput.commitSha}` : "";
+  const contextDoc = useMemo<ProjectContextDocument | null>(() => {
+    if (!intelligenceInput) return null;
+    if (contextOverride && contextOverride.key === intelligenceKey) return contextOverride.value;
+    return buildProjectContextDocument(intelligenceInput, null);
+  }, [intelligenceInput, intelligenceKey, contextOverride]);
+  const handleRegenerateContext = useCallback(() => {
+    if (!intelligenceInput) return;
+    setContextOverride({ key: intelligenceKey, value: buildProjectContextDocument(intelligenceInput, null) });
+    setMessage("Project Context rebuilt from current commit.");
+  }, [intelligenceInput, intelligenceKey]);
   const outputStatuses = useMemo<Record<IntelligenceOutputId, OutputStatus>>(() => {
     const archStatus: OutputStatus = job?.status === "FAILED"
       ? (snapshot ? "PARTIAL" : "FAILED")
@@ -169,16 +196,14 @@ export default function RepoAtlasPage() {
           : "NOT_GENERATED";
     const pendingFallback: OutputStatus = active(job?.status)
       ? "QUEUED"
-      : snapshot
-        ? "NOT_GENERATED"
-        : "NOT_GENERATED";
+      : "NOT_GENERATED";
     return {
       architecture: archStatus,
       flows: pendingFallback,
-      context: pendingFallback,
+      context: contextDoc ? "READY" : pendingFallback,
       "video-prompt": pendingFallback,
     };
-  }, [job?.status, snapshot]);
+  }, [job?.status, snapshot, contextDoc]);
   const overallStatus = useMemo(() => deriveOverallStatus(outputStatuses), [outputStatuses]);
 
   const copyMermaid = async () => {
@@ -337,17 +362,14 @@ export default function RepoAtlasPage() {
       </section>
     )}
     {activeTab === "context" && (
-      <section className="ri-panel" role="tabpanel" aria-label="Project Context">
-        <div className="ri-panel-header">
-          <div>
-            <h2>Project Context</h2>
-            <p>Export grounded source files at the analyzed commit or use the structured Sections A–J view coming next.</p>
-          </div>
-          <button type="button" className="atlas-action atlas-primary" disabled={!graph || !snapshot} onClick={() => setContextOpen(true)}>
-            <FileDown size={15}/> Open Context Exporter
-          </button>
-        </div>
-      </section>
+      <div role="tabpanel" aria-label="Project Context">
+        <ProjectContextTab
+          document={contextDoc}
+          onOpenFilePicker={() => setContextOpen(true)}
+          onRegenerate={handleRegenerateContext}
+          onNotify={setMessage}
+        />
+      </div>
     )}
     {activeTab === "video-prompt" && (
       <section className="ri-panel" role="tabpanel" aria-label="Claude Video Prompt">
