@@ -31,7 +31,7 @@ async function githubRequest(path: string, token?: string, timeoutMs = 10_000) {
   try {
     response = await fetch(url, {
       headers: { accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "GitCollab-Architecture", ...(token ? { authorization: `Bearer ${token}` } : {}) },
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {

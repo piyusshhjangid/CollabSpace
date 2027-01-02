@@ -4,6 +4,8 @@ import {
   isValidGithubSegment,
   parseGithubInput,
   targetToAppPath,
+  normalizeBranchName,
+  branchToAppPath,
 } from "../lib/repoRoute";
 
 describe("repoRoute", () => {
@@ -59,5 +61,30 @@ describe("repoRoute", () => {
     expect(targetToAppPath({ kind: "issue", owner: "facebook", repo: "react", issueNumber: 42 })).toBe(
       "/facebook/react/issues/42",
     );
+  });
+    it("normalizes and validates branch names", () => {
+    expect(normalizeBranchName("main")).toBe("main");
+    expect(normalizeBranchName(" feature/login-page ")).toBe("feature/login-page");
+    expect(normalizeBranchName("release/v1.0")).toBe("release/v1.0");
+
+    expect(normalizeBranchName("")).toBeNull();
+    expect(normalizeBranchName("feature//login")).toBeNull();
+    expect(normalizeBranchName("../main")).toBeNull();
+    expect(normalizeBranchName("feature name")).toBeNull();
+    expect(normalizeBranchName("feature\\login")).toBeNull();
+  });
+
+  it("builds correct paths for selected and default branches", () => {
+    expect(
+      branchToAppPath("facebook", "react", "feature/login", "main"),
+    ).toBe("/facebook/react/tree/feature%2Flogin");
+
+    expect(
+      branchToAppPath("facebook", "react", "main", "main"),
+    ).toBe("/facebook/react");
+
+    expect(
+      branchToAppPath("facebook", "react", "../main", "main"),
+    ).toBeNull();
   });
 });

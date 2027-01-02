@@ -33,6 +33,55 @@ export function isReservedAppSegment(value: string | undefined): boolean {
   return Boolean(value && RESERVED_APP_SEGMENTS.has(value.toLowerCase()));
 }
 
+export function normalizeBranchName(value: string): string | null {
+  const branch = value.trim();
+
+  if (!branch || branch.length > 255) return null;
+
+  const segments = branch.split("/");
+
+  if (segments.some((segment) => !isValidGithubSegment(segment))) {
+    return null;
+  }
+
+  if (
+    branch.startsWith("/") ||
+    branch.endsWith("/") ||
+    branch.includes("..") ||
+    branch.includes("@{") ||
+    branch.endsWith(".") ||
+    branch.includes("\\") ||
+    branch.includes(" ") ||
+    branch.includes("~") ||
+    branch.includes("^") ||
+    branch.includes(":") ||
+    branch.includes("?") ||
+    branch.includes("*") ||
+    branch.includes("[")
+  ) {
+    return null;
+  }
+
+  return branch;
+}
+
+export function branchToAppPath(
+  owner: string,
+  repo: string,
+  branch: string,
+  defaultBranch?: string | null,
+): string | null {
+  const normalizedBranch = normalizeBranchName(branch);
+
+  if (!normalizedBranch) return null;
+
+  if (normalizedBranch === defaultBranch) {
+    return `/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+  }
+
+  return `/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/tree/${encodeURIComponent(normalizedBranch)}`;
+}
+
 export type ParsedGithubTarget =
   | { kind: "repo"; owner: string; repo: string; branch?: string }
   | { kind: "issue"; owner: string; repo: string; issueNumber: number };
